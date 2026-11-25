@@ -9,12 +9,18 @@ import React from 'react';
 type UsageMeterProps = Extract<NSLimits.DropdownContent.Props['usage'], { feature: string }>;
 
 type Props = Pick<NSLimits.DropdownContent.Props, 'title' | 'text' | 'locale'> & {
-  showSecondaryCta: boolean;
+  secondaryCta: 'none' | 'link' | 'button';
   showTrustLine: boolean;
   trustLineDescription: string;
   usageVariant: 'none' | 'header' | 'list';
+  withMeterIndicator: boolean;
   usageFeature: string;
+  usageValue: number;
+  usageMax: number;
   usageState: UsageMeterProps['state'];
+  usageListCount: number;
+  defaultVisible: boolean;
+  w?: number;
 };
 
 const usageList: UsageMeterProps[] = [
@@ -29,35 +35,43 @@ const Demo = (props: Props) => {
     title,
     text,
     locale,
-    showSecondaryCta,
+    secondaryCta,
     showTrustLine,
     trustLineDescription,
     usageVariant,
+    withMeterIndicator,
     usageFeature,
+    usageValue,
+    usageMax,
     usageState,
+    usageListCount,
+    defaultVisible,
+    w,
   } = props;
+
+  const usage = usageVariant === 'header'
+    ? { value: usageValue, max: usageMax, feature: usageFeature, state: usageState, withMeterIndicator }
+    : usageVariant === 'list'
+      ? usageList.slice(0, usageListCount).map((item) => ({ ...item, withMeterIndicator }))
+      : undefined;
 
   return (
     <Box p={3}>
-      <Dropdown>
+      <Dropdown defaultVisible={defaultVisible}>
         <Dropdown.Trigger id='dropdown-basic' tag={Button}>
           About
         </Dropdown.Trigger>
-        <Dropdown.Popper aria-labelledby='dropdown-basic'>
+        <Dropdown.Popper aria-labelledby='dropdown-basic' w={w}>
           <LimitsDropdownContent
             title={title}
             text={text}
             locale={locale}
             primaryCta={<Button use='primary'>Start 7-day free trial</Button>}
-            secondaryCta={showSecondaryCta ? <Link size={200}>See plans</Link> : undefined}
+            secondaryCta={secondaryCta === 'button'
+              ? <Button use='secondary'>See plans</Button>
+              : secondaryCta === 'link' ? <Link size={200}>See plans</Link> : undefined}
             trustLine={showTrustLine ? (trustLineDescription ? { description: trustLineDescription } : true) : undefined}
-            usage={
-              usageVariant === 'header'
-                ? { value: 100, max: 100, feature: usageFeature, state: usageState }
-                : usageVariant === 'list'
-                  ? usageList
-                  : undefined
-            }
+            usage={usage}
           />
         </Dropdown.Popper>
       </Dropdown>
@@ -69,12 +83,18 @@ export const defaultProps: Props = {
   title: 'Title',
   text: 'Description, refer to the UX Copy page for the guidelines',
   locale: 'en',
-  showSecondaryCta: true,
+  secondaryCta: 'link',
   showTrustLine: true,
   trustLineDescription: '',
   usageVariant: 'header',
+  withMeterIndicator: true,
   usageFeature: '[Feature]',
+  usageValue: 100,
+  usageMax: 100,
   usageState: 'warning',
+  usageListCount: 4,
+  defaultVisible: false,
+  w: undefined,
 };
 
 export default Demo;
