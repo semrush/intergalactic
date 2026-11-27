@@ -26,6 +26,7 @@ SNoticeBody {
 }
 
 SNoticeBeforeActions,
-SNoticeActions {
+SNoticeActions,
+SSeamlessPurchaseNotice {
   padding: 0;
 }

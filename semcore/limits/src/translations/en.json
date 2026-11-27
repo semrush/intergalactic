@@ -3,5 +3,13 @@
   "used": "used",
   "cancelAnytime": "Cancel anytime",
   "cancelAnytimeDetails": "Cancellation details",
-  "back": "Back"
+  "back": "Back",
+
+  "seamlessPurchaseNotice.title": "Today’s charge: {price} (incl. tax)",
+  "seamlessPurchaseNotice.description": "By clicking the button, you agree to add {name} to your subscription for {price}.",
+  "seamlessPurchaseNotice.showDetails:aria-labels": "Show more details",
+  "seamlessPurchaseNotice.descriptionDetails": "The cost is based on the period between the current date and your next billing date.",
+  "seamlessPurchaseNotice.descriptionDetailsAboutPrice": "All prices are in US dollars and include tax.",
+  "seamlessPurchaseNotice.processingState.title": "Your payment is being processed...",
+  "seamlessPurchaseNotice.processingState.description": "This process usually takes 15-45 seconds to complete. Please do not close the window before."
 }

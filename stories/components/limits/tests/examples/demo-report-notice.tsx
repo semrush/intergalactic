@@ -6,7 +6,9 @@ import { LimitsDemoReportNotice } from '@semcore/ui/limits';
 import Link from '@semcore/ui/link';
 import React from 'react';
 
-type Props = Pick<NSLimits.DemoReportNotice.Props, 'title' | 'text' | 'backLabel' | 'locale'> & {
+import type { PrefixedLimitType } from '../limits.types';
+
+type Props = Pick<NSLimits.DemoReportNotice.Props, 'title' | 'text' | 'backLabel' | 'locale'> & PrefixedLimitType<NSLimits.SeamlessPurchaseNotice.Props, 'spn'> & {
   secondaryCta: 'none' | 'link' | 'button';
   showTrustLine: boolean;
   trustLineDescription: string;
@@ -15,7 +17,22 @@ type Props = Pick<NSLimits.DemoReportNotice.Props, 'title' | 'text' | 'backLabel
 };
 
 const Demo = (props: Props) => {
-  const { title, text, backLabel, locale, secondaryCta, showTrustLine, trustLineDescription, showBeforeActions, w } = props;
+  const {
+    title,
+    text,
+    backLabel,
+    locale,
+    secondaryCta,
+    showTrustLine,
+    trustLineDescription,
+    showBeforeActions,
+    w,
+    spnPrice,
+    spnName,
+    spnHideTitle,
+    spnHideDescriptionTooltip,
+    spnState,
+  } = props;
 
   return (
     <Box p={3}>
@@ -38,6 +55,13 @@ const Demo = (props: Props) => {
               )
             : undefined}
           onBack={console.log}
+          purchase={{
+            price: spnPrice,
+            name: spnName,
+            hideTitle: spnHideTitle,
+            hideDescriptionTooltip: spnHideDescriptionTooltip,
+            state: spnState,
+          }}
         />
       </Box>
     </Box>
@@ -54,6 +78,9 @@ export const defaultProps: Props = {
   trustLineDescription: '',
   showBeforeActions: false,
   w: undefined,
+  spnPrice: '100$',
+  spnName: 'SuperApp',
+  spnState: 'default',
 };
 
 export default Demo;

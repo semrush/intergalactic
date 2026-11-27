@@ -5,9 +5,11 @@ import { LimitsNotice } from '@semcore/ui/limits';
 import Link from '@semcore/ui/link';
 import React from 'react';
 
+import type { PrefixedLimitType } from '../limits.types';
+
 type UsageProps = NonNullable<NSLimits.Notice.Props['usage']>;
 
-type Props = Pick<NSLimits.Notice.Props, 'title' | 'text' | 'theme' | 'closable' | 'locale'> & {
+type Props = Pick<NSLimits.Notice.Props, 'title' | 'text' | 'theme' | 'closable' | 'locale'> & PrefixedLimitType<NSLimits.SeamlessPurchaseNotice.Props, 'spn'> & {
   secondaryCta: 'none' | 'link' | 'button';
   showTrustLine: boolean;
   trustLineDescription: string;
@@ -41,6 +43,11 @@ const Demo = (props: Props) => {
     usageTheme,
     usageLocale,
     w,
+    spnPrice,
+    spnName,
+    spnHideTitle,
+    spnHideDescriptionTooltip,
+    spnState,
   } = props;
 
   return (
@@ -69,6 +76,13 @@ const Demo = (props: Props) => {
             : undefined}
           closable={closable}
           onClose={console.log}
+          purchase={{
+            price: spnPrice,
+            name: spnName,
+            hideTitle: spnHideTitle,
+            hideDescriptionTooltip: spnHideDescriptionTooltip,
+            state: spnState,
+          }}
         />
       </Box>
     </Box>
@@ -93,6 +107,9 @@ export const defaultProps: Props = {
   usageTheme: undefined,
   usageLocale: undefined,
   w: undefined,
+  spnPrice: '100$',
+  spnName: 'SuperApp',
+  spnState: 'default',
 };
 
 export default Demo;

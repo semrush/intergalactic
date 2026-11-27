@@ -9,7 +9,7 @@ SNotice {
   background-color: var(--intergalactic-limits-bg-neutral, oklch(1 0 0));
 
   &[theme='default'] {
-    SNoticeActions {
+    SNoticeActions, SSeamlessPurchaseNotice {
       background-color: var(--intergalactic-limits-bg-accent, oklch(0.93 0.019 185));
     }
   }
@@ -58,6 +58,10 @@ SNoticeText {
 
 SNoticeBeforeActions {
   padding: 0 var(--intergalactic-spacing-5x, 20px) var(--intergalactic-spacing-4x, 16px);
+}
+
+SSeamlessPurchaseNotice {
+  padding: 0 var(--intergalactic-spacing-5x, 20px) var(--intergalactic-spacing-4x, 16px) var(--intergalactic-spacing-5x, 20px);
 }
 
 SNoticeActions {

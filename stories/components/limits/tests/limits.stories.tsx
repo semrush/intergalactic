@@ -25,6 +25,27 @@ const sharedArgTypes = {
     options: locales,
     table: { category: 'Notice props' },
   },
+  spnState: {
+    control: { type: 'select' },
+    options: ['default', 'processing'],
+    table: { category: 'Seamless Purchase Notice props' },
+  },
+  spnName: {
+    control: { type: 'text' },
+    table: { category: 'Seamless Purchase Notice props' },
+  },
+  spnPrice: {
+    control: { type: 'text' },
+    table: { category: 'Seamless Purchase Notice props' },
+  },
+  spnHideTitle: {
+    control: { type: 'boolean' },
+    table: { category: 'Seamless Purchase Notice props' },
+  },
+  spnHideDescriptionTooltip: {
+    control: { type: 'boolean' },
+    table: { category: 'Seamless Purchase Notice props' },
+  },
   secondaryCta: {
     control: { type: 'select' },
     options: ['none', 'link', 'button'],
@@ -46,7 +67,7 @@ const sharedArgTypes = {
   },
 } as const;
 
-export const LimitsNotice: StoryObj<typeof defaultLimitsNoticeExampleProps> = {
+export const Notice: StoryObj<typeof defaultLimitsNoticeExampleProps> = {
   render: LimitsNoticeExample,
   argTypes: {
     ...sharedArgTypes,
@@ -105,7 +126,7 @@ export const LimitsNotice: StoryObj<typeof defaultLimitsNoticeExampleProps> = {
   args: defaultLimitsNoticeExampleProps,
 };
 
-export const LimitsDemoReportNotice: StoryObj<typeof defaultLimitsDemoReportNoticeExampleProps> = {
+export const DemoReportNotice: StoryObj<typeof defaultLimitsDemoReportNoticeExampleProps> = {
   render: LimitsDemoReportNoticeExample,
   argTypes: {
     ...sharedArgTypes,

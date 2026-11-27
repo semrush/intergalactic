@@ -1,0 +1,8 @@
+STitle {
+  font-variant-numeric: lining-nums tabular-nums;
+  margin-bottom: var(--intergalactic-spacing-1x, 4px);
+}
+
+SDescription {
+  font-variant-numeric: lining-nums tabular-nums;
+}

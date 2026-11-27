@@ -1,6 +1,7 @@
 import type { Intergalactic } from '@semcore/core';
 import type { NSNotice } from '@semcore/notice';
 
+import type { NSSeamlessPurchaseNotice } from '../../components/SeamlessPurchaseNotice/SeamlessPurchaseNotice.type';
 import type { NSLimitsTrustLine } from '../TrustLine/TrustLine.type';
 
 declare namespace NSLimitsNoticeBase {
@@ -39,6 +40,10 @@ declare namespace NSLimitsNoticeBase {
      * Locale for the built-in texts.
      */
     locale?: string;
+    /**
+     * Props of seamless purchase notice. If not set, the seamless purchase notice isn't rendered
+     */
+    purchase?: NSSeamlessPurchaseNotice.Props;
   };
 
   type InnerProps = {
