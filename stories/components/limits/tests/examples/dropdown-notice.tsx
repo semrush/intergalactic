@@ -10,7 +10,7 @@ import React from 'react';
 type Props = Pick<NSLimits.DropdownNotice.Props, 'title' | 'text' | 'locale'> & {
   container: 'dropdown-menu' | 'select';
   itemsCount: number;
-  showSecondaryCta: boolean;
+  secondaryCta: 'none' | 'link' | 'button';
   showTrustLine: boolean;
   trustLineDescription: string;
 };
@@ -18,7 +18,7 @@ type Props = Pick<NSLimits.DropdownNotice.Props, 'title' | 'text' | 'locale'> & 
 const items = ['Save', 'Rename', 'Download', 'Delete', 'Duplicate', 'Move', 'Share', 'Export', 'Archive', 'Print', 'Pin', 'Restore'];
 
 const Demo = (props: Props) => {
-  const { title, text, locale, container, itemsCount, showSecondaryCta, showTrustLine, trustLineDescription } = props;
+  const { title, text, locale, container, itemsCount, secondaryCta, showTrustLine, trustLineDescription } = props;
 
   const notice = (
     <LimitsDropdownNotice
@@ -26,7 +26,9 @@ const Demo = (props: Props) => {
       text={text}
       locale={locale}
       primaryCta={<Button use='primary'>Upgrade to {'{plan}'}</Button>}
-      secondaryCta={showSecondaryCta ? <Link size={200} href='#'>See plans</Link> : undefined}
+      secondaryCta={secondaryCta === 'button'
+        ? <Button use='secondary'>See plans</Button>
+        : secondaryCta === 'link' ? <Link size={200} href='#'>See plans</Link> : undefined}
       trustLine={showTrustLine ? (trustLineDescription ? { description: trustLineDescription } : true) : undefined}
     />
   );
@@ -76,7 +78,7 @@ export const defaultProps: Props = {
   locale: 'en',
   container: 'dropdown-menu',
   itemsCount: 4,
-  showSecondaryCta: false,
+  secondaryCta: 'none',
   showTrustLine: false,
   trustLineDescription: '',
 };

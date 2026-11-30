@@ -224,8 +224,9 @@ export const LimitsDropdownNotice: StoryObj<typeof defaultLimitsDropdownNoticeEx
       description: 'More than 7 items makes the list scroll',
       table: { category: 'Layout' },
     },
-    showSecondaryCta: {
-      control: { type: 'boolean' },
+    secondaryCta: {
+      control: { type: 'select' },
+      options: ['none', 'link', 'button'],
     },
     showTrustLine: {
       control: { type: 'boolean' },
