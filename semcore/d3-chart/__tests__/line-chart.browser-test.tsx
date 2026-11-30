@@ -363,6 +363,7 @@ test.describe(`${TAG.VISUAL}`, () => {
 
     await test.step('Verify highlights when hover the checkbox', async () => {
       await locators.checkbox(page, 1).hover();
+      await page.waitForTimeout(200);
       await expect(page).toHaveScreenshot();
     });
 
