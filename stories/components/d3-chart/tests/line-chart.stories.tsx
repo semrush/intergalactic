@@ -4,7 +4,8 @@ import BasicUsageExample, { defaultProps as BasicUsageProps } from './examples/l
 import HiddenHoverPropExample from './examples/line-chart/disable-hover-line';
 import LineAreWithEmptyExample from './examples/line-chart/line-area-with-empty';
 import LinesExample from './examples/line-chart/lines';
-import { getChartArgTypes } from './examples/stories_props_helper';
+import PatternDasharrayExample, { defaultProps as PatternDasharrayProps } from './examples/line-chart/pattern-dasharray';
+import { getChartArgTypes, referenceControls } from './examples/stories_props_helper';
 
 const meta: Meta = {
   title: 'Components/d3Charts/Tests/Line-Chart',
@@ -24,17 +25,22 @@ export const Lines: StoryObj = {
   render: LinesExample,
 };
 
+export const PatternDasharray: StoryObj<typeof PatternDasharrayProps> = {
+  render: PatternDasharrayExample,
+  argTypes: {
+    seriesCount: { control: { type: 'number', min: 1, max: 24, step: 1 } },
+    patterns: { control: 'boolean' },
+    customPatterns: { control: 'boolean' },
+  },
+  args: PatternDasharrayProps,
+};
+
 /**
  * Knobs that belong to the story, not to `LineChart`. They reshape the dataset or pick a
  * value the component takes as data rather than as a prop, so they are grouped apart in the
  * controls panel — mixed in with the real props they read as API that does not exist.
  */
 const storyKnob = { table: { category: 'Story data knobs' } } as const;
-
-/**
- * Knobs that build the `referenceLine` / `referenceArea` objects passed to `LineChart`.
- */
-const referenceKnob = { table: { category: 'Reference knobs' } } as const;
 
 export const BasicUsage = {
   render: BasicUsageExample,
@@ -55,6 +61,7 @@ export const BasicUsage = {
       ...storyKnob,
     },
     withInterpolatedGaps: { control: 'boolean', ...storyKnob },
+    xDomainPadding: { control: { type: 'number', min: 0, step: 1 }, ...storyKnob },
     // Variants label the numeric group key. Date-shaped titles live in the Tooltip-Format story.
     titleFormat: { control: 'select', options: ['off', 'point', 'week', 'padded'], ...storyKnob },
     // Needs showDeltaPercentInTooltip to be on.
@@ -63,22 +70,7 @@ export const BasicUsage = {
       options: ['off', 'custom', 'divideByZero', 'includesFirstPoint'],
       ...storyKnob,
     },
-    withReferenceLine: { control: 'boolean', ...referenceKnob },
-    referenceLineValue: { control: 'number', if: { arg: 'withReferenceLine' }, ...referenceKnob },
-    referenceLineArea: { control: 'number', if: { arg: 'withReferenceLine' }, ...referenceKnob },
-    referenceLineCount: { control: { type: 'number', min: 1, max: 3 }, if: { arg: 'withReferenceLine' }, ...referenceKnob },
-    referenceLinesOverlap: { control: 'boolean', if: { arg: 'withReferenceLine' }, ...referenceKnob },
-    withReferenceArea: { control: 'boolean', ...referenceKnob },
-    referenceAreaStart: { control: 'number', if: { arg: 'withReferenceArea' }, ...referenceKnob },
-    referenceAreaEnd: { control: 'number', if: { arg: 'withReferenceArea' }, ...referenceKnob },
-    referenceAreaUse: {
-      control: 'select',
-      if: { arg: 'withReferenceArea' },
-      options: ['neutral', 'good', 'bad', 'insight'],
-      ...referenceKnob,
-    },
-    referenceAreaTitle: { control: 'text', if: { arg: 'withReferenceArea' }, ...referenceKnob },
-    referenceAreaSubTitle: { control: 'text', if: { arg: 'withReferenceArea' }, ...referenceKnob },
+    ...referenceControls,
   }),
   args: BasicUsageProps,
 };

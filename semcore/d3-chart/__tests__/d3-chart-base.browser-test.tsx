@@ -1,4 +1,4 @@
-import type { Page } from '@semcore/testing-utils/playwright';
+import type { Locator, Page } from '@semcore/testing-utils/playwright';
 import { expect, test } from '@semcore/testing-utils/playwright';
 import { expectEachToHaveAttribute, loadPage } from '@semcore/testing-utils/shared/helpers';
 import { TAG } from '@semcore/testing-utils/shared/tags';
@@ -13,7 +13,8 @@ export const locators = {
     return typeof index === 'number' ? base.nth(index) : base;
   },
   tooltip: (page: Page, index?: number) => {
-    const base = page.locator('[data-ui-name="HoverLine.Tooltip"], [data-ui-name="Chart.Tooltip"]');
+    // `Chart.*` render `Tooltip`; the legacy stories render `HoverLine.Tooltip` / `HoverRect.Tooltip`.
+    const base = page.locator('[data-ui-name="Tooltip"], [data-ui-name="HoverLine.Tooltip"], [data-ui-name="HoverRect.Tooltip"]');
     return typeof index === 'number' ? base.nth(index) : base;
   },
   referenceLine: (page: Page, index?: number) => {
@@ -25,7 +26,8 @@ export const locators = {
     return typeof index === 'number' ? base.nth(index) : base;
   },
   axisTicks: (page: Page, index?: number) => {
-    const base = page.locator('[data-ui-name="Axis.Ticks"]');
+    // Legacy XAxis/YAxis render `Axis.Ticks`; the axes of `Chart.*` render `Axis.Tick`.
+    const base = page.locator('[data-ui-name="Axis.Ticks"], [data-ui-name="Axis.Tick"]');
     return typeof index === 'number' ? base.nth(index) : base;
   },
   axis: (page: Page, index?: number) => {
@@ -44,26 +46,26 @@ export const locators = {
     const base = page.locator('[data-ui-name="Area.Dots"]');
     return typeof index === 'number' ? base.nth(index) : base;
   },
-  /**
-   * The hovered tick pill is rendered by plain tags, so it has no data-ui-name. Since the
-   * tick rework it is a `foreignObject` wrapping HTML rather than a `<g>` of `<rect>` and
-   * `<text>`, so the generated class name is the stable anchor. Only the name part is
-   * matched; the hash suffix changes between builds.
-   */
-  hoveredTick: (page: Page) =>
-    page.locator('svg[data-ui-name="Plot"] foreignObject[class*="SHoveredTickWrapper"]'),
-  /**
-   * The rounded background and the label now live on the same `<span>`, so both locators
-   * resolve to one node. They are kept apart because the assertions mean different things:
-   * one checks the pill box, the other its text.
-   */
-  hoveredTickRect: (page: Page) => locators.hoveredTick(page).locator('span'),
-  hoveredTickText: (page: Page) => locators.hoveredTick(page).locator('span'),
+
+  hoveredTick: (page: Page) => page.locator('[data-ui-name="Axis"] [data-ui-name="Text"]'),
+  oldHoveredTick: (page: Page) => page.locator('svg[data-ui-name="Plot"] foreignObject[class*="SHoveredTickWrapper"]'),
   diffUp: (page: Page) => page.locator('[data-ui-name="DiffUp"]'),
   diffDown: (page: Page) => page.locator('[data-ui-name="DiffDown"]'),
-  tooltipTitle: (page: Page) => page.locator('[data-ui-name="HoverLine.Tooltip.Title"]'),
+  tooltipTitle: (page: Page) => page.locator('[data-ui-name="Tooltip.Title"]'),
   hoverLine: (page: Page) => page.locator('g[data-ui-name="HoverLine"]'),
+  /** Y axes of `Chart.*`; there are two of them when `yAxisPosition` is `both`. */
+  yAxes: (page: Page) => page.locator('[data-ui-name="Axis"][class*="SYAxis"]'),
+  /** The chart root: the element that holds the legend, the plot and the axes. */
+  chartRoot: (page: Page) => page.getByRole('group').filter({ has: page.locator('svg[data-ui-name="Plot"]') }).first(),
 };
+
+/** Tick labels of one axis, without the hovered-tick pill. */
+const readAxisTicks = (axis: Locator) =>
+  axis.evaluate((el) =>
+    [...el.children]
+      .filter((child) => !child.className.toString().includes('SHoveredTick'))
+      .map((child) => child.textContent),
+  );
 
 /** See BASE_RADIUS and ACTIVE_RADIUS in Dots.jsx. */
 const BASE_RADIUS = 3.5;
@@ -75,15 +77,23 @@ const HOVERED_TICK_EXAMPLE = 'stories/components/d3-chart/tests/examples/d3-char
 const AREA_CHART_EXAMPLE = 'stories/components/d3-chart/tests/examples/area-chart/basic-usage.tsx';
 const LINE_CHART_EXAMPLE = 'stories/components/d3-chart/tests/examples/line-chart/basic-usage.tsx';
 const BAR_CHART_EXAMPLE = 'stories/components/d3-chart/tests/examples/bar-chart/basic-usage.tsx';
+const BUBBLE_CHART_EXAMPLE = 'stories/components/d3-chart/tests/examples/bubble-chart/basic-usage.tsx';
+const SCATTERPLOT_CHART_EXAMPLE = 'stories/components/d3-chart/tests/examples/scatterplot-chart/basic-usage.tsx';
 const DELTA_EDGE_CASES_EXAMPLE = 'stories/components/d3-chart/tests/examples/d3-chart/tooltip-delta-edge-cases.tsx';
+const CUSTOM_PATTERNS_EXAMPLE = 'stories/components/d3-chart/tests/examples/d3-chart/custom-patterns.tsx';
+
+/** symbol.viewBox of the custom pattern in CUSTOM_PATTERNS_EXAMPLE and of the default zigzag. */
+const CUSTOM_SYMBOL_VIEWBOX = '0 0 20.6 24';
+const DEFAULT_SYMBOL_VIEWBOX = '0 0 20 20';
 
 /**
  * `HoverLine.Tooltip` renders the hover line as the tooltip anchor (`<Tooltip tag={HoverLine}>`),
  * so on a high level chart the line carries `data-ui-name="Tooltip.Trigger"` and not
  * `"HoverLine"`. Only a bare `<HoverLine>` keeps its own name.
  */
-const readHoverTrigger = async (page: Page) => {
-  const trigger = page.locator('svg[data-ui-name="Plot"] [data-ui-name="Tooltip.Trigger"]').first();
+// HoverLine renders its own `g[data-ui-name="HoverLine"]`; HoverRect is a `Tooltip.Trigger`.
+const readHoverTrigger = async (page: Page, uiName: 'HoverRect' | 'HoverLine' = 'HoverRect') => {
+  const trigger = page.locator(`[data-ui-name="${uiName}"]`).first();
   await expect(trigger).toBeAttached();
 
   return trigger.evaluate((el) => ({
@@ -331,7 +341,7 @@ test.describe(`${TAG.VISUAL}`, () => {
 
     pairwiseCases.forEach((c) => {
       test(`Verify pairwise ${c.name}`, {
-        tag: [TAG.PRIORITY_MEDIUM, '@d3-chart', '@bar-chart'],
+        tag: [TAG.PRIORITY_MEDIUM, '@d3-chart', '@bar-chart', '@line-chart', '@link'],
       }, async ({ page }) => {
         await loadPage(page, GRID_AXIS_EXAMPLE, 'en', c.props);
         await locators.plot(page).waitFor({ state: 'visible' });
@@ -340,7 +350,7 @@ test.describe(`${TAG.VISUAL}`, () => {
     });
 
     test('Verify vertical writing mode + primaryText ticks on both axes', {
-      tag: [TAG.PRIORITY_MEDIUM, '@d3-chart', '@bar-chart'],
+      tag: [TAG.PRIORITY_MEDIUM, '@d3-chart', '@bar-chart', '@line-chart', '@link'],
     }, async ({ page }) => {
       await loadPage(page, GRID_AXIS_EXAMPLE, 'en', {
         yShowTitle: true,
@@ -352,6 +362,41 @@ test.describe(`${TAG.VISUAL}`, () => {
       });
       await locators.plot(page).waitFor({ state: 'visible' });
       await expect(page).toHaveScreenshot();
+    });
+  });
+
+  test.describe('Y axis position', () => {
+    // Y axis variants, `left` is the default,
+    // so the other visual tests already cover it.
+    (['right', 'both'] as const).forEach((yAxisPosition) => {
+      test(`Verify Area chart with yAxisPosition=${yAxisPosition}`, {
+        tag: [TAG.PRIORITY_MEDIUM, '@d3-chart', '@area-chart'],
+      }, async ({ page }) => {
+        await loadPage(page, AREA_CHART_EXAMPLE, 'en', {
+          yAxisPosition,
+          plotWidth: 400,
+          plotHeight: 220,
+          duration: 0,
+          showLegend: false,
+        });
+        await locators.plot(page).waitFor({ state: 'visible' });
+        await expect(locators.chartRoot(page)).toHaveScreenshot(`y-axis-position-area-${yAxisPosition}.png`);
+      });
+    });
+
+    test('Verify horizontal Bar chart with category labels on both sides', {
+      tag: [TAG.PRIORITY_MEDIUM, '@d3-chart', '@bar-chart'],
+    }, async ({ page }) => {
+      await loadPage(page, BAR_CHART_EXAMPLE, 'en', {
+        invertAxis: true,
+        yAxisPosition: 'both',
+        plotWidth: 500,
+        plotHeight: 260,
+        duration: 0,
+        showLegend: false,
+      });
+      await locators.plot(page).waitFor({ state: 'visible' });
+      await expect(locators.chartRoot(page)).toHaveScreenshot('y-axis-position-bar-horizontal-both.png');
     });
   });
 
@@ -389,15 +434,22 @@ test.describe(`${TAG.VISUAL}`, () => {
 
       await page.waitForTimeout(500);
       await page.setViewportSize({ width: 768, height: 1200 });
-      await locators.lineDots(page, 0).hover();
-      await locators.tooltip(page, 0).waitFor({ state: 'visible' });
+
+      await test.step('Hover the line chart: both charts show their tooltip', async () => {
+        await locators.plot(page, 0).hover();
+
+        await expect(locators.tooltip(page)).toHaveCount(2);
+        await expect(locators.tooltip(page, 0)).toBeVisible();
+        await expect(locators.tooltip(page, 1)).toBeVisible();
+      });
+
       await expect(page).toHaveScreenshot();
     });
   });
 
   test.describe('Pattern fills, dots and lines', () => {
     test('Verify enforcing patterns', {
-      tag: [TAG.PRIORITY_MEDIUM, TAG.MOUSE, '@d3-chart', '@stacked-area-chart'],
+      tag: [TAG.PRIORITY_MEDIUM, TAG.MOUSE, '@d3-chart', '@area-chart', '@stacked-area-chart'],
     }, async ({ page }) => {
       await loadPage(page, 'stories/components/d3-chart/docs/examples/d3-chart/enforcing-patterns.tsx', 'en');
 
@@ -408,26 +460,56 @@ test.describe(`${TAG.VISUAL}`, () => {
       await expect(page).toHaveScreenshot();
     });
 
-    test('Verify low level component use', {
-      tag: [TAG.PRIORITY_MEDIUM, '@d3-chart'],
+    test('Verify tooltip dot uses the custom pattern symbol', {
+      tag: [TAG.PRIORITY_MEDIUM, TAG.MOUSE, '@d3-chart', '@area-chart', '@base-components', '@flex-box'],
     }, async ({ page }) => {
-      await loadPage(page, 'stories/components/d3-chart/docs/examples/d3-chart/low-level-components-use.tsx', 'en');
+      await loadPage(page, CUSTOM_PATTERNS_EXAMPLE, 'en');
 
-      await expect(page).toHaveScreenshot();
+      await hoverPlotCenter(page);
+
+      const tooltipSymbol = locators.tooltip(page).locator('[data-ui-name="Tooltip.Dot"] svg, [data-ui-name="HoverLine.Tooltip.Dot"] svg');
+      await expect(tooltipSymbol).toHaveCount(1);
+      await expect(tooltipSymbol).toHaveAttribute('viewBox', CUSTOM_SYMBOL_VIEWBOX);
+    });
+
+    test('Verify dots of each chart reference their own pattern symbol', {
+      tag: [TAG.PRIORITY_MEDIUM, '@d3-chart', '@area-chart', '@base-components', '@flex-box'],
+    }, async ({ page }) => {
+      await loadPage(page, CUSTOM_PATTERNS_EXAMPLE, 'en');
+      await expect(locators.plot(page)).toHaveCount(2);
+
+      const charts = await locators.plot(page).evaluateAll((plots) =>
+        plots.map((plot) => {
+          const href = plot.querySelector('use[data-ui-name="Area.Dots"]')?.getAttribute('href') ?? '';
+          const symbol = href ? document.getElementById(href.slice(1)) : null;
+
+          return {
+            symbolInSamePlot: Boolean(symbol && plot.contains(symbol)),
+            viewBox: symbol?.getAttribute('viewBox'),
+          };
+        }),
+      );
+
+      await test.step('Verify each chart resolves its dot symbol inside its own plot', async () => {
+        expect(charts.map(({ symbolInSamePlot }) => symbolInSamePlot)).toEqual([true, true]);
+      });
+
+      await test.step('Verify the custom and the default chart get different symbols', async () => {
+        expect(charts.map(({ viewBox }) => viewBox)).toEqual([CUSTOM_SYMBOL_VIEWBOX, DEFAULT_SYMBOL_VIEWBOX]);
+      });
     });
   });
 
   test.describe('Hovered tick', () => {
     (['Line', 'Rect'] as const).forEach((hoverType) => {
       test(`Verify the tick pill appears under the hovered tick for Hover${hoverType}`, {
-        tag: [TAG.PRIORITY_MEDIUM, TAG.MOUSE, '@d3-chart', hoverType === 'Line' ? '@line-chart' : '@bar-chart'],
+        tag: [TAG.PRIORITY_MEDIUM, TAG.MOUSE, hoverType === 'Line' ? '@line-chart' : '@bar-chart', '@d3-chart', '@bar-chart', '@line-chart'],
       }, async ({ page }) => {
         await loadPage(page, HOVERED_TICK_EXAMPLE, 'en', { hoverType });
 
         await hoverPlotCenter(page);
 
-        await expect(locators.hoveredTickText(page)).toHaveCount(1);
-        await expect(locators.hoveredTickRect(page)).toHaveCount(1);
+        await expect(locators.oldHoveredTick(page)).toHaveCount(1);
         await expect(page).toHaveScreenshot();
       });
     });
@@ -435,7 +517,7 @@ test.describe(`${TAG.VISUAL}`, () => {
 
   test.describe('Tooltip percent delta', () => {
     test('Verify upward deltas render with the DiffUp icon', {
-      tag: [TAG.PRIORITY_MEDIUM, TAG.MOUSE, '@d3-chart', '@area-chart', '@checkbox'],
+      tag: [TAG.PRIORITY_MEDIUM, TAG.MOUSE, '@d3-chart', '@area-chart', '@base-components', '@flex-box', '@checkbox'],
     }, async ({ page }) => {
       await loadPage(page, AREA_CHART_EXAMPLE, 'en', deltaProps);
 
@@ -553,7 +635,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
 
   test.describe('Axes and Grids', () => {
     test('Verify attributes of all <text> elements in the chart', {
-      tag: [TAG.PRIORITY_HIGH, '@d3-chart', '@bar-chart'],
+      tag: [TAG.PRIORITY_HIGH, '@d3-chart', '@bar-chart', '@line-chart', '@link'],
     }, async ({ page }) => {
       await loadPage(page, GRID_AXIS_EXAMPLE, 'en', {
         yShowTitle: true,
@@ -584,7 +666,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
       { prop: 'yTicksHide', target: 'Y tick texts', locator: locators.axisTicks },
     ] as const).forEach(({ prop, target, locator }) => {
       test(`Verify ${prop}=true hides ${target} via display:none`, {
-        tag: [TAG.PRIORITY_HIGH, '@d3-chart', '@bar-chart'],
+        tag: [TAG.PRIORITY_HIGH, '@d3-chart', '@bar-chart', '@line-chart', '@link'],
       }, async ({ page }) => {
         await loadPage(page, GRID_AXIS_EXAMPLE, 'en', { [prop]: true });
         await locators.plot(page).waitFor({ state: 'visible' });
@@ -598,8 +680,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     });
 
     test('Verify grid lines are dashed and drawn with the chart-grid-line token', {
-      tag: [TAG.PRIORITY_MEDIUM, '@d3-chart',
-        '@bar-chart'],
+      tag: [TAG.PRIORITY_MEDIUM, '@d3-chart', '@bar-chart', '@line-chart', '@link'],
     }, async ({ page }) => {
       await loadPage(page, GRID_AXIS_EXAMPLE, 'en', { yShowGrid: true });
       await locators.plot(page).waitFor({ state: 'visible' });
@@ -630,8 +711,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     });
 
     test('Verify tick labels use tabular figures', {
-      tag: [TAG.PRIORITY_MEDIUM, '@d3-chart',
-        '@bar-chart'],
+      tag: [TAG.PRIORITY_MEDIUM, '@d3-chart', '@bar-chart', '@line-chart', '@link'],
     }, async ({ page }) => {
       await loadPage(page, GRID_AXIS_EXAMPLE, 'en');
       await locators.plot(page).waitFor({ state: 'visible' });
@@ -645,12 +725,152 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     });
   });
 
+  test.describe('Y axis position', () => {
+    /**
+     * One case per implementation of `renderYAxis`: the base one in AbstractAxisChart (Area,
+     * also used by Line and Histogram) and the overrides in Bar, Bubble and ScatterPlot.
+     * Bar with `invertAxis` puts the categories on the Y axis.
+     */
+    const charts = [
+      { name: 'Area', example: AREA_CHART_EXAMPLE, props: {}, tag: '@area-chart' },
+      { name: 'Bar', example: BAR_CHART_EXAMPLE, props: {}, tag: '@bar-chart' },
+      { name: 'horizontal Bar', example: BAR_CHART_EXAMPLE, props: { invertAxis: true }, tag: '@bar-chart' },
+      { name: 'Bubble', example: BUBBLE_CHART_EXAMPLE, props: {}, tag: '@bubble-chart' },
+      { name: 'ScatterPlot', example: SCATTERPLOT_CHART_EXAMPLE, props: {}, tag: '@scatterplot-chart' },
+    ] as const;
+
+    charts.forEach(({ name, example, props, tag }) => {
+      test(`Verify yAxisPosition places the Y axis of ${name}`, {
+        tag: [TAG.PRIORITY_HIGH, '@d3-chart', tag],
+      }, async ({ page }) => {
+        // `left` is the default and is checked by every other test of these charts.
+        const load = async (yAxisPosition: 'right' | 'both') => {
+          await loadPage(page, example, 'en', { ...props, yAxisPosition, duration: 0, showLegend: false });
+          await locators.plot(page).waitFor({ state: 'visible' });
+          return (await locators.plot(page).boundingBox())!;
+        };
+
+        await test.step('right: one Y axis, to the right of the plot', async () => {
+          const plot = await load('right');
+          await expect(locators.yAxes(page)).toHaveCount(1);
+          const axis = (await locators.yAxes(page).boundingBox())!;
+          expect(axis.x).toBeGreaterThanOrEqual(plot.x + plot.width - 1);
+        });
+
+        await test.step('both: two Y axes with the same ticks, one on each side', async () => {
+          const plot = await load('both');
+          await expect(locators.yAxes(page)).toHaveCount(2);
+
+          const left = (await locators.yAxes(page).nth(0).boundingBox())!;
+          const right = (await locators.yAxes(page).nth(1).boundingBox())!;
+          expect(left.x + left.width).toBeLessThanOrEqual(plot.x + 1);
+          expect(right.x).toBeGreaterThanOrEqual(plot.x + plot.width - 1);
+
+          const leftTicks = await readAxisTicks(locators.yAxes(page).nth(0));
+          expect(leftTicks.length).toBeGreaterThan(0);
+          expect(await readAxisTicks(locators.yAxes(page).nth(1))).toEqual(leftTicks);
+        });
+      });
+    });
+
+    test('Verify yAxisPosition=both keeps the chart within plotWidth', {
+      tag: [TAG.PRIORITY_MEDIUM, '@d3-chart', '@area-chart'],
+    }, async ({ page }) => {
+      await loadPage(page, AREA_CHART_EXAMPLE, 'en', {
+        yAxisPosition: 'both',
+        plotWidth: 400,
+        plotHeight: 220,
+        duration: 0,
+        showLegend: false,
+      });
+      await locators.plot(page).waitFor({ state: 'visible' });
+
+      const chart = (await locators.chartRoot(page).boundingBox())!;
+      const right = (await locators.yAxes(page).nth(1).boundingBox())!;
+      expect(right.x + right.width).toBeLessThanOrEqual(chart.x + chart.width + 1);
+      expect(chart.width).toBeLessThanOrEqual(400);
+    });
+
+    test('Verify Y axis labels keep a 12px gap from the plot on both sides', {
+      tag: [TAG.PRIORITY_MEDIUM, '@d3-chart', '@line-chart'],
+    }, async ({ page }) => {
+      await loadPage(page, LINE_CHART_EXAMPLE, 'en', { yAxisPosition: 'both', duration: 0, showLegend: false });
+      await locators.plot(page).waitFor({ state: 'visible' });
+      await expect(locators.yAxes(page)).toHaveCount(2);
+
+      const plot = (await locators.plot(page).boundingBox())!;
+      const tickEdges = (axis: Locator) =>
+        axis.locator('[data-ui-name="Axis.Tick"]').evaluateAll((ticks) =>
+          ticks.map((tick) => {
+            const box = tick.getBoundingClientRect();
+            return { left: box.left, right: box.right };
+          }),
+        );
+
+      await test.step('Verify the left labels end 12px before the plot', async () => {
+        const edges = await tickEdges(locators.yAxes(page).nth(0));
+        expect(edges.length).toBeGreaterThan(0);
+        expect(Math.round(plot.x - Math.max(...edges.map((edge) => edge.right)))).toBe(12);
+      });
+
+      await test.step('Verify the right labels start 12px after the plot', async () => {
+        const edges = await tickEdges(locators.yAxes(page).nth(1));
+        expect(edges.length).toBeGreaterThan(0);
+        expect(Math.round(Math.min(...edges.map((edge) => edge.left)) - (plot.x + plot.width))).toBe(12);
+      });
+    });
+
+    test('Verify the hovered category label on a right Y axis stays outside the plot', {
+      tag: [TAG.PRIORITY_MEDIUM, TAG.MOUSE, '@d3-chart', '@bar-chart'],
+    }, async ({ page }) => {
+      await loadPage(page, BAR_CHART_EXAMPLE, 'en', {
+        invertAxis: true,
+        yAxisPosition: 'right',
+        duration: 0,
+        showLegend: false,
+        withReferenceLine: false,
+        withReferenceArea: false,
+      });
+      await locators.plot(page).waitFor({ state: 'visible' });
+
+      const plot = (await locators.plot(page).boundingBox())!;
+      await page.mouse.move(plot.x + plot.width / 2, plot.y + plot.height / 2);
+
+      const pill = locators.yAxes(page).locator('[data-ui-name="Text"]');
+      await expect(pill).toBeVisible();
+      const pillBox = (await pill.boundingBox())!;
+      expect(pillBox.x).toBeGreaterThanOrEqual(plot.x + plot.width - 1);
+    });
+
+    (['right', 'both'] as const).forEach((yAxisPosition) => {
+      test(`Verify showYAxis=false with yAxisPosition=${yAxisPosition} leaves no Y axis and no empty column`, {
+        tag: [TAG.PRIORITY_MEDIUM, '@d3-chart', '@area-chart'],
+      }, async ({ page }) => {
+        await loadPage(page, AREA_CHART_EXAMPLE, 'en', {
+          yAxisPosition,
+          showYAxis: false,
+          plotWidth: 400,
+          plotHeight: 220,
+          duration: 0,
+          showLegend: false,
+        });
+        await locators.plot(page).waitFor({ state: 'visible' });
+
+        await expect(locators.yAxes(page)).toHaveCount(0);
+
+        const chart = (await locators.chartRoot(page).boundingBox())!;
+        const plot = (await locators.plot(page).boundingBox())!;
+        expect(plot.x).toBeLessThanOrEqual(chart.x + 1);
+        expect(plot.x + plot.width).toBeGreaterThanOrEqual(chart.x + chart.width - 1);
+      });
+    });
+  });
+
   test.describe('Tick links', () => {
     const LINKS_EXAMPLE = 'stories/components/d3-chart/docs/examples/bar-chart/links.tsx';
 
     test('Verify axisXValueFormatter renders links in the X tick labels', {
-      tag: [TAG.PRIORITY_HIGH, '@d3-chart',
-        '@bar-chart'],
+      tag: [TAG.PRIORITY_HIGH, '@d3-chart', '@bar-chart', '@link'],
     }, async ({ page }) => {
       await loadPage(page, LINKS_EXAMPLE, 'en');
       await locators.plot(page).waitFor({ state: 'visible' });
@@ -667,8 +887,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     });
 
     test('Verify a tick holding a link is exposed while a plain tick stays hidden', {
-      tag: [TAG.PRIORITY_HIGH, '@d3-chart',
-        '@bar-chart'],
+      tag: [TAG.PRIORITY_HIGH, '@d3-chart', '@bar-chart', '@link'],
     }, async ({ page }) => {
       await loadPage(page, LINKS_EXAMPLE, 'en');
       await locators.plot(page).waitFor({ state: 'visible' });
@@ -691,8 +910,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     });
 
     test('Verify tick links can be reached with the keyboard', {
-      tag: [TAG.PRIORITY_HIGH, TAG.KEYBOARD, '@d3-chart',
-        '@bar-chart'],
+      tag: [TAG.PRIORITY_HIGH, TAG.KEYBOARD, '@d3-chart', '@bar-chart', '@link'],
     }, async ({ page }) => {
       await loadPage(page, LINKS_EXAMPLE, 'en');
       await locators.plot(page).waitFor({ state: 'visible' });
@@ -704,8 +922,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     });
 
     test('Verify a tick link keeps the tick label font size', {
-      tag: [TAG.PRIORITY_MEDIUM, '@d3-chart',
-        '@bar-chart'],
+      tag: [TAG.PRIORITY_MEDIUM, '@d3-chart', '@bar-chart', '@link'],
     }, async ({ page }) => {
       await loadPage(page, LINKS_EXAMPLE, 'en');
       await locators.plot(page).waitFor({ state: 'visible' });
@@ -722,34 +939,53 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
       expect(linkSize).toBe(tickSize);
     });
 
-    test('Verify the hovered tick hides while a tick link has keyboard focus', {
-      tag: [TAG.PRIORITY_HIGH, TAG.KEYBOARD, TAG.MOUSE, '@d3-chart',
-        '@bar-chart'],
+    test('Verify a tick link with keyboard focus is drawn above the hovered tick', {
+      tag: [TAG.PRIORITY_HIGH, TAG.KEYBOARD, TAG.MOUSE, '@d3-chart', '@bar-chart', '@link'],
     }, async ({ page }) => {
       await loadPage(page, LINKS_EXAMPLE, 'en');
       await locators.plot(page).waitFor({ state: 'visible' });
 
       const tickLinks = locators.axisTicks(page).locator('a');
+      const link = tickLinks.first();
       const pill = locators.hoveredTick(page);
 
-      await hoverTickColumn(page, tickLinks.first());
-      await expect(pill).toHaveCSS('visibility', 'visible');
+      /**
+       * Whether the link itself, not the pill, is painted on top at the link centre.
+       * The pill is `inert`, and hit testing skips inert elements, so `inert` is lifted for the check.
+       */
+      const isLinkOnTop = () =>
+        link.evaluate((element) => {
+          const inertElements = [...document.querySelectorAll('[inert]')];
+          inertElements.forEach((inertElement) => inertElement.removeAttribute('inert'));
+          const box = element.getBoundingClientRect();
+          const top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+          inertElements.forEach((inertElement) => inertElement.setAttribute('inert', ''));
+          return top !== null && (top === element || element.contains(top));
+        });
 
-      await test.step('Focus the link with the keyboard', async () => {
+      await hoverTickColumn(page, link);
+      await expect(pill).toBeVisible();
+
+      await test.step('Without focus, the hovered tick covers the link', async () => {
+        expect(await isLinkOnTop()).toBe(false);
+      });
+
+      await test.step('Focus the link with the keyboard: it is drawn above the hovered tick', async () => {
         // Focus arrives by Shift+Tab, so the link matches :focus-visible in every browser.
         await tickLinks.nth(1).focus();
         await page.keyboard.press('Shift+Tab');
 
-        await expect(tickLinks.first()).toBeFocused();
-        await expect(pill).toHaveCSS('visibility', 'hidden');
+        await expect(link).toBeFocused();
+        await expect(pill).toBeVisible();
+        expect(await isLinkOnTop()).toBe(true);
       });
 
-      await test.step('Move focus off the tick links', async () => {
+      await test.step('Move focus off the link: the hovered tick covers it again', async () => {
         // The first link is the first tab stop, so Shift+Tab would leave the page.
-        await tickLinks.first().blur();
+        await link.blur();
 
-        await expect(tickLinks.first()).not.toBeFocused();
-        await expect(pill).toHaveCSS('visibility', 'visible');
+        await expect(link).not.toBeFocused();
+        expect(await isLinkOnTop()).toBe(false);
       });
     });
   });
@@ -764,8 +1000,19 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
         const patterns = page.locator('pattern[viewBox]');
 
         await expectEachToHaveAttribute(patterns, 'patternUnits', 'userSpaceOnUse');
-        await expectEachToHaveAttribute(patterns, 'width', '12');
-        await expectEachToHaveAttribute(patterns, 'height', '12');
+
+        const tiles = await patterns.evaluateAll((elements) =>
+          elements.map((element) => {
+            const [, , viewBoxWidth, viewBoxHeight] = element.getAttribute('viewBox')!.split(/\s+/).map(Number);
+
+            return {
+              expected: [viewBoxWidth / 2, viewBoxHeight / 2],
+              actual: [Number(element.getAttribute('width')), Number(element.getAttribute('height'))],
+            };
+          }),
+        );
+
+        expect(tiles.map(({ actual }) => actual)).toEqual(tiles.map(({ expected }) => expected));
       });
 
       await test.step('Verify the hovered dot is drawn as a <use> of the pattern symbol', async () => {
@@ -796,7 +1043,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     });
 
     test('Verify exactly one hovered dot grows to the active radius', {
-      tag: [TAG.PRIORITY_MEDIUM, TAG.MOUSE, '@d3-chart', '@line-chart'],
+      tag: [TAG.PRIORITY_MEDIUM, TAG.MOUSE, '@d3-chart', '@base-components', '@flex-box', '@line-chart', '@typography'],
     }, async ({ page }) => {
       await loadPage(page, 'stories/components/d3-chart/docs/examples/d3-chart/tooltip.tsx', 'en');
 
@@ -859,30 +1106,28 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
       const chartTag = hoverType === 'Line' ? '@line-chart' : '@bar-chart';
 
       test(`Verify hideTickHover removes the tick pill for Hover${hoverType}`, {
-        tag: [TAG.PRIORITY_HIGH, TAG.MOUSE, '@d3-chart', chartTag],
+        tag: [TAG.PRIORITY_HIGH, TAG.MOUSE, chartTag, '@d3-chart', '@bar-chart', '@line-chart'],
       }, async ({ page }) => {
         await loadPage(page, HOVERED_TICK_EXAMPLE, 'en', { hoverType, hideTickHover: true });
 
         await hoverPlotCenter(page);
 
-        await expect(locators.hoveredTickText(page)).toHaveCount(0);
-        await expect(locators.hoveredTickRect(page)).toHaveCount(0);
+        await expect(locators.oldHoveredTick(page)).toHaveCount(0);
       });
 
       test(`Verify the tick pill is rendered on hover for Hover${hoverType}`, {
-        tag: [TAG.PRIORITY_HIGH, TAG.MOUSE, '@d3-chart', chartTag],
+        tag: [TAG.PRIORITY_HIGH, TAG.MOUSE, chartTag, '@d3-chart', '@bar-chart', '@line-chart'],
       }, async ({ page }) => {
         await loadPage(page, HOVERED_TICK_EXAMPLE, 'en', { hoverType });
 
         await hoverPlotCenter(page);
 
-        await expect(locators.hoveredTickText(page)).toHaveCount(1);
-        await expect(locators.hoveredTickRect(page)).toHaveCount(1);
+        await expect(locators.oldHoveredTick(page)).toHaveCount(1);
       });
     });
 
     test('Verify the tick pill stays inside the plot on the first and the last tick', {
-      tag: [TAG.PRIORITY_HIGH, TAG.MOUSE, '@d3-chart', '@line-chart'],
+      tag: [TAG.PRIORITY_HIGH, TAG.MOUSE, '@d3-chart', '@bar-chart', '@line-chart'],
     }, async ({ page }) => {
       await loadPage(
         page,
@@ -903,7 +1148,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
         await test.step(`Verify the pill on the ${name} tick`, async () => {
           await page.mouse.move(plotBox.x + plotBox.width * ratio, plotBox.y + plotBox.height / 2);
 
-          const pill = locators.hoveredTickRect(page).first();
+          const pill = locators.oldHoveredTick(page).first();
           await expect(pill).toBeVisible();
 
           const pillBox = await pill.boundingBox();
@@ -916,7 +1161,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     });
 
     test('Verify the hover line renders notch caps on both ends', {
-      tag: [TAG.PRIORITY_MEDIUM, TAG.MOUSE, '@d3-chart', '@line-chart'],
+      tag: [TAG.PRIORITY_MEDIUM, TAG.MOUSE, '@d3-chart', '@bar-chart', '@line-chart'],
     }, async ({ page }) => {
       await loadPage(
         page,
@@ -946,7 +1191,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
 
         await hoverPlotCenter(page);
 
-        const { tag, lines } = await readHoverTrigger(page);
+        const { tag, lines } = await readHoverTrigger(page, 'HoverLine');
         const [bottomCap, line, topCap] = lines;
 
         await test.step('Verify the hover trigger is a group of three lines', async () => {
@@ -972,8 +1217,8 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
       });
     });
 
-    test('Verify Chart.Bar hovers with a rect and gets no caps', {
-      tag: [TAG.PRIORITY_HIGH, TAG.MOUSE, '@d3-chart', '@bar-chart', '@checkbox'],
+    test('Verify Chart.Bar hovers with a rounded rect path and gets no caps', {
+      tag: [TAG.PRIORITY_HIGH, TAG.MOUSE, '@d3-chart', '@bar-chart', '@base-components', '@flex-box', '@checkbox'],
     }, async ({ page }) => {
       await loadPage(page, BAR_CHART_EXAMPLE, 'en', { duration: 0 });
 
@@ -981,12 +1226,12 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
 
       const { tag, lines } = await readHoverTrigger(page);
 
-      expect(tag).toBe('rect');
+      expect(tag).toBe('path');
       expect(lines).toHaveLength(0);
     });
 
     test('Verify hideHoverLine removes the hover line and the tick pill', {
-      tag: [TAG.PRIORITY_MEDIUM, TAG.MOUSE, '@d3-chart', '@line-chart'],
+      tag: [TAG.PRIORITY_MEDIUM, TAG.MOUSE, '@d3-chart', '@bar-chart', '@line-chart'],
     }, async ({ page }) => {
       await loadPage(
         page,
@@ -998,11 +1243,11 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
       await hoverPlotCenter(page);
 
       await expect(locators.hoverLine(page)).toHaveCount(0);
-      await expect(locators.hoveredTickText(page)).toHaveCount(0);
+      await expect(locators.oldHoveredTick(page)).toHaveCount(0);
     });
 
     test('Verify hovering the axis area below the plot keeps the tooltip open', {
-      tag: [TAG.PRIORITY_HIGH, TAG.MOUSE, '@d3-chart', '@bar-chart'],
+      tag: [TAG.PRIORITY_HIGH, TAG.MOUSE, '@d3-chart', '@bar-chart', '@line-chart'],
     }, async ({ page }) => {
       await loadPage(
         page,
@@ -1021,7 +1266,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
         await page.mouse.move(box.x + box.width / 2, box.y + box.height - 20);
       });
 
-      await expect(locators.hoveredTickText(page)).toHaveCount(1);
+      await expect(locators.oldHoveredTick(page)).toHaveCount(1);
     });
 
     (
@@ -1030,9 +1275,8 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
         ['only the Y axis', { showXAxis: false }],
       ] as const
     ).forEach(([name, axisProps]) => {
-      test(`Verify hovering a chart with ${name} renders no pill and raises no error`, {
-        tag: [TAG.PRIORITY_LOW, TAG.MOUSE, '@d3-chart',
-          '@line-chart', '@checkbox'],
+      test(`Verify hovering a chart with ${name} shows the hover line and raises no error`, {
+        tag: [TAG.PRIORITY_LOW, TAG.MOUSE, '@d3-chart', '@base-components', '@flex-box', '@checkbox', '@line-chart'],
       }, async ({ page }) => {
         const pageErrors: string[] = [];
         page.on('pageerror', (error) => pageErrors.push(error.message));
@@ -1042,15 +1286,14 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
 
         await hoverPlotCenter(page);
 
-        await expect(locators.hoveredTick(page)).toHaveCount(0);
+        await expect(locators.hoverLine(page)).toHaveCount(1);
         expect(pageErrors).toEqual([]);
       });
     });
 
     (['bottom', 'top'] as const).forEach((xPosition) => {
       test(`Verify the tick pill sits on the ${xPosition} side when the X axis is there`, {
-        tag: [TAG.PRIORITY_MEDIUM, TAG.MOUSE, '@d3-chart',
-          '@bar-chart'],
+        tag: [TAG.PRIORITY_MEDIUM, TAG.MOUSE, '@d3-chart', '@bar-chart', '@line-chart', '@link'],
       }, async ({ page }) => {
         await loadPage(page, GRID_AXIS_EXAMPLE, 'en', { xPosition, hoverType: 'line' });
 
@@ -1059,7 +1302,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
 
         await hoverPlotCenter(page);
 
-        const pill = locators.hoveredTick(page).first();
+        const pill = locators.oldHoveredTick(page).first();
         await expect(pill).toHaveAttribute('position', xPosition);
 
         const plotBox = await plot.boundingBox();
@@ -1092,7 +1335,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
    */
   test.describe('Tooltip percent delta', () => {
     test('Verify upward deltas render with the DiffUp icon', {
-      tag: [TAG.PRIORITY_HIGH, TAG.MOUSE, '@d3-chart', '@area-chart', '@checkbox'],
+      tag: [TAG.PRIORITY_HIGH, TAG.MOUSE, '@d3-chart', '@area-chart', '@base-components', '@flex-box', '@checkbox'],
     }, async ({ page }) => {
       await loadPage(page, AREA_CHART_EXAMPLE, 'en', deltaProps);
 
@@ -1105,7 +1348,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     });
 
     test('Verify downward deltas render with the DiffDown icon', {
-      tag: [TAG.PRIORITY_HIGH, TAG.MOUSE, '@d3-chart', '@area-chart', '@checkbox'],
+      tag: [TAG.PRIORITY_HIGH, TAG.MOUSE, '@d3-chart', '@area-chart', '@base-components', '@flex-box', '@checkbox'],
     }, async ({ page }) => {
       await loadPage(page, AREA_CHART_EXAMPLE, 'en', deltaProps);
 
@@ -1124,7 +1367,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     });
 
     test('Verify the diff is green upwards, red downwards and muted when stable', {
-      tag: [TAG.PRIORITY_HIGH, TAG.MOUSE, '@d3-chart', '@area-chart', '@checkbox'],
+      tag: [TAG.PRIORITY_HIGH, TAG.MOUSE, '@d3-chart', '@area-chart', '@base-components', '@flex-box', '@checkbox'],
     }, async ({ page }) => {
       await loadPage(page, AREA_CHART_EXAMPLE, 'en', deltaProps);
 
@@ -1257,7 +1500,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     });
 
     test('Verify how the diff handles extreme and awkward values', {
-      tag: [TAG.PRIORITY_LOW, TAG.MOUSE, '@d3-chart', '@bar-chart'],
+      tag: [TAG.PRIORITY_LOW, TAG.MOUSE, '@d3-chart', '@bar-chart', '@base-components', '@flex-box'],
     }, async ({ page }) => {
       await loadPage(page, DELTA_EDGE_CASES_EXAMPLE, 'en', {});
 
@@ -1269,7 +1512,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
 
       await test.step('Hover the second band, which carries every case', async () => {
         await page.mouse.move(box.x + box.width * 0.72, box.y + box.height / 2);
-        await expect(page.locator('[data-ui-name="HoverRect.Tooltip.Title"]')).toHaveText('after');
+        await expect(page.locator('[data-ui-name="Tooltip.Title"]')).toHaveText('after');
       });
 
       const rows = await page
@@ -1307,7 +1550,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     });
 
     test('Verify an unchanged value renders a stable delta without an icon', {
-      tag: [TAG.PRIORITY_MEDIUM, TAG.MOUSE, '@d3-chart', '@area-chart', '@checkbox'],
+      tag: [TAG.PRIORITY_MEDIUM, TAG.MOUSE, '@d3-chart', '@area-chart', '@base-components', '@flex-box', '@checkbox'],
     }, async ({ page }) => {
       await loadPage(page, AREA_CHART_EXAMPLE, 'en', deltaProps);
 
@@ -1320,7 +1563,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     });
 
     test('Verify the first data point renders no delta column', {
-      tag: [TAG.PRIORITY_MEDIUM, TAG.MOUSE, '@d3-chart', '@area-chart', '@checkbox'],
+      tag: [TAG.PRIORITY_MEDIUM, TAG.MOUSE, '@d3-chart', '@area-chart', '@base-components', '@flex-box', '@checkbox'],
     }, async ({ page }) => {
       await loadPage(page, AREA_CHART_EXAMPLE, 'en', deltaProps);
 
@@ -1334,7 +1577,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
      * CSS Grid pulls the next label into the hole.
      */
     test('Verify rows stay aligned when only some series have a delta', {
-      tag: [TAG.PRIORITY_MEDIUM, TAG.MOUSE, '@d3-chart', '@area-chart', '@checkbox'],
+      tag: [TAG.PRIORITY_MEDIUM, TAG.MOUSE, '@d3-chart', '@area-chart', '@base-components', '@flex-box', '@checkbox'],
     }, async ({ page }) => {
       await loadPage(page, AREA_CHART_EXAMPLE, 'en', { ...deltaProps, withZeroValue: true });
 
@@ -1374,7 +1617,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     });
 
     test('Verify no delta is rendered when showDeltaPercentInTooltip is off', {
-      tag: [TAG.PRIORITY_MEDIUM, TAG.MOUSE, '@d3-chart', '@area-chart', '@checkbox'],
+      tag: [TAG.PRIORITY_MEDIUM, TAG.MOUSE, '@d3-chart', '@area-chart', '@base-components', '@flex-box', '@checkbox'],
     }, async ({ page }) => {
       await loadPage(page, AREA_CHART_EXAMPLE, 'en', {
         ...deltaProps,
@@ -1389,14 +1632,14 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
 
   test.describe('Hovered tick value', () => {
     /**
-     * Labels of the X axis only. Each tick is its own `Axis.Ticks` element and the axis it
+     * Labels of the X axis only. Each tick is its own `Axis.Tick` element and the axis it
      * belongs to shows up as a position modifier in its generated class, so the vertical
      * axis (`_position_left`) has to be filtered out — its labels are numbers too and
      * would otherwise be mistaken for X values.
      */
     const readXAxisLabels = (page: Page) =>
       page
-        .locator('[data-ui-name="Axis.Ticks"][class*="_position_bottom"]')
+        .locator('[data-ui-name="Axis"][class*="SXAxis"] [data-ui-name="Axis.Tick"]')
         .evaluateAll((els) => els.map((e) => e.textContent));
 
     const hoverDot = async (page: Page, selector: string, index: number) => {
@@ -1409,13 +1652,13 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     };
 
     test('Verify HoverLine highlights a value the axis does not label', {
-      tag: [TAG.PRIORITY_HIGH, TAG.MOUSE, '@d3-chart', '@line-chart', '@checkbox'],
+      tag: [TAG.PRIORITY_HIGH, TAG.MOUSE, '@d3-chart', '@base-components', '@flex-box', '@checkbox', '@line-chart'],
     }, async ({ page }) => {
       await loadPage(page, LINE_CHART_EXAMPLE, 'en', { duration: 0 });
 
       await test.step('Verify the pill shows x=7 on hover', async () => {
         await hoverDot(page, '[data-ui-name="Line.Dots"]', 7);
-        await expect(locators.hoveredTickText(page)).toHaveText('7');
+        await expect(locators.hoveredTick(page)).toHaveText('7');
       });
 
       await test.step('Verify the X axis does not label x=7', async () => {
@@ -1425,13 +1668,13 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     });
 
     test('Verify HoverLine formats the value the same way the axis does', {
-      tag: [TAG.PRIORITY_HIGH, TAG.MOUSE, '@d3-chart', '@area-chart', '@checkbox'],
+      tag: [TAG.PRIORITY_HIGH, TAG.MOUSE, '@d3-chart', '@area-chart', '@base-components', '@flex-box', '@checkbox'],
     }, async ({ page }) => {
       await loadPage(page, AREA_CHART_EXAMPLE, 'en', { duration: 0 });
 
       await test.step('Verify the pill shows Jan 21 on hover', async () => {
         await hoverDot(page, '[data-ui-name="Area.Dots"]', 4);
-        await expect(locators.hoveredTickText(page)).toHaveText('Jan 21');
+        await expect(locators.hoveredTick(page)).toHaveText('Jan 21');
       });
 
       await test.step('Verify the X axis labels Jan 21 the same way', async () => {
@@ -1441,18 +1684,18 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     });
 
     test('Verify HoverRect highlights the hovered category', {
-      tag: [TAG.PRIORITY_HIGH, TAG.MOUSE, '@d3-chart', '@bar-chart', '@checkbox'],
+      tag: [TAG.PRIORITY_HIGH, TAG.MOUSE, '@d3-chart', '@bar-chart', '@base-components', '@flex-box', '@checkbox'],
     }, async ({ page }) => {
       await loadPage(page, BAR_CHART_EXAMPLE, 'en', { duration: 0 });
 
       await hoverPlotCenter(page);
 
       await test.step('Verify the hover trigger is a HoverRect', async () => {
-        await expect(page.locator('[data-ui-name="Tooltip.Trigger"]').first()).toHaveJSProperty('tagName', 'rect');
+        await expect(page.locator('[data-ui-name="HoverRect"]').first()).toHaveJSProperty('tagName', 'path');
       });
 
       await test.step('Verify the pill shows the hovered category', async () => {
-        await expect(locators.hoveredTickText(page)).toHaveText('Category 2');
+        await expect(locators.hoveredTick(page)).toHaveText('Category 2');
       });
     });
   });
@@ -1477,7 +1720,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
       );
 
     test('Verify each dot is ringed by a lighter shade of its own colour', {
-      tag: [TAG.PRIORITY_HIGH, TAG.MOUSE, '@d3-chart', '@line-chart', '@checkbox'],
+      tag: [TAG.PRIORITY_HIGH, TAG.MOUSE, '@d3-chart', '@base-components', '@flex-box', '@checkbox', '@line-chart'],
     }, async ({ page }) => {
       await loadPage(page, LINE_CHART_EXAMPLE, 'en', { duration: 0 });
 
@@ -1502,7 +1745,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
 
   test.describe('Tooltip default formatting', () => {
     test('Verify a Date group key is formatted through Intl for the given locale', {
-      tag: [TAG.PRIORITY_MEDIUM, TAG.MOUSE, '@d3-chart', '@line-chart', '@checkbox'],
+      tag: [TAG.PRIORITY_MEDIUM, TAG.MOUSE, '@d3-chart', '@base-components', '@flex-box', '@checkbox', '@line-chart'],
     }, async ({ page }) => {
       await loadPage(page, TOOLTIP_DEFAULT_FORMAT_EXAMPLE, 'en', { locale: 'de' });
 
@@ -1512,7 +1755,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     });
 
     test('Verify the default date carries the full weekday and month and no time', {
-      tag: [TAG.PRIORITY_HIGH, TAG.MOUSE, '@d3-chart', '@line-chart', '@checkbox'],
+      tag: [TAG.PRIORITY_HIGH, TAG.MOUSE, '@d3-chart', '@base-components', '@flex-box', '@checkbox', '@line-chart'],
     }, async ({ page }) => {
       await loadPage(page, TOOLTIP_DEFAULT_FORMAT_EXAMPLE, 'en');
 
@@ -1536,7 +1779,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
 
     for (const [titleFormat, expected] of titleFormats) {
       test(`Verify tooltipTitleFormatter renders the ${titleFormat} title`, {
-        tag: [TAG.PRIORITY_MEDIUM, TAG.MOUSE, '@d3-chart', '@line-chart', '@checkbox'],
+        tag: [TAG.PRIORITY_MEDIUM, TAG.MOUSE, '@d3-chart', '@base-components', '@flex-box', '@checkbox', '@line-chart'],
       }, async ({ page }) => {
         await loadPage(page, TOOLTIP_DEFAULT_FORMAT_EXAMPLE, 'en', { titleFormat });
 
@@ -1547,13 +1790,13 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     }
 
     test('Verify tooltipTitleFormatter leaves the series values alone', {
-      tag: [TAG.PRIORITY_MEDIUM, TAG.MOUSE, '@d3-chart', '@line-chart', '@checkbox'],
+      tag: [TAG.PRIORITY_MEDIUM, TAG.MOUSE, '@d3-chart', '@base-components', '@flex-box', '@checkbox', '@line-chart'],
     }, async ({ page }) => {
       await loadPage(page, TOOLTIP_DEFAULT_FORMAT_EXAMPLE, 'en', { titleFormat: 'short' });
 
       await hoverPlotCenter(page);
 
-      const tooltip = page.locator('[data-ui-name="HoverLine.Tooltip"]').first();
+      const tooltip = page.locator('[data-ui-name="Tooltip"]').first();
       await expect(locators.tooltipTitle(page)).toHaveText('Mar 15');
 
       await test.step('Verify values keep the built-in numeric formatting', async () => {
