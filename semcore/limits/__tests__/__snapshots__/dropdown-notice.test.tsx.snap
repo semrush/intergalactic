@@ -1,0 +1,78 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`LimitsDropdownNotice > Verify data-ui-name 1`] = `
+{
+  "children": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [],
+              "uiName": "Text",
+            },
+            {
+              "children": [],
+              "uiName": "Text",
+            },
+          ],
+          "uiName": "Flex",
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [],
+                  "uiName": null,
+                },
+                {
+                  "children": [],
+                  "uiName": null,
+                },
+              ],
+              "uiName": "Flex",
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "uiName": "Text",
+                },
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "children": [],
+                                  "uiName": null,
+                                },
+                              ],
+                              "uiName": "Info",
+                            },
+                          ],
+                          "uiName": "Link.Addon",
+                        },
+                      ],
+                      "uiName": "DescriptionTooltip.Trigger.InnerWrapper",
+                    },
+                  ],
+                  "uiName": "DescriptionTooltip.Trigger",
+                },
+              ],
+              "uiName": "Limits.TrustLine",
+            },
+          ],
+          "uiName": "Flex",
+        },
+      ],
+      "uiName": "Limits.DropdownNotice",
+    },
+  ],
+  "uiName": null,
+}
+`;
