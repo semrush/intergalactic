@@ -4,35 +4,67 @@ import DropdownMenu from '@semcore/ui/dropdown-menu';
 import type { NSLimits } from '@semcore/ui/limits';
 import { LimitsDropdownNotice } from '@semcore/ui/limits';
 import Link from '@semcore/ui/link';
+import Select from '@semcore/ui/select';
 import React from 'react';
 
 type Props = Pick<NSLimits.DropdownNotice.Props, 'title' | 'text' | 'locale'> & {
+  container: 'dropdown-menu' | 'select';
+  itemsCount: number;
   showSecondaryCta: boolean;
   showTrustLine: boolean;
   trustLineDescription: string;
 };
 
+const items = ['Save', 'Rename', 'Download', 'Delete', 'Duplicate', 'Move', 'Share', 'Export', 'Archive', 'Print', 'Pin', 'Restore'];
+
 const Demo = (props: Props) => {
-  const { title, text, locale, showSecondaryCta, showTrustLine, trustLineDescription } = props;
+  const { title, text, locale, container, itemsCount, showSecondaryCta, showTrustLine, trustLineDescription } = props;
+
+  const notice = (
+    <LimitsDropdownNotice
+      title={title || undefined}
+      text={text}
+      locale={locale}
+      primaryCta={<Button use='primary'>Upgrade to {'{plan}'}</Button>}
+      secondaryCta={showSecondaryCta ? <Link size={200} href='#'>See plans</Link> : undefined}
+      trustLine={showTrustLine ? (trustLineDescription ? { description: trustLineDescription } : true) : undefined}
+    />
+  );
+  const visibleItems = items.slice(0, itemsCount);
+
+  if (container === 'select') {
+    return (
+      <Box p={3}>
+        <Select placeholder='Select actions' multiselect>
+          <Select.Trigger aria-label='Actions' />
+          <Select.Popper aria-label='Actions'>
+            <Select.List>
+              {visibleItems.map((item) => (
+                <Select.Option value={item} key={item}>
+                  <Select.Option.Checkbox />
+                  {item}
+                </Select.Option>
+              ))}
+            </Select.List>
+            {notice}
+          </Select.Popper>
+        </Select>
+      </Box>
+    );
+  }
 
   return (
     <Box p={3}>
       <DropdownMenu>
         <DropdownMenu.Trigger tag={Button}>Actions</DropdownMenu.Trigger>
-        <DropdownMenu.Menu>
-          <DropdownMenu.Item>Save</DropdownMenu.Item>
-          <DropdownMenu.Item>Rename</DropdownMenu.Item>
-          <DropdownMenu.Item>Download</DropdownMenu.Item>
-          <DropdownMenu.Item>Delete</DropdownMenu.Item>
-          <LimitsDropdownNotice
-            title={title || undefined}
-            text={text}
-            locale={locale}
-            primaryCta={<Button use='primary'>Upgrade to {'{plan}'}</Button>}
-            secondaryCta={showSecondaryCta ? <Link size={200}>See plans</Link> : undefined}
-            trustLine={showTrustLine ? (trustLineDescription ? { description: trustLineDescription } : true) : undefined}
-          />
-        </DropdownMenu.Menu>
+        <DropdownMenu.Popper aria-label='Actions'>
+          <DropdownMenu.List>
+            {visibleItems.map((item) => (
+              <DropdownMenu.Item key={item}>{item}</DropdownMenu.Item>
+            ))}
+          </DropdownMenu.List>
+          {notice}
+        </DropdownMenu.Popper>
       </DropdownMenu>
     </Box>
   );
@@ -42,6 +74,8 @@ export const defaultProps: Props = {
   title: 'Title',
   text: 'Description, refer to the UX Copy page for the guidelines',
   locale: 'en',
+  container: 'dropdown-menu',
+  itemsCount: 4,
   showSecondaryCta: false,
   showTrustLine: false,
   trustLineDescription: '',

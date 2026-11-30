@@ -214,6 +214,16 @@ export const LimitsDropdownNotice: StoryObj<typeof defaultLimitsDropdownNoticeEx
       control: { type: 'select' },
       options: locales,
     },
+    container: {
+      control: { type: 'select' },
+      options: ['dropdown-menu', 'select'],
+      table: { category: 'Layout' },
+    },
+    itemsCount: {
+      control: { type: 'range', min: 1, max: 12, step: 1 },
+      description: 'More than 7 items makes the list scroll',
+      table: { category: 'Layout' },
+    },
     showSecondaryCta: {
       control: { type: 'boolean' },
     },
