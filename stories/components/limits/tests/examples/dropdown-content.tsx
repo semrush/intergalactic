@@ -69,7 +69,7 @@ const Demo = (props: Props) => {
             primaryCta={<Button use='primary'>Start 7-day free trial</Button>}
             secondaryCta={secondaryCta === 'button'
               ? <Button use='secondary'>See plans</Button>
-              : secondaryCta === 'link' ? <Link size={200}>See plans</Link> : undefined}
+              : secondaryCta === 'link' ? <Link size={200} href='#'>See plans</Link> : undefined}
             trustLine={showTrustLine ? (trustLineDescription ? { description: trustLineDescription } : true) : undefined}
             usage={usage}
           />
