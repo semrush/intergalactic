@@ -71,14 +71,16 @@ test.describe(`${TAG.VISUAL} `, () => {
 
     await page.keyboard.press('Space');
     await locators.color(page, 0).waitFor({ state: 'visible' });
+    await expect(locators.dialog(page)).toBeFocused();
     await page.keyboard.press('Tab');
+    await expect(locators.color(page, 0)).toBeFocused();
     await locators.color(page, 0).first().hover();
     await page.getByText('Clear color').waitFor({ state: 'visible' });
 
-    await page.keyboard.press('Tab');
-    await page.keyboard.press('Tab');
-    await page.keyboard.press('Tab');
-    await page.keyboard.press('Tab');
+    for (const name of ['--blue-400', '--green-300', '--violet-300', '--yellow-200']) {
+      await page.keyboard.press('Tab');
+      await expect(page.getByRole('option', { name, exact: true })).toBeFocused();
+    }
     await page.getByText('--yellow-200').waitFor({ state: 'visible' });
     await expect(page).toHaveScreenshot();
   });

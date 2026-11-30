@@ -27,7 +27,7 @@ import {
   // @ts-expect-error src/index.js has no declarations, and DATA_TYPE/FORECAST/HIGHLIGHT_DOT are missing from src/types
 } from '../src';
 import { PlotA11yView } from '../src/a11y/PlotA11yView';
-import { getIndexFromData } from '../src/utils';
+import { calculateBubbleDomain, getBubbleChartValueScale, getIndexFromData } from '../src/utils';
 import { TextMeasurer } from '../src/utils/TextMeasurer';
 
 const width = 500;
@@ -673,6 +673,125 @@ describe('Chart.Area', () => {
   });
 });
 
+const barHighlights = (container: HTMLElement) => container.querySelectorAll('path[mask$="-fade-mask)"]');
+
+const renderBar = (data: Record<PropertyKey, unknown>[]) =>
+  render(<Chart.Bar groupKey='category' data={data} aria-label='Bar chart' {...PLOT} />);
+
+describe('Chart.Bar', () => {
+  describe('HIGHLIGHT_DOT equivalence classes', () => {
+    beforeEach(cleanup);
+
+    test('each class resolves to its own colour reference', () => {
+      const { container } = renderBar([
+        { category: 'Category 0', bar: 5, [HIGHLIGHT_DOT]: GOOD },
+        { category: 'Category 1', bar: 5, [HIGHLIGHT_DOT]: BAD },
+        { category: 'Category 2', bar: 5, [HIGHLIGHT_DOT]: INSIGHTFUL },
+      ]);
+      const fills = Array.from(barHighlights(container), (highlight) => highlight.getAttribute('fill') ?? '');
+
+      expect(fills).toHaveLength(3);
+      expect(fills[0]).toContain('chart-data-success');
+      expect(fills[1]).toContain('chart-data-critical');
+      // INSIGHTFUL is the only class that points at a gradient rather than a flat token.
+      const gradientId = fills[2].match(/^url\(#(.+-potential-gradient)\)$/)?.[1];
+      expect(gradientId).toBeDefined();
+      expect(container.querySelector(`[id="${gradientId}"]`)).not.toBeNull();
+    });
+
+    test('a zero value draws neither the bar nor its highlight', () => {
+      const { container } = renderBar([
+        { category: 'Category 0', bar: 5, [HIGHLIGHT_DOT]: GOOD },
+        { category: 'Category 1', bar: 0, [HIGHLIGHT_DOT]: GOOD },
+        { category: 'Category 2', bar: 3, [HIGHLIGHT_DOT]: GOOD },
+      ]);
+
+      expect(queryAllByAttribute('data-ui-name', container, 'GroupBar.Bar')).toHaveLength(2);
+      expect(barHighlights(container)).toHaveLength(2);
+    });
+  });
+});
+
+const scoreBarRow = (container: HTMLElement, category: string) =>
+  Array.from(container.querySelectorAll('li')).find((row) => row.textContent?.startsWith(category));
+
+const renderScoreBar = (data: { category: string; value: number }[]) =>
+  render(<Chart.ScoreBar data={data} duration={0} aria-label='ScoreBar chart' />);
+
+describe('Chart.ScoreBar', () => {
+  describe('percent boundary values', () => {
+    beforeEach(cleanup);
+
+    test.each([
+      [4, '0%'],
+      [5, '1%'],
+    ])('a value of %i out of 1000 shows %s', (value, percent) => {
+      const { container } = renderScoreBar([
+        { category: 'Small', value },
+        { category: 'Rest', value: 1000 - value },
+      ]);
+
+      expect(scoreBarRow(container, 'Small')?.textContent).toContain(percent);
+    });
+
+    test('the background fills the rest of the row', () => {
+      const { container } = renderScoreBar([
+        { category: 'Small', value: 5 },
+        { category: 'Rest', value: 995 },
+      ]);
+      const background = scoreBarRow(container, 'Small')?.querySelector('[aria-hidden] > :last-child');
+
+      expect(background?.getAttribute('style')).toContain('width: 99%');
+    });
+  });
+
+  test('an empty dataset renders an empty list', () => {
+    const { container } = renderScoreBar([]);
+
+    expect(container.querySelector('ul')).not.toBeNull();
+    expect(container.querySelectorAll('li')).toHaveLength(0);
+  });
+});
+
+describe('calculateBubbleDomain', () => {
+  const shift = (key: 'x' | 'y', delta: number) =>
+    ChartOptions.bubble.data.map((item) => ({ ...item, [key]: item[key] + delta }));
+
+  const datasets = {
+    'basic data': ChartOptions.bubble.data,
+    'y shifted by +100': shift('y', 100),
+    'y shifted by -50': shift('y', -50),
+    'x shifted by +100': shift('x', 100),
+  };
+  // Ranges as Chart.Bubble builds them for a 500x200 plot: X grows to the right, Y grows upwards.
+  const ranges = { x: [30, 492], y: [170, 8] } as const;
+
+  for (const [name, data] of Object.entries(datasets)) {
+    for (const key of ['x', 'y'] as const) {
+      test(`should fit every bubble on the ${key} axis without an empty band for ${name}`, () => {
+        const range: [number, number] = [...ranges[key]];
+        const domain = calculateBubbleDomain(data, key, range);
+        const scale = scaleLinear().domain(domain).range(range);
+        const radius = getBubbleChartValueScale(data, 'value');
+        const [low, high] = [Math.min(...range), Math.max(...range)];
+
+        for (const item of data) {
+          const center = scale(item[key]);
+          const r = radius(item.value);
+          expect(center - r).toBeGreaterThanOrEqual(low - 1);
+          expect(center + r).toBeLessThanOrEqual(high + 1);
+        }
+
+        const values = data.map((item) => item[key]);
+        const [min, max] = [Math.min(...values), Math.max(...values)];
+        const span = max - min;
+        expect(domain[0]).toBeGreaterThanOrEqual(min - span);
+        expect(domain[1]).toBeLessThanOrEqual(max + span);
+      });
+    }
+  }
+});
+
 describe('Chart.Bubble', () => {
   beforeEach(cleanup);
 
@@ -691,6 +810,12 @@ describe('Chart.Bubble', () => {
       y: parseFloat(bubble.getAttribute('cy') || '0'),
     }));
 
+    // Bubbles are drawn sorted by value, so the expected index is looked up by the bubble's label.
+    const dataIndexOf = (bubble: Element) => {
+      const texts = Array.from(bubble.parentElement?.querySelectorAll('text') ?? [], (text) => text.textContent);
+      return ChartOptions.bubble.data.findIndex((item) => texts.includes(item.label));
+    };
+
     const firstCallIndex = 0;
     const secondCallIndex = bubbles.length - 1;
 
@@ -703,8 +828,8 @@ describe('Chart.Bubble', () => {
     });
 
     expect(onClickHandler).toHaveBeenCalledTimes(2);
-    expect(onClickHandler.mock.calls[0][0]).toBe(firstCallIndex);
-    expect(onClickHandler.mock.calls[1][0]).toBe(secondCallIndex);
+    expect(onClickHandler.mock.calls[0][0]).toBe(dataIndexOf(bubbles[firstCallIndex]));
+    expect(onClickHandler.mock.calls[1][0]).toBe(dataIndexOf(bubbles[secondCallIndex]));
   });
 
   test.concurrent('should not throw if onClickBubble is not provided', () => {
@@ -1557,14 +1682,14 @@ describe('Chart tooltip percent delta', () => {
     // Keep fireEvent: the hovered index is resolved from explicit SVG coordinates.
     fireEvent.mouseMove(plot!, { clientX, clientY: 150 });
 
-    const tooltip = document.querySelector('[data-ui-name="HoverRect.Tooltip"]');
+    const tooltip = document.querySelector('[data-ui-name="Tooltip"]');
     expect(tooltip).not.toBeNull();
 
     return tooltip!;
   };
 
   const getTitle = (tooltip: Element) =>
-    tooltip.querySelector('[data-ui-name="HoverRect.Tooltip.Title"]')?.textContent;
+    tooltip.querySelector('[data-ui-name="Tooltip.Title"]')?.textContent;
 
   const getChildrenWrapper = (tooltip: Element) =>
     tooltip.querySelector('[class*="STooltipChildrenWrapper"]')!;
@@ -1711,14 +1836,14 @@ describe('Chart tooltip default formatting', () => {
     // Keep fireEvent: the hovered index is resolved from explicit SVG coordinates.
     fireEvent.mouseMove(plot!, { clientX: 250, clientY: 150 });
 
-    const tooltip = document.querySelector('[data-ui-name="HoverLine.Tooltip"]');
+    const tooltip = document.querySelector('[data-ui-name="Tooltip"]');
     expect(tooltip).not.toBeNull();
 
     return tooltip!;
   };
 
   const getTitle = (tooltip: Element) =>
-    tooltip.querySelector('[data-ui-name="HoverLine.Tooltip.Title"]')?.textContent;
+    tooltip.querySelector('[data-ui-name="Tooltip.Title"]')?.textContent;
 
   const getValues = (tooltip: Element) =>
     Array.from(tooltip.querySelectorAll('[data-ui-name="Text"]')).map((node) => node.textContent);
@@ -1799,7 +1924,7 @@ describe('Chart tooltip default formatting', () => {
     // Keep fireEvent: the hovered index is resolved from explicit SVG coordinates.
     fireEvent.mouseMove(plot!, { clientX: 250, clientY: 150 });
 
-    const tooltip = document.querySelector('[data-ui-name="HoverLine.Tooltip"]');
+    const tooltip = document.querySelector('[data-ui-name="Tooltip"]');
     expect(getTitle(tooltip!)).toBe('Freitag, 15. März 2024');
   });
 
