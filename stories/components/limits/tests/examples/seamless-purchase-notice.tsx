@@ -5,12 +5,11 @@ import React from 'react';
 
 type Props = Pick<NSLimits.SeamlessPurchaseNotice.Props, 'price' | 'name' | 'processingDescription' | 'hideDescriptionTooltip'> & {
   state: NonNullable<NSLimits.SeamlessPurchaseNotice.Props['state']>;
-  hidePriceTitle?: NSLimits.SeamlessPurchaseNotice.Props['hideTitle'];
   w?: number;
 };
 
 const Demo = (props: Props) => {
-  const { price, name, state, processingDescription, hidePriceTitle, hideDescriptionTooltip, w } = props;
+  const { price, name, state, processingDescription, hideDescriptionTooltip, w } = props;
 
   return (
     <Box p={3}>
@@ -20,7 +19,6 @@ const Demo = (props: Props) => {
           name={name}
           state={state}
           processingDescription={processingDescription}
-          hideTitle={hidePriceTitle}
           hideDescriptionTooltip={hideDescriptionTooltip}
         />
       </Box>
@@ -33,7 +31,6 @@ export const defaultProps: Props = {
   name: 'SuperApp',
   state: 'default',
   processingDescription: undefined,
-  hidePriceTitle: undefined,
   hideDescriptionTooltip: undefined,
   w: 310,
 };

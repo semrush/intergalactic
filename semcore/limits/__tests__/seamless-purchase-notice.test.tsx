@@ -13,15 +13,13 @@ const PROCESSING_TITLE = 'Your payment is being processed...';
 const PROCESSING_DESCRIPTION = 'This process usually takes 15-45 seconds to complete. Please do not close the window before.';
 
 /**
- * Decision table: state × hideTitle × hideDescriptionTooltip, one rule per distinct outcome.
- * The info button lives inside the price title, so hideTitle alone also covers both flags together.
- * In the processing state both flags are ignored: one rule with both flags set is enough.
+ * Decision table: state × hideDescriptionTooltip, one rule per distinct outcome.
+ * In the processing state the flag is ignored: one rule with the flag set is enough.
  */
 const decisionTable = [
-  { state: 'default', hideTitle: undefined, hideDescriptionTooltip: undefined, priceTitle: true, infoButton: true },
-  { state: 'default', hideTitle: undefined, hideDescriptionTooltip: true, priceTitle: true, infoButton: false },
-  { state: 'default', hideTitle: true, hideDescriptionTooltip: undefined, priceTitle: false, infoButton: false },
-  { state: 'processing', hideTitle: true, hideDescriptionTooltip: true, priceTitle: false, infoButton: false },
+  { state: 'default', hideDescriptionTooltip: undefined, priceTitle: true, infoButton: true },
+  { state: 'default', hideDescriptionTooltip: true, priceTitle: true, infoButton: false },
+  { state: 'processing', hideDescriptionTooltip: true, priceTitle: false, infoButton: false },
 ] as const;
 
 const getRoot = (container: HTMLElement) => container.firstElementChild as HTMLElement;
@@ -62,13 +60,12 @@ describe('SeamlessPurchaseNotice', () => {
     expect(root).toHaveAttribute('data-testid', 'purchase');
   });
 
-  decisionTable.forEach(({ state, hideTitle, hideDescriptionTooltip, priceTitle, infoButton }) => {
-    test(`Verify elements for state=${state}, hideTitle=${hideTitle}, hideDescriptionTooltip=${hideDescriptionTooltip}`, () => {
+  decisionTable.forEach(({ state, hideDescriptionTooltip, priceTitle, infoButton }) => {
+    test(`Verify elements for state=${state}, hideDescriptionTooltip=${hideDescriptionTooltip}`, () => {
       const { queryByText, queryByRole } = render(
         <SeamlessPurchaseNotice
           {...purchaseProps}
           state={state}
-          hideTitle={hideTitle}
           hideDescriptionTooltip={hideDescriptionTooltip}
         />,
       );
@@ -91,9 +88,14 @@ describe('SeamlessPurchaseNotice', () => {
     expect(getDescription(custom.container).textContent).toBe('Usually takes a minute');
   });
 
-  test.fails('Verify the name prop is not rendered as a DOM attribute', () => {
-    const { container } = render(<SeamlessPurchaseNotice {...purchaseProps} />);
+  test('Verify the name prop is not rendered as a DOM attribute in both states', () => {
+    const { container, unmount } = render(<SeamlessPurchaseNotice {...purchaseProps} />);
 
     expect(getRoot(container).hasAttribute('name')).toBe(false);
+    unmount();
+
+    const processing = render(<SeamlessPurchaseNotice {...purchaseProps} state='processing' />);
+
+    expect(getRoot(processing.container).hasAttribute('name')).toBe(false);
   });
 });
