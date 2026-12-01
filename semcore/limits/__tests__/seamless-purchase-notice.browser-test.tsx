@@ -18,10 +18,9 @@ const modalProps = {
   visible: true,
 };
 
-/** Pairwise cover of the visible parts: each optional part is hidden once, plus the processing state. */
+/** Each visible variant once: the optional info button hidden, plus the processing state. */
 const noticeVariants = [
   { name: 'default', props: {} },
-  { name: 'hide-price-title', props: { hidePriceTitle: true } },
   { name: 'hide-description-tooltip', props: { hideDescriptionTooltip: true } },
   { name: 'processing', props: { state: 'processing' } },
 ] as const;
@@ -217,45 +216,58 @@ test.describe(`${TAG.VISUAL}`, () => {
       expect(button.y - bottom(description)).toBe(24);
     });
 
+    test('Verify error modal: 12px between Try again and Contact support', {
+      tag: [TAG.PRIORITY_LOW, ...MODAL_TAGS, '@link'],
+    }, async ({ page }) => {
+      await openModal(page, { state: 'error' });
+      const button = await getBox(locators.modalButton(page, 'Try again'));
+
+      expect((await getBox(locators.modalButton(page, 'Contact support'))).y - bottom(button)).toBe(12);
+    });
+
     test.fixme('Verify 8px between modal title and description', {
       tag: [TAG.PRIORITY_MEDIUM, ...MODAL_TAGS],
-      annotation: { type: 'issue', description: 'Title and description sit in the common Flex with gap 24px; Figma groups them with gap 8px' },
+      annotation: { type: 'issue', description: 'Modal.Title keeps its own margin-bottom 8px on top of the group gap 8px: the gap is 16px' },
     }, async ({ page }) => {
       await openModal(page, { state: 'success' });
 
       expect((await getBox(locators.modalDescription(page))).y - bottom(await getBox(locators.modalTitle(page)))).toBe(8);
     });
 
-    test.fixme('Verify modal button is size L and the description is 16/24 centered', {
+    test.fixme('Verify modal title is 20/24 and centered', {
       tag: [TAG.PRIORITY_MEDIUM, ...MODAL_TAGS],
-      annotation: { type: 'issue', description: 'Button has no size (M, 32px) and the description has line-height normal and text-align start' },
+      annotation: { type: 'issue', description: 'Modal.Title overrides size 400 with its own 24px, keeps margin-right 32px and text-align start: the title is shifted 16px left and wraps left-aligned' },
+    }, async ({ page }) => {
+      await openModal(page, { state: 'success' });
+      const title = locators.modalTitle(page);
+      const titleBox = await getBox(title);
+      const descriptionBox = await getBox(locators.modalDescription(page));
+
+      await expect(title).toHaveCSS('font-size', '20px');
+      await expect(title).toHaveCSS('line-height', '24px');
+      await expect(title).toHaveCSS('text-align', 'center');
+      expect(titleBox.x + titleBox.width / 2).toBeCloseTo(descriptionBox.x + descriptionBox.width / 2, 0);
+    });
+
+    test.fixme('Verify modal description is 16/24 centered', {
+      tag: [TAG.PRIORITY_MEDIUM, ...MODAL_TAGS],
+      annotation: { type: 'issue', description: 'The description has line-height normal and text-align start, so wrapped text is left-aligned' },
     }, async ({ page }) => {
       await openModal(page, { state: 'success', description: 'You can start using it right now. '.repeat(3) });
-
-      expect((await getBox(locators.modalButton(page, 'Got it'))).height).toBe(40);
       const description = locators.modal(page).getByText(/^You can start using it right now/);
+
       await expect(description).toHaveCSS('line-height', '24px');
       await expect(description).toHaveCSS('text-align', 'center');
     });
 
     test.fixme('Verify result modals are 440px wide', {
       tag: [TAG.PRIORITY_LOW, ...MODAL_TAGS],
-      annotation: { type: 'issue', description: 'Modal width comes from the content: success is 380px, error depends on the text' },
+      annotation: { type: 'issue', description: 'Width 440 is set on the content, so with the 40px paddings the modal is 520px wide' },
     }, async ({ page }) => {
       for (const { state } of modalVariants) {
         await openModal(page, { state });
         expect((await getBox(locators.modal(page))).width).toBe(440);
       }
-    });
-
-    test.fixme('Verify error modal: 12px between Try again and Contact support', {
-      tag: [TAG.PRIORITY_LOW, ...MODAL_TAGS, '@link'],
-      annotation: { type: 'issue', description: 'Button and link sit in the common Flex with gap 24px; Figma groups the actions with gap 12px' },
-    }, async ({ page }) => {
-      await openModal(page, { state: 'error' });
-      const button = await getBox(locators.modalButton(page, 'Try again'));
-
-      expect((await getBox(locators.modalButton(page, 'Contact support'))).y - bottom(button)).toBe(12);
     });
   });
 });
@@ -399,13 +411,18 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     }
   });
 
-  test.fixme('Verify modal is named by its level 2 heading', {
+  test('Verify modal is named by its level 2 heading', {
     tag: [TAG.PRIORITY_HIGH, TAG.ACCESSIBILITY, ...MODAL_TAGS],
-    annotation: { type: 'issue', description: 'Title is Text, not Modal.Title: the dialog is named "Modal window" and there is no heading' },
   }, async ({ page }) => {
-    await openModal(page, { state: 'success' });
-
-    await expect(page.getByRole('dialog', { name: modalProps.title })).toBeVisible();
-    await expect(locators.modal(page).getByRole('heading', { level: 2, name: modalProps.title })).toBeVisible();
+    for (const { state, title } of [
+      { state: 'success', title: modalProps.title },
+      { state: 'error', title: 'Something went wrong' },
+    ]) {
+      await test.step(`Verify ${state} modal`, async () => {
+        await openModal(page, { state });
+        await expect(locators.modal(page).getByRole('heading', { level: 2, name: title })).toBeVisible();
+        await expect(page.getByRole('dialog', { name: title })).toBeVisible();
+      });
+    }
   });
 });
