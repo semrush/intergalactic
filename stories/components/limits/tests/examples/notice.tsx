@@ -1,7 +1,7 @@
+import type { NSLimits } from '@semcore/limits';
+import { LimitsNotice } from '@semcore/limits';
 import { Box } from '@semcore/ui/base-components';
 import Button from '@semcore/ui/button';
-import type { NSLimits } from '@semcore/ui/limits';
-import { LimitsNotice } from '@semcore/ui/limits';
 import Link from '@semcore/ui/link';
 import React from 'react';
 
