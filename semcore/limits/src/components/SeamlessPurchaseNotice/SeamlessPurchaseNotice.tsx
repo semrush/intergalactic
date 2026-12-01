@@ -4,6 +4,7 @@ import { Component, createComponent, Root, sstyled, type Intergalactic } from '@
 import i18nEnhance from '@semcore/core/lib/utils/enhances/i18nEnhance';
 import uniqueIDEnhancement from '@semcore/core/lib/utils/uniqueID';
 import InfoM from '@semcore/icon/Info/m';
+import Link from '@semcore/link';
 import Spin from '@semcore/spin';
 import { DescriptionTooltip } from '@semcore/tooltip';
 import { Text } from '@semcore/typography';
@@ -13,6 +14,8 @@ import ResultModal from './ResultModal';
 import style from './SeamlessPurchaseNotice.shadow.css';
 import type { NSSeamlessPurchaseNotice } from './SeamlessPurchaseNotice.type';
 import { localizedMessages } from '../../translations/__intergalactic-dynamic-locales';
+
+const TAX_COLLECTED_KB = 'https://www.semrush.com/kb/251-taxes-collected';
 
 class SeamlessPurchaseNoticeRoot extends Component<
   NSSeamlessPurchaseNotice.Props,
@@ -57,7 +60,7 @@ class SeamlessPurchaseNoticeRoot extends Component<
           <STitle tag='p'>
             <Text use='primary' semibold>{getI18nText('seamlessPurchaseNotice.title', { price })}</Text>
             {!hideDescriptionTooltip && (
-              <DescriptionTooltip>
+              <DescriptionTooltip placement='right'>
                 <DescriptionTooltip.Trigger
                   tag={ButtonLink}
                   addonLeft={InfoM}
@@ -68,7 +71,11 @@ class SeamlessPurchaseNoticeRoot extends Component<
                   <Text>{getI18nText('seamlessPurchaseNotice.descriptionDetails')}</Text>
                   <br />
                   <br />
-                  <Text>{getI18nText('seamlessPurchaseNotice.descriptionDetailsAboutPrice')}</Text>
+                  <Text italic={true}>
+                    {getI18nText('seamlessPurchaseNotice.descriptionDetailsAboutPrice', {
+                      a: (chunk: string) => <Link href={TAX_COLLECTED_KB}>{chunk}</Link>,
+                    })}
+                  </Text>
                 </DescriptionTooltip.Popper>
               </DescriptionTooltip>
             )}
@@ -80,7 +87,7 @@ class SeamlessPurchaseNoticeRoot extends Component<
       </SContainer>,
     );
   }
-}
+};
 
 const SeamlessPurchaseNotice = createComponent<NSSeamlessPurchaseNotice.Component, typeof SeamlessPurchaseNoticeRoot>(SeamlessPurchaseNoticeRoot);
 
