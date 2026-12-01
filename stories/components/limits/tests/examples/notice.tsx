@@ -1,5 +1,5 @@
 import type { NSLimits } from '@semcore/limits';
-import { LimitsNotice } from '@semcore/limits';
+import { SeamlessPurchaseNotice, LimitsNotice } from '@semcore/limits';
 import { Box } from '@semcore/ui/base-components';
 import Button from '@semcore/ui/button';
 import Link from '@semcore/ui/link';
@@ -50,6 +50,8 @@ const Demo = (props: Props) => {
     spnState,
   } = props;
 
+  const [isVisible, setIsVisible] = React.useState(false);
+
   return (
     <Box p={3}>
       <Box w={w}>
@@ -58,7 +60,7 @@ const Demo = (props: Props) => {
           text={text}
           theme={theme}
           locale={locale}
-          primaryCta={<Button use='primary'>Start free 7-day trial</Button>}
+          primaryCta={<Button use='primary' onClick={() => setIsVisible(true)}>Start free 7-day trial</Button>}
           secondaryCta={secondaryCta === 'button'
             ? <Button use='secondary'>View demo</Button>
             : secondaryCta === 'link' ? <Link>See plans</Link> : undefined}
@@ -83,6 +85,15 @@ const Demo = (props: Props) => {
             hideDescriptionTooltip: spnHideDescriptionTooltip,
             state: spnState,
           }}
+        />
+
+        <SeamlessPurchaseNotice.ResultModal
+          state='success'
+          title='Some Title'
+          description='Some Description'
+          ctaAction={() => setIsVisible(false)}
+          visible={isVisible}
+          onClose={() => setIsVisible(false)}
         />
       </Box>
     </Box>

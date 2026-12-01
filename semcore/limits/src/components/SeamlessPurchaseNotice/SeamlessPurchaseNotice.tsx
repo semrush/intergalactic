@@ -9,6 +9,7 @@ import { DescriptionTooltip } from '@semcore/tooltip';
 import { Text } from '@semcore/typography';
 import React from 'react';
 
+import ResultModal from './ResultModal';
 import style from './SeamlessPurchaseNotice.shadow.css';
 import type { NSSeamlessPurchaseNotice } from './SeamlessPurchaseNotice.type';
 import { localizedMessages } from '../../translations/__intergalactic-dynamic-locales';
@@ -18,7 +19,8 @@ class SeamlessPurchaseNoticeRoot extends Component<
   typeof SeamlessPurchaseNoticeRoot.enhance,
   {},
   {},
-  NSSeamlessPurchaseNotice.DefaultProps,
+  {},
+  NSSeamlessPurchaseNotice.DefaultProps
 > {
   static style = style;
   static displayName = 'Limits.SeamlessPurchaseNotice';
@@ -33,7 +35,7 @@ class SeamlessPurchaseNoticeRoot extends Component<
     const STitle = Text;
     const SDescription = Text;
 
-    const { styles, price, name, hideTitle, getI18nText, hideDescriptionTooltip, state, processingStateDescription } = this.asProps;
+    const { styles, price, name, hideTitle, getI18nText, hideDescriptionTooltip, state, processingDescription } = this.asProps;
 
     if (state === 'processing') {
       return sstyled(styles)(
@@ -43,7 +45,7 @@ class SeamlessPurchaseNoticeRoot extends Component<
             <Text use='primary' semibold>{getI18nText('seamlessPurchaseNotice.processingState.title')}</Text>
           </STitle>
           <SDescription tag='p' use='secondary'>
-            {processingStateDescription ?? getI18nText('seamlessPurchaseNotice.processingState.description')}
+            {processingDescription ?? getI18nText('seamlessPurchaseNotice.processingState.description')}
           </SDescription>
         </SContainer>,
       );
@@ -81,5 +83,7 @@ class SeamlessPurchaseNoticeRoot extends Component<
 }
 
 const SeamlessPurchaseNotice = createComponent<NSSeamlessPurchaseNotice.Component, typeof SeamlessPurchaseNoticeRoot>(SeamlessPurchaseNoticeRoot);
+
+SeamlessPurchaseNotice.ResultModal = ResultModal;
 
 export default SeamlessPurchaseNotice;

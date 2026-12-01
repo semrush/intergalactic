@@ -1,5 +1,7 @@
 import type { Intergalactic } from '@semcore/core';
 
+import type { NSSeamlessPurchaseNoticeResultModal } from './ResultModal.type';
+
 declare namespace NSSeamlessPurchaseNotice {
 
   type Props = {
@@ -40,7 +42,9 @@ declare namespace NSSeamlessPurchaseNotice {
     state: 'default';
   };
 
-  type Component = Intergalactic.Component<'div', Props>;
+  type Component = Intergalactic.Component<'div', Props> & {
+    ResultModal: NSSeamlessPurchaseNoticeResultModal.Component;
+  };
 }
 
 export type { NSSeamlessPurchaseNotice };
