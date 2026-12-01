@@ -116,17 +116,26 @@ test.describe(`${TAG.VISUAL}`, () => {
     });
   });
 
-  test.fixme('Verify top corners of the notice under the list are not rounded', {
+  test('Verify the notice under the list has square top corners and follows the popper at the bottom', {
     tag: [TAG.PRIORITY_LOW, ...TAGS],
-    annotation: {
-      type: 'issue',
-      description: 'The notice takes border-radius: inherit from the popper on all 4 corners, so its top corners are rounded where it meets the list (Figma 3048:18285: no top radius)',
-    },
   }, async ({ page }) => {
     await open(page, {});
+    const notice = locators.notice(page);
+    const innerRadius = await locators.popper(page).evaluate((element) => {
+      const style = getComputedStyle(element);
+      return `${parseFloat(style.borderBottomLeftRadius) - parseFloat(style.borderBottomWidth)}px`;
+    });
 
-    await expect(locators.notice(page)).toHaveCSS('border-top-left-radius', '0px');
-    await expect(locators.notice(page)).toHaveCSS('border-top-right-radius', '0px');
+    await test.step('Verify top corners are not rounded where the notice meets the list', async () => {
+      await expect(notice).toHaveCSS('border-top-left-radius', '0px');
+      await expect(notice).toHaveCSS('border-top-right-radius', '0px');
+    });
+
+    await test.step('Verify bottom corners match the inner radius of the popper', async () => {
+      expect(innerRadius).not.toBe('0px');
+      await expect(notice).toHaveCSS('border-bottom-left-radius', innerRadius);
+      await expect(notice).toHaveCSS('border-bottom-right-radius', innerRadius);
+    });
   });
 });
 
