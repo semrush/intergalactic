@@ -28,14 +28,16 @@ class SeamlessPurchaseNoticeResultModalRoot extends Component<
   renderSuccess() {
     if (this.asProps.state === 'success') {
       const { styles, getI18nText, ctaAction, title, description } = this.asProps;
-      const STitle = Text;
+      const STitle = Modal.Title;
       const SDescription = Text;
 
       return sstyled(styles)(
         <Flex direction='column' gap={6} alignItems='center' w={440}>
           <CongratsIllustration w={130} h={130} primaryColor='illustration-violet' secondaryColor='gray-800' />
-          <STitle use='primary' semibold size={400}>{title}</STitle>
-          <SDescription>{description}</SDescription>
+          <Flex direction='column' gap={2} alignItems='center'>
+            <STitle use='primary' semibold size={400}>{title}</STitle>
+            <SDescription>{description}</SDescription>
+          </Flex>
           <Button use='primary' onClick={ctaAction ?? this.handleGotItClick} size='l'>
             {getI18nText('seamlessPurchaseNotice.successModal.gotIdButton')}
           </Button>
@@ -49,15 +51,15 @@ class SeamlessPurchaseNoticeResultModalRoot extends Component<
   renderError() {
     if (this.asProps.state === 'error') {
       const { styles, getI18nText, ctaAction, supportLink } = this.asProps;
-      const STitle = Text;
+      const STitle = Modal.Title;
       const SDescription = Text;
 
       return sstyled(styles)(
         <Flex direction='column' gap={6} alignItems='center' w={440}>
           <ErrorIllustration w={200} h={200} primaryColor='illustration-orange' />
           <Flex direction='column' gap={2} alignItems='center'>
-            <STitle tag='p' use='primary' semibold size={400}>{getI18nText('seamlessPurchaseNotice.errorModal.title')}</STitle>
-            <SDescription tag='p'>{getI18nText('seamlessPurchaseNotice.errorModal.description')}</SDescription>
+            <STitle use='primary' semibold size={400}>{getI18nText('seamlessPurchaseNotice.errorModal.title')}</STitle>
+            <SDescription>{getI18nText('seamlessPurchaseNotice.errorModal.description')}</SDescription>
           </Flex>
           <Flex direction='column' gap={3} alignItems='center'>
             <Button addonLeft={ReloadM} use='primary' onClick={ctaAction} size='l'>
