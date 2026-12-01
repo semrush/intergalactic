@@ -34,7 +34,7 @@ class SeamlessPurchaseNoticeResultModalRoot extends Component<
       return sstyled(styles)(
         <Flex direction='column' gap={6} alignItems='center' w={440}>
           <CongratsIllustration w={130} h={130} primaryColor='illustration-violet' secondaryColor='gray-800' />
-          <Flex direction='column' gap={2} alignItems='center'>
+          <Flex direction='column' gap={2} alignItems='center' textAlign='center'>
             <STitle use='primary' semibold size={400}>{title}</STitle>
             <SDescription>{description}</SDescription>
           </Flex>
