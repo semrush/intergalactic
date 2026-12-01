@@ -17,6 +17,7 @@ const Demo = (props: BarChartProps) => {
       w={plotWidth}
       h={plotHeight}
       overflow='auto'
+      pr={5}
     >
       <Chart.Bar
         {...chartProps}
@@ -26,7 +27,7 @@ const Demo = (props: BarChartProps) => {
   );
 };
 
-const data = StackedBarMockData.Default;
+const data = StackedBarMockData.ThreeBars;
 
 export const defaultProps = getChartProps<BarChartProps>({
   groupKey: 'bar',
