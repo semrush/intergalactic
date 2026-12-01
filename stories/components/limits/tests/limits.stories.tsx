@@ -2,6 +2,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import LimitsDemoReportNoticeExample, { defaultProps as defaultLimitsDemoReportNoticeExampleProps } from './examples/demo-report-notice';
 import LimitsNoticeExample, { defaultProps as defaultLimitsNoticeExampleProps } from './examples/notice';
+import SeamlessPurchaseNoticeExample, { defaultProps as defaultSeamlessPurchaseNoticeExampleProps } from './examples/seamless-purchase-notice';
+import SeamlessPurchaseResultModalExample, { defaultProps as defaultSeamlessPurchaseResultModalExampleProps } from './examples/seamless-purchase-result-modal';
 
 const meta: Meta = {
   title: 'Components/Limits/Tests',
@@ -150,4 +152,67 @@ export const DemoReportNotice: StoryObj<typeof defaultLimitsDemoReportNoticeExam
     },
   },
   args: defaultLimitsDemoReportNoticeExampleProps,
+};
+
+export const SeamlessPurchaseNotice: StoryObj<typeof defaultSeamlessPurchaseNoticeExampleProps> = {
+  render: SeamlessPurchaseNoticeExample,
+  argTypes: {
+    state: {
+      control: { type: 'select' },
+      options: ['default', 'processing'],
+    },
+    name: {
+      control: { type: 'text' },
+      if: { arg: 'state', eq: 'default' },
+    },
+    price: {
+      control: { type: 'text' },
+      if: { arg: 'state', eq: 'default' },
+    },
+    hidePriceTitle: {
+      control: { type: 'boolean' },
+      if: { arg: 'state', eq: 'default' },
+    },
+    hideDescriptionTooltip: {
+      control: { type: 'boolean' },
+      if: { arg: 'state', eq: 'default' },
+    },
+    processingDescription: {
+      control: { type: 'text' },
+      if: { arg: 'state', eq: 'processing' },
+    },
+    w: {
+      control: { type: 'number' },
+      description: 'Container width',
+      table: { category: 'Layout' },
+    },
+  },
+  args: defaultSeamlessPurchaseNoticeExampleProps,
+};
+
+export const SeamlessPurchaseResultModal: StoryObj<typeof defaultSeamlessPurchaseResultModalExampleProps> = {
+  render: SeamlessPurchaseResultModalExample,
+  argTypes: {
+    state: {
+      control: { type: 'select' },
+      options: ['success', 'error'],
+    },
+    title: {
+      control: { type: 'text' },
+      if: { arg: 'state', eq: 'success' },
+    },
+    description: {
+      control: { type: 'text' },
+      if: { arg: 'state', eq: 'success' },
+    },
+    supportLink: {
+      control: { type: 'text' },
+      if: { arg: 'state', eq: 'error' },
+    },
+    visible: {
+      control: { type: 'boolean' },
+      description: 'Initial visibility; the "Open modal" button reopens the modal',
+    },
+  },
+  args: defaultSeamlessPurchaseResultModalExampleProps,
 };

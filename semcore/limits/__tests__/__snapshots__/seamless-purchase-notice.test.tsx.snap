@@ -1,0 +1,51 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`SeamlessPurchaseNotice > Verify data-ui-name 1`] = `
+{
+  "children": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [],
+              "uiName": "Text",
+            },
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "children": [],
+                              "uiName": null,
+                            },
+                          ],
+                          "uiName": "Info",
+                        },
+                      ],
+                      "uiName": "Link.Addon",
+                    },
+                  ],
+                  "uiName": "DescriptionTooltip.Trigger.InnerWrapper",
+                },
+              ],
+              "uiName": "DescriptionTooltip.Trigger",
+            },
+          ],
+          "uiName": "Text",
+        },
+        {
+          "children": [],
+          "uiName": "Text",
+        },
+      ],
+      "uiName": "Limits.SeamlessPurchaseNotice",
+    },
+  ],
+  "uiName": null,
+}
+`;
