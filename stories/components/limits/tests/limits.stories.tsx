@@ -43,11 +43,6 @@ const sharedArgTypes = {
     if: { arg: 'spnState', eq: 'default' },
     table: { category: 'Seamless Purchase Notice props' },
   },
-  spnHidePriceTitle: {
-    control: { type: 'boolean' },
-    if: { arg: 'spnState', eq: 'default' },
-    table: { category: 'Seamless Purchase Notice props' },
-  },
   spnHideDescriptionTooltip: {
     control: { type: 'boolean' },
     if: { arg: 'spnState', eq: 'default' },
@@ -167,10 +162,6 @@ export const SeamlessPurchaseNotice: StoryObj<typeof defaultSeamlessPurchaseNoti
     },
     price: {
       control: { type: 'text' },
-      if: { arg: 'state', eq: 'default' },
-    },
-    hidePriceTitle: {
-      control: { type: 'boolean' },
       if: { arg: 'state', eq: 'default' },
     },
     hideDescriptionTooltip: {

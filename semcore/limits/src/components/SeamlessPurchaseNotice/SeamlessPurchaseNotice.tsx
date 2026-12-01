@@ -38,7 +38,7 @@ class SeamlessPurchaseNoticeRoot extends Component<
     const STitle = Text;
     const SDescription = Text;
 
-    const { styles, price, name, hideTitle, getI18nText, hideDescriptionTooltip, state, processingDescription } = this.asProps;
+    const { styles, price, name, getI18nText, hideDescriptionTooltip, state, processingDescription } = this.asProps;
 
     if (state === 'processing') {
       return sstyled(styles)(
@@ -48,7 +48,7 @@ class SeamlessPurchaseNoticeRoot extends Component<
             <Text use='primary' semibold>{getI18nText('seamlessPurchaseNotice.processingState.title')}</Text>
           </STitle>
           <SDescription tag='p' use='secondary'>
-            {processingDescription ?? getI18nText('seamlessPurchaseNotice.processingState.description', { b: (chunk: string) => <b>{chunk}</b> })}
+            {processingDescription ?? getI18nText('seamlessPurchaseNotice.processingState.description', { b: (chunk: React.ReactNode[]) => <b>{chunk}</b> })}
           </SDescription>
         </SContainer>,
       );
@@ -56,31 +56,29 @@ class SeamlessPurchaseNoticeRoot extends Component<
 
     return sstyled(styles)(
       <SContainer render={Box}>
-        {!hideTitle && (
-          <STitle tag='p'>
-            <Text use='primary' semibold>{getI18nText('seamlessPurchaseNotice.title', { price })}</Text>
-            {!hideDescriptionTooltip && (
-              <DescriptionTooltip placement='right'>
-                <DescriptionTooltip.Trigger
-                  tag={ButtonLink}
-                  addonLeft={InfoM}
-                  color='icon-secondary-neutral'
-                  aria-label={getI18nText('seamlessPurchaseNotice.showDetails:aria-labels')}
-                />
-                <DescriptionTooltip.Popper aria-label={getI18nText('seamlessPurchaseNotice.showDetails:aria-labels')}>
-                  <Text>{getI18nText('seamlessPurchaseNotice.descriptionDetails')}</Text>
-                  <br />
-                  <br />
-                  <Text italic={true}>
-                    {getI18nText('seamlessPurchaseNotice.descriptionDetailsAboutPrice', {
-                      a: (chunk: string) => <Link href={TAX_COLLECTED_KB}>{chunk}</Link>,
-                    })}
-                  </Text>
-                </DescriptionTooltip.Popper>
-              </DescriptionTooltip>
-            )}
-          </STitle>
-        )}
+        <STitle tag='p'>
+          <Text use='primary' semibold>{getI18nText('seamlessPurchaseNotice.title', { price })}</Text>
+          {!hideDescriptionTooltip && (
+            <DescriptionTooltip placement='right'>
+              <DescriptionTooltip.Trigger
+                tag={ButtonLink}
+                addonLeft={InfoM}
+                color='icon-secondary-neutral'
+                aria-label={getI18nText('seamlessPurchaseNotice.showDetails:aria-labels')}
+              />
+              <DescriptionTooltip.Popper aria-label={getI18nText('seamlessPurchaseNotice.showDetails:aria-labels')}>
+                <Text>{getI18nText('seamlessPurchaseNotice.descriptionDetails')}</Text>
+                <br />
+                <br />
+                <Text italic={true}>
+                  {getI18nText('seamlessPurchaseNotice.descriptionDetailsAboutPrice', {
+                    a: (chunk: React.ReactNode[]) => <Link href={TAX_COLLECTED_KB}>{chunk}</Link>,
+                  })}
+                </Text>
+              </DescriptionTooltip.Popper>
+            </DescriptionTooltip>
+          )}
+        </STitle>
         <SDescription tag='p' use='secondary'>
           {getI18nText('seamlessPurchaseNotice.description', { name, price })}
         </SDescription>

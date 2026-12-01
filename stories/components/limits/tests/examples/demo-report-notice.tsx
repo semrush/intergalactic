@@ -8,9 +8,8 @@ import React from 'react';
 
 import type { PrefixedLimitType } from '../limits.types';
 
-type Props = Pick<NSLimits.DemoReportNotice.Props, 'title' | 'text' | 'backLabel' | 'locale'> & Omit<PrefixedLimitType<NSLimits.SeamlessPurchaseNotice.Props, 'spn'>, 'spnHideTitle' | 'spnState'> & {
+type Props = Pick<NSLimits.DemoReportNotice.Props, 'title' | 'text' | 'backLabel' | 'locale'> & Omit<PrefixedLimitType<NSLimits.SeamlessPurchaseNotice.Props, 'spn'>, 'spnState'> & {
   spnState: 'none' | NonNullable<NSLimits.SeamlessPurchaseNotice.Props['state']>;
-  spnHidePriceTitle?: NSLimits.SeamlessPurchaseNotice.Props['hideTitle'];
   secondaryCta: 'none' | 'link' | 'button';
   showTrustLine: boolean;
   trustLineDescription: string;
@@ -31,7 +30,6 @@ const Demo = (props: Props) => {
     w,
     spnPrice,
     spnName,
-    spnHidePriceTitle,
     spnHideDescriptionTooltip,
     spnState,
     spnProcessingDescription,
@@ -64,7 +62,6 @@ const Demo = (props: Props) => {
             ? {
                 price: spnPrice,
                 name: spnName,
-                hideTitle: spnHidePriceTitle,
                 hideDescriptionTooltip: spnHideDescriptionTooltip,
                 state: spnState,
                 processingDescription: spnProcessingDescription,

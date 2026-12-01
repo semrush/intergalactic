@@ -19,17 +19,10 @@ declare namespace NSSeamlessPurchaseNotice {
      * @default default
      */
     state?: 'default' | 'processing';
-
     /**
      * Text description for the processing state.
      */
     processingDescription?: React.ReactNode;
-    /**
-     * Flag to hide title row.
-     *
-     * @default undefined
-     */
-    hideTitle?: true;
     /**
      * Flag to hide info icon with description about prices.
      *
