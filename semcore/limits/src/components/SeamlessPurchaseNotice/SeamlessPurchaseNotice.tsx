@@ -15,7 +15,7 @@ import type { NSSeamlessPurchaseNotice } from './SeamlessPurchaseNotice.type';
 import { localizedMessages } from '../../translations/__intergalactic-dynamic-locales';
 
 class SeamlessPurchaseNoticeRoot extends Component<
-  Intergalactic.InternalTypings.InferComponentProps<NSSeamlessPurchaseNotice.Component>,
+  NSSeamlessPurchaseNotice.Props,
   typeof SeamlessPurchaseNoticeRoot.enhance,
   {},
   {},
@@ -45,7 +45,7 @@ class SeamlessPurchaseNoticeRoot extends Component<
             <Text use='primary' semibold>{getI18nText('seamlessPurchaseNotice.processingState.title')}</Text>
           </STitle>
           <SDescription tag='p' use='secondary'>
-            {processingDescription ?? getI18nText('seamlessPurchaseNotice.processingState.description')}
+            {processingDescription ?? getI18nText('seamlessPurchaseNotice.processingState.description', { b: (chunk: string) => <b>{chunk}</b> })}
           </SDescription>
         </SContainer>,
       );
