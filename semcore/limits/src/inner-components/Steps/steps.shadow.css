@@ -1,0 +1,135 @@
+SWrap {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+
+SItem {
+  position: relative;
+  min-height: 80px;
+  margin-right: 12px;
+
+  --global-marker-size: 12px;
+  --global-marker-spacing: 4px;
+  --global-a-speed: 1;
+  --global-progress-bar-top: calc(var(--global-marker-size) + calc(var(--global-marker-spacing) * 2));
+  --global-timeline-color: var(--gray-200);
+  --global-timeline-color-active: var(--green-300);
+
+  --global-a-start-delay: 300ms;
+  --global-a-circle-start: calc(1ms * var(--global-a-speed));
+  --global-a-circle-duration: calc(700ms * var(--global-a-speed));
+  --global-a-progress-bar-start: calc(var(--global-a-circle-start) + var(--global-a-circle-duration));
+  --global-a-progress-bar-duration: calc(1000ms * var(--global-a-speed));
+  --global-a-progress-loading-start: calc(var(--global-a-progress-bar-start) + var(--global-a-progress-bar-duration));
+
+  &:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: var(--global-progress-bar-top);
+    bottom: 0;
+    width: 4px;
+    border-radius: 6px;
+    background-color: var(--global-timeline-color);
+  }
+
+  &:last-child {
+    min-height: 0;
+  }
+
+  svg {
+    flex-shrink: 0;
+  }
+
+  circle {
+    fill: var(--global-timeline-color);
+    margin-top: var(--global-marker-spacing);
+  }
+
+  &[animated]::before {
+    content: "";
+    z-index: 1;
+    position: absolute;
+    left: 4px;
+    top: var(--global-progress-bar-top);
+    width: 4px;
+    height: calc(100% - var(--global-progress-bar-top));
+    border-radius: 8px;
+    background-size: 16px 16px;
+    border: none;
+    background-image:
+      linear-gradient(
+        45deg,
+        #06ae83 25%,
+        #03c192 0%,
+        #03c192 50%,
+        #06ae83 0%,
+        #06ae83 75%,
+        #03c192 0%
+      );
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  SItem[animated] circle {
+    fill: var(--global-timeline-color-active);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  SItem[animated] {
+    circle {
+      animation: marker_point_appear var(--global-a-circle-duration) ease-out forwards var(--global-a-start-delay);
+    }
+    &::before {
+      height: 0;
+      animation-name: progress_bar_appear, progress_bar_loading;
+      animation-timing-function: linear;
+      animation-iteration-count: 1, infinite;
+      animation-duration: var(--global-a-progress-bar-duration), 1600ms;
+      animation-fill-mode: forwards;
+      animation-delay: var(--global-a-progress-bar-start), var(--global-a-progress-loading-start);
+    }
+  }
+}
+
+@keyframes marker_point_appear {
+  0% {
+    transform: scale(1);
+  }
+
+  80% {
+    transform: scale(1.3);
+    opacity: 0.9;
+    fill: var(--global-timeline-color-active);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    fill: var(--global-timeline-color-active);
+  }
+}
+
+@keyframes progress_bar_appear {
+  0% {
+    height: 0;
+  }
+
+  100% {
+    height: calc(100% - var(--global-progress-bar-top));
+  }
+}
+
+@keyframes progress_bar_loading {
+  0% {
+    background-position: 0 0;
+  }
+
+  100% {
+    background-position: 0 64px;
+  }
+}

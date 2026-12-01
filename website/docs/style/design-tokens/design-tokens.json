@@ -3729,6 +3729,7 @@
     "value": "14px",
     "description": "Use for rounding all kinds of big modal dialogs (e.g., Modal, Wizard).",
     "components": [
+      "limits",
       "modal",
       "wizard"
     ]

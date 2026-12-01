@@ -1,0 +1,38 @@
+SModalGrid {
+  display: grid;
+  grid-template-areas: 'content' 'actions';
+  grid-template-rows: 1fr max-content;
+}
+
+SModalGrid[withAdvanced] {
+  grid-template-areas: 'content advanced' 'actions advanced';
+}
+
+SModalContent {
+  grid-area: content;
+  padding-top: var(--intergalactic-spacing-10x, 40px);
+  padding-left: var(--intergalactic-spacing-10x, 40px);
+}
+
+SModalAdvanced {
+  padding-top: var(--intergalactic-spacing-14x, 56px);
+  grid-area: advanced;
+  background: var(--intergalactic-limits-bg-accent, oklch(0.93 0.019 185));
+  border-top-right-radius: var(--intergalactic-modal-rounded, 14px);
+  border-bottom-right-radius: var(--intergalactic-modal-rounded, 14px);
+}
+
+SModalActions {
+  grid-area: actions;
+  background: var(--intergalactic-limits-bg-accent, oklch(0.93 0.019 185));
+  border-bottom-left-radius: var(--intergalactic-modal-rounded, 14px);
+  border-bottom-right-radius: var(--intergalactic-modal-rounded, 14px);
+  display: flex;
+  gap: var(--intergalactic-spacing-3x, 12px);
+  padding: var(--intergalactic-spacing-6x, 24px) var(--intergalactic-spacing-10x, 40px);
+
+  &[withAdvanced] {
+    background: unset;
+  }
+}
+
