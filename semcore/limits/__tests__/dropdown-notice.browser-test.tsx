@@ -18,29 +18,20 @@ const noticeProps = {
   trustLineDescription: '',
 };
 
-/** Pairwise cover of title (set / none) × secondaryCta (none / link / button) × trustLine (none / text / text with details). */
+/**
+ * Pairwise cover of secondaryCta (3) × trustLine (3) × title (2) × container (2) × itemsCount (2):
+ * 9 rows, the minimum for the 3 × 3 pair, cover all 57 value pairs. Which parts render is checked in the unit test.
+ */
 const pairwiseMatrix = [
-  { title: 'Title', secondaryCta: 'none', trustLine: 'none' },
-  { title: '', secondaryCta: 'none', trustLine: 'true' },
-  { title: 'Title', secondaryCta: 'none', trustLine: 'description' },
-  { title: '', secondaryCta: 'link', trustLine: 'none' },
-  { title: 'Title', secondaryCta: 'link', trustLine: 'true' },
-  { title: '', secondaryCta: 'link', trustLine: 'description' },
-  { title: 'Title', secondaryCta: 'button', trustLine: 'none' },
-  { title: '', secondaryCta: 'button', trustLine: 'true' },
-  { title: 'Title', secondaryCta: 'button', trustLine: 'description' },
-];
-
-/** Full factorial of optional elements: 2 titles × 3 secondary CTAs × 3 trust lines = 18. */
-const allCombinations = ['Title', ''].flatMap((title) =>
-  pairwiseMatrix.map(({ secondaryCta, trustLine }) => ({ title, secondaryCta, trustLine })),
-);
-
-const containers = [
-  { container: 'dropdown-menu', itemsCount: 4 },
-  { container: 'dropdown-menu', itemsCount: 12 },
-  { container: 'select', itemsCount: 4 },
-  { container: 'select', itemsCount: 12 },
+  { secondaryCta: 'none', trustLine: 'none', title: '', container: 'select', itemsCount: 4 },
+  { secondaryCta: 'none', trustLine: 'true', title: 'Title', container: 'select', itemsCount: 12 },
+  { secondaryCta: 'none', trustLine: 'description', title: 'Title', container: 'dropdown-menu', itemsCount: 4 },
+  { secondaryCta: 'link', trustLine: 'none', title: 'Title', container: 'dropdown-menu', itemsCount: 4 },
+  { secondaryCta: 'link', trustLine: 'true', title: '', container: 'dropdown-menu', itemsCount: 4 },
+  { secondaryCta: 'link', trustLine: 'description', title: '', container: 'select', itemsCount: 12 },
+  { secondaryCta: 'button', trustLine: 'none', title: 'Title', container: 'dropdown-menu', itemsCount: 12 },
+  { secondaryCta: 'button', trustLine: 'true', title: '', container: 'dropdown-menu', itemsCount: 4 },
+  { secondaryCta: 'button', trustLine: 'description', title: 'Title', container: 'select', itemsCount: 4 },
 ];
 
 const trustLineProps = (trustLine: string) => ({
@@ -98,21 +89,14 @@ const isScrollable = (locator: Locator) => locator.evaluate((element) => element
 Visual states, hover and focus styles, paddings, margins, and snapshots.
 ===================================================== */
 test.describe(`${TAG.VISUAL}`, () => {
-  pairwiseMatrix.forEach(({ title, secondaryCta, trustLine }) => {
-    test(`Verify dropdown notice with title=${Boolean(title)}, secondaryCta=${secondaryCta}, trustLine=${trustLine}`, {
-      tag: [TAG.PRIORITY_HIGH, ...TAGS],
-    }, async ({ page }) => {
-      await open(page, { title, secondaryCta, ...trustLineProps(trustLine) });
-      await expectPopperScreenshot(page, `notice-title-${Boolean(title)}-secondary-${secondaryCta}-trust-${trustLine}.png`);
-    });
-  });
+  pairwiseMatrix.forEach(({ trustLine, ...props }) => {
+    const name = `${props.container}-${props.itemsCount}-title-${Boolean(props.title)}-secondary-${props.secondaryCta}-trust-${trustLine}`;
 
-  containers.forEach(({ container, itemsCount }) => {
-    test(`Verify dropdown notice in ${container} with ${itemsCount} items`, {
+    test(`Verify dropdown notice: ${name}`, {
       tag: [TAG.PRIORITY_HIGH, ...TAGS],
     }, async ({ page }) => {
-      await open(page, { container, itemsCount, secondaryCta: 'link', ...trustLineProps('true') });
-      await expectPopperScreenshot(page, `container-${container}-${itemsCount}.png`);
+      await open(page, { ...props, ...trustLineProps(trustLine) });
+      await expectPopperScreenshot(page, `notice-${name}.png`);
     });
   });
 
@@ -145,31 +129,6 @@ Keyboard and mouse interactions - no snapshots here.
 We verify states, visibility, and attributes.
 ===================================================== */
 test.describe(`${TAG.FUNCTIONAL}`, () => {
-  allCombinations.forEach(({ title, secondaryCta, trustLine }) => {
-    test(`Verify elements with title=${Boolean(title)}, secondaryCta=${secondaryCta}, trustLine=${trustLine}`, {
-      tag: [TAG.PRIORITY_MEDIUM, ...TAGS],
-    }, async ({ page }) => {
-      await open(page, { title, secondaryCta, ...trustLineProps(trustLine) });
-      const notice = locators.notice(page);
-
-      await test.step('Verify mandatory elements', async () => {
-        await expect(notice.getByText(noticeProps.text)).toBeVisible();
-        await expect(locators.primaryCta(page)).toBeVisible();
-      });
-
-      await test.step('Verify title', async () => {
-        await expect(notice.getByText('Title', { exact: true })).toHaveCount(title ? 1 : 0);
-      });
-
-      await test.step('Verify secondary CTA and trust line', async () => {
-        await expect(notice.getByRole('link', { name: 'See plans' })).toHaveCount(secondaryCta === 'link' ? 1 : 0);
-        await expect(notice.getByRole('button', { name: 'See plans' })).toHaveCount(secondaryCta === 'button' ? 1 : 0);
-        await expect(notice.getByText('Cancel anytime')).toHaveCount(trustLine === 'none' ? 0 : 1);
-        await expect(locators.infoButton(page)).toHaveCount(trustLine === 'description' ? 1 : 0);
-      });
-    });
-  });
-
   ['dropdown-menu', 'select'].forEach((container) => {
     test(`Verify ${container} list scrolls from 8 items and the notice stays visible under it`, {
       tag: [TAG.PRIORITY_HIGH, ...TAGS],

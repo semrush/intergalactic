@@ -13,6 +13,16 @@ const noticeProps = {
 
 const getRoot = (container: HTMLElement) => container.firstElementChild as HTMLElement;
 
+/**
+ * Each-choice: the optional parts render independently, so every value of every prop appears once.
+ * title: set / none; secondaryCta: set / none; trustLine: none / true / with description.
+ */
+const optionalParts = [
+  { title: 'Title', secondaryCta: true, trustLine: { description: 'Cancel in your profile settings' } },
+  { title: undefined, secondaryCta: false, trustLine: true },
+  { title: undefined, secondaryCta: true, trustLine: undefined },
+] as const;
+
 describe('LimitsDropdownNotice', () => {
   beforeEach(ignoreMissingTranslations);
   afterEach(() => {
@@ -52,6 +62,28 @@ describe('LimitsDropdownNotice', () => {
     expect(root).toHaveStyle('margin-top: 10px');
     expect(root).toHaveAttribute('id', 'custom-id');
     expect(root).toHaveAttribute('data-testid', 'dropdown-notice');
+  });
+
+  optionalParts.forEach(({ title, secondaryCta, trustLine }) => {
+    const trustLineName = typeof trustLine === 'object' ? 'description' : String(trustLine);
+
+    test(`Verify elements with title=${Boolean(title)}, secondaryCta=${secondaryCta}, trustLine=${trustLineName}`, () => {
+      const { queryByText, queryByRole } = render(
+        <LimitsDropdownNotice
+          {...noticeProps}
+          title={title}
+          secondaryCta={secondaryCta ? <a href='#plans'>See plans</a> : undefined}
+          trustLine={trustLine}
+        />,
+      );
+
+      expect(queryByText('Description')).not.toBeNull();
+      expect(queryByRole('button', { name: 'Upgrade to Pro' })).not.toBeNull();
+      expect(queryByText('Title') !== null).toBe(Boolean(title));
+      expect(queryByRole('link', { name: 'See plans' }) !== null).toBe(secondaryCta);
+      expect(queryByText('Cancel anytime') !== null).toBe(trustLine !== undefined);
+      expect(queryByRole('button', { name: 'Cancellation details' }) !== null).toBe(typeof trustLine === 'object');
+    });
   });
 
   test('Verify title prop does not become a native tooltip on the root', () => {

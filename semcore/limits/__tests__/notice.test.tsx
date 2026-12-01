@@ -37,7 +37,7 @@ describe('LimitsNotice', () => {
 
     expect(ref.current).toBe(root);
     expect(root.classList.contains('custom-class')).toBe(true);
-    expect(root).toHaveStyle({ marginTop: '10px' });
+    expect(root).toHaveStyle('margin-top: 10px');
     expect(root).toHaveAttribute('id', 'custom-id');
     expect(root).toHaveAttribute('data-testid', 'notice');
   });

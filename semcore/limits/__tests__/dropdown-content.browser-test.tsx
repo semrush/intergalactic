@@ -30,47 +30,28 @@ const contentProps = {
   w: FIGMA_WIDTH,
 };
 
-/** Usage meter variants from Figma: none, one meter on the top, a list under the description; each with or without the bar. */
-const usageVariants = [
-  { name: 'none', usageVariant: 'none', withMeterIndicator: false, meters: 0, counters: [] },
-  { name: 'header-with-bar', usageVariant: 'header', withMeterIndicator: true, meters: 1, counters: ['100 of 100 used'] },
-  { name: 'header-without-bar', usageVariant: 'header', withMeterIndicator: false, meters: 0, counters: ['100 of 100 [Feature] used'] },
-  {
-    name: 'list-with-bar',
-    usageVariant: 'list',
-    withMeterIndicator: true,
-    meters: 4,
-    counters: ['0 of 1,000 used', '732 of 1,000 used', '872 of 1,000 used', '1,000 of 1,000 used'],
-  },
-  {
-    name: 'list-without-bar',
-    usageVariant: 'list',
-    withMeterIndicator: false,
-    meters: 0,
-    counters: ['0 of 1,000 Title used', '732 of 1,000 Title used', '872 of 1,000 Title used', '1,000 of 1,000 Title used'],
-  },
-];
-
-/** Footer variants: secondary CTA (none / link / button) × trust line (none / text / text with details). */
-const footerVariants = [
-  { secondaryCta: 'none', trustLine: 'none' },
-  { secondaryCta: 'none', trustLine: 'true' },
-  { secondaryCta: 'none', trustLine: 'description' },
-  { secondaryCta: 'link', trustLine: 'none' },
-  { secondaryCta: 'link', trustLine: 'true' },
-  { secondaryCta: 'link', trustLine: 'description' },
-  { secondaryCta: 'button', trustLine: 'none' },
-  { secondaryCta: 'button', trustLine: 'true' },
-  { secondaryCta: 'button', trustLine: 'description' },
-];
-
-/** Full factorial of optional elements from Figma: 5 usage variants × 9 footer variants = 45. */
-const allCombinations = usageVariants.flatMap((usage) => footerVariants.map((footer) => ({ usage, ...footer })));
-
 const trustLineProps = (trustLine: string) => ({
   showTrustLine: trustLine !== 'none',
   trustLineDescription: trustLine === 'description' ? contentProps.trustLineDescription : '',
 });
+
+/**
+ * Pairwise cover of usageVariant (none / header / list) × withMeterIndicator × secondaryCta (3) × trustLine (3):
+ * 10 rows, the minimum, since the bar exists only with a usage. List rows also take each list length (1 / 2 / 4).
+ * `meters` and `counters` are the expected result: without the bar the counter is text with the feature name.
+ */
+const pairwiseMatrix = [
+  { name: 'figma-mandatory', usageVariant: 'none', withMeterIndicator: false, secondaryCta: 'none', trustLine: 'none', meters: 0, counters: [] },
+  { name: 'none-link-trust', usageVariant: 'none', withMeterIndicator: false, secondaryCta: 'link', trustLine: 'true', meters: 0, counters: [] },
+  { name: 'none-link-details', usageVariant: 'none', withMeterIndicator: false, secondaryCta: 'link', trustLine: 'description', meters: 0, counters: [] },
+  { name: 'none-button', usageVariant: 'none', withMeterIndicator: false, secondaryCta: 'button', trustLine: 'none', meters: 0, counters: [] },
+  { name: 'header-bar-link', usageVariant: 'header', withMeterIndicator: true, secondaryCta: 'link', trustLine: 'none', meters: 1, counters: ['100 of 100 used'] },
+  { name: 'header-details', usageVariant: 'header', withMeterIndicator: false, secondaryCta: 'none', trustLine: 'description', meters: 0, counters: ['100 of 100 [Feature] used'] },
+  { name: 'header-button-trust', usageVariant: 'header', withMeterIndicator: false, secondaryCta: 'button', trustLine: 'true', meters: 0, counters: ['100 of 100 [Feature] used'] },
+  { name: 'figma-list-layout', usageVariant: 'list', withMeterIndicator: true, usageListCount: 2, secondaryCta: 'none', trustLine: 'true', meters: 2, counters: ['0 of 1,000 used', '732 of 1,000 used'] },
+  { name: 'list-4-bar-button-details', usageVariant: 'list', withMeterIndicator: true, usageListCount: 4, secondaryCta: 'button', trustLine: 'description', meters: 4, counters: ['0 of 1,000 used', '1,000 of 1,000 used'] },
+  { name: 'list-1-link', usageVariant: 'list', withMeterIndicator: false, usageListCount: 1, secondaryCta: 'link', trustLine: 'none', meters: 0, counters: ['0 of 1,000 Title used'] },
+];
 
 const locators = {
   trigger: (page: Page) => page.getByRole('button', { name: 'About' }),
@@ -117,36 +98,13 @@ const right = (box: { x: number; width: number }) => box.x + box.width;
 Visual states, hover and focus styles, paddings, margins, and snapshots.
 ===================================================== */
 test.describe(`${TAG.VISUAL}`, () => {
-  usageVariants.forEach((usage) => {
-    test(`Verify dropdown content with usage=${usage.name} and a full footer`, {
+  pairwiseMatrix.forEach(({ name, trustLine, meters, counters, ...props }) => {
+    test(`Verify dropdown content: ${name}`, {
       tag: [TAG.PRIORITY_HIGH, ...TAGS],
     }, async ({ page }) => {
-      await loadPage(page, CONTENT, 'en', { ...contentProps, ...usage });
-      await expectPopperScreenshot(page, `usage-${usage.name}.png`);
+      await loadPage(page, CONTENT, 'en', { ...contentProps, ...props, ...trustLineProps(trustLine) });
+      await expectPopperScreenshot(page, `${name}.png`);
     });
-  });
-
-  footerVariants.forEach(({ secondaryCta, trustLine }) => {
-    test(`Verify dropdown content with secondaryCta=${secondaryCta}, trustLine=${trustLine}`, {
-      tag: [TAG.PRIORITY_HIGH, ...TAGS],
-    }, async ({ page }) => {
-      await loadPage(page, CONTENT, 'en', { ...contentProps, secondaryCta, ...trustLineProps(trustLine) });
-      await expectPopperScreenshot(page, `footer-${secondaryCta}-trust-${trustLine}.png`);
-    });
-  });
-
-  test('Verify Figma layout with mandatory elements only', {
-    tag: [TAG.PRIORITY_HIGH, ...TAGS],
-  }, async ({ page }) => {
-    await loadPage(page, CONTENT, 'en', { ...contentProps, usageVariant: 'none', secondaryCta: 'none', ...trustLineProps('none') });
-    await expectPopperScreenshot(page, 'figma-mandatory.png');
-  });
-
-  test('Verify Figma layout with two usage meters in the list', {
-    tag: [TAG.PRIORITY_HIGH, ...TAGS],
-  }, async ({ page }) => {
-    await loadPage(page, CONTENT, 'en', { ...contentProps, usageVariant: 'list', usageListCount: 2, secondaryCta: 'none', ...trustLineProps('true') });
-    await expectPopperScreenshot(page, 'figma-list-layout.png');
   });
 
   test('Verify paddings and gaps with the usage meter on the top', {
@@ -291,11 +249,11 @@ Keyboard and mouse interactions - no snapshots here.
 We verify states, visibility, and attributes.
 ===================================================== */
 test.describe(`${TAG.FUNCTIONAL}`, () => {
-  allCombinations.forEach(({ usage, secondaryCta, trustLine }) => {
-    test(`Verify elements with usage=${usage.name}, secondaryCta=${secondaryCta}, trustLine=${trustLine}`, {
+  pairwiseMatrix.forEach(({ name, trustLine, meters, counters, ...props }) => {
+    test(`Verify elements: ${name}`, {
       tag: [TAG.PRIORITY_MEDIUM, ...TAGS],
     }, async ({ page }) => {
-      await loadPage(page, CONTENT, 'en', { ...contentProps, ...usage, secondaryCta, ...trustLineProps(trustLine) });
+      await loadPage(page, CONTENT, 'en', { ...contentProps, ...props, ...trustLineProps(trustLine) });
       const popper = locators.popper(page);
 
       await test.step('Verify mandatory elements', async () => {
@@ -305,18 +263,18 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
       });
 
       await test.step('Verify usage meters and counters', async () => {
-        await expect(popper.getByRole('meter')).toHaveCount(usage.meters);
-        for (const counter of usage.counters) {
+        await expect(popper.getByRole('meter')).toHaveCount(meters);
+        for (const counter of counters) {
           await expect(popper).toContainText(counter);
         }
-        if (usage.counters.length === 0) {
+        if (counters.length === 0) {
           await expect(popper).not.toContainText(' used');
         }
       });
 
       await test.step('Verify secondary CTA and trust line', async () => {
-        await expect(popper.getByRole('link', { name: 'See plans' })).toHaveCount(secondaryCta === 'link' ? 1 : 0);
-        await expect(popper.getByRole('button', { name: 'See plans' })).toHaveCount(secondaryCta === 'button' ? 1 : 0);
+        await expect(popper.getByRole('link', { name: 'See plans' })).toHaveCount(props.secondaryCta === 'link' ? 1 : 0);
+        await expect(popper.getByRole('button', { name: 'See plans' })).toHaveCount(props.secondaryCta === 'button' ? 1 : 0);
         await expect(popper.getByText('Cancel anytime')).toHaveCount(trustLine === 'none' ? 0 : 1);
         await expect(locators.infoButton(page)).toHaveCount(trustLine === 'description' ? 1 : 0);
       });
@@ -341,16 +299,6 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     const description = await getBox(locators.description(page));
     const firstMeter = await getBox(locators.meterRoot(page, 0));
     expect(firstMeter.y).toBeGreaterThan(bottom(description));
-  });
-
-  [1, 2, 4].forEach((count) => {
-    test(`Verify usage list of ${count} item(s) renders a meter per item`, {
-      tag: [TAG.PRIORITY_MEDIUM, ...TAGS],
-    }, async ({ page }) => {
-      await loadPage(page, CONTENT, 'en', { ...contentProps, usageVariant: 'list', usageListCount: count });
-
-      await expect(locators.popper(page).getByRole('meter')).toHaveCount(count);
-    });
   });
 
   test('Verify tab order in the dropdown, cancellation details and closing with Escape', {
@@ -420,14 +368,5 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     expect(new Set(labelIds).size).toBe(4);
     await expect(meters.nth(0)).toHaveAttribute('aria-valuenow', '0');
     await expect(meters.nth(3)).toHaveAttribute('aria-valuenow', '1000');
-  });
-
-  test('Verify usage counter without the bar is readable text, not a meter', {
-    tag: [TAG.PRIORITY_MEDIUM, TAG.ACCESSIBILITY, ...TAGS],
-  }, async ({ page }) => {
-    await loadPage(page, CONTENT, 'en', { ...contentProps, withMeterIndicator: false });
-
-    await expect(locators.popper(page).getByRole('meter')).toHaveCount(0);
-    await expect(locators.popper(page)).toContainText('100 of 100 [Feature] used');
   });
 });
