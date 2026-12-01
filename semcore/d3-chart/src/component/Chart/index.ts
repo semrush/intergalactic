@@ -1,4 +1,4 @@
-import { GOOD, BAD, INSIGHTFUL, HIGHLIGHT_DOT, DATA_TYPE, POTENTIAL, FORECAST } from './AbstractChart.type';
+import { GOOD, BAD, INSIGHTFUL, HIGHLIGHT_DOT, DATA_TYPE, POTENTIAL, FORECAST } from './AbstractChart/AbstractChart.type';
 import { AreaChart } from './AreaChart';
 import { BarChart } from './BarChart';
 import { BubbleChart } from './BubbleChart';
@@ -9,6 +9,7 @@ import { HistogramChart } from './HistogramChart';
 import { LineChart } from './LineChart';
 import { RadarChart } from './RadarChart';
 import { ScatterPlotChart } from './ScatterPlotChart';
+import { ScoreBarChart } from './ScoreBar/ScoreBarChart';
 import { ScoreDonutChart } from './ScoreDonutChart';
 import { VennChart } from './VennChart';
 
@@ -24,7 +25,11 @@ export default {
   Venn: VennChart,
   Radar: RadarChart,
   Cigarette: CigaretteChart,
+  /**
+   * @deprecated. Use ScoreBar instead.
+   */
   CompactHorizontalBar: CompactHorizontalBarChart,
+  ScoreBar: ScoreBarChart,
 };
 
 export {

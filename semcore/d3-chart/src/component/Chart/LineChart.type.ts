@@ -3,7 +3,8 @@ import type { Intergalactic } from '@semcore/core';
 import type { ScaleLinear, ScaleTime } from 'd3-scale';
 import type { CurveFactory } from 'd3-shape';
 
-import type { BaseChartProps } from './AbstractChart.type';
+import type { AbstractAxisChartProps } from './AbstractChart/AbstractAxisChart.type';
+import type { ReferenceLine, ReferenceArea } from './AbstractChart/AbstractChart.type';
 import type { interpolateValue } from '../../utils';
 import type { LegendItemKey } from '../ChartLegend/LegendItem/LegendItem.type';
 
@@ -13,40 +14,9 @@ type AreaItem = {
   y1: number;
 };
 
-export type LineChartData = Array<Record<string, string | number | typeof interpolateValue | Date>>;
+export type LineChartData = Array<Record<string, number | typeof interpolateValue | Date>>;
 
-type ReferenceLine = {
-  /**
-   * Simple reference line.
-   */
-  value: string | number | Date;
-
-  /**
-   * Size of area near line
-   */
-  area?: number;
-};
-
-type ReferenceArea = {
-  /**
-   * Reference line with area.
-   */
-  value: [string | number | Date, string | number | Date];
-  /**
-   * @default neutral.
-   */
-  use?: 'neutral' | 'insight' | 'good' | 'bad';
-  /**
-   * Title of the area.
-   */
-  title?: string;
-  /**
-   * Custom subtitle with data.
-   */
-  subTitle?: string;
-};
-
-export type LineChartProps = BaseChartProps<LineChartData> & {
+export type LineChartProps = AbstractAxisChartProps<LineChartData> & {
   /**  Field name that groups the data points */
   groupKey: string;
   /** Optional area data for rendering filled areas under lines */
