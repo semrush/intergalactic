@@ -27,23 +27,33 @@ const sharedArgTypes = {
   },
   spnState: {
     control: { type: 'select' },
-    options: ['default', 'processing'],
+    options: ['none', 'default', 'processing'],
+    description: 'none: the seamless purchase message is not rendered',
     table: { category: 'Seamless Purchase Notice props' },
   },
   spnName: {
     control: { type: 'text' },
+    if: { arg: 'spnState', eq: 'default' },
     table: { category: 'Seamless Purchase Notice props' },
   },
   spnPrice: {
     control: { type: 'text' },
+    if: { arg: 'spnState', eq: 'default' },
     table: { category: 'Seamless Purchase Notice props' },
   },
-  spnHideTitle: {
+  spnHidePriceTitle: {
     control: { type: 'boolean' },
+    if: { arg: 'spnState', eq: 'default' },
     table: { category: 'Seamless Purchase Notice props' },
   },
   spnHideDescriptionTooltip: {
     control: { type: 'boolean' },
+    if: { arg: 'spnState', eq: 'default' },
+    table: { category: 'Seamless Purchase Notice props' },
+  },
+  spnProcessingDescription: {
+    control: { type: 'text' },
+    if: { arg: 'spnState', eq: 'processing' },
     table: { category: 'Seamless Purchase Notice props' },
   },
   secondaryCta: {

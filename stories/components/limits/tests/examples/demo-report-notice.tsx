@@ -8,7 +8,9 @@ import React from 'react';
 
 import type { PrefixedLimitType } from '../limits.types';
 
-type Props = Pick<NSLimits.DemoReportNotice.Props, 'title' | 'text' | 'backLabel' | 'locale'> & PrefixedLimitType<NSLimits.SeamlessPurchaseNotice.Props, 'spn'> & {
+type Props = Pick<NSLimits.DemoReportNotice.Props, 'title' | 'text' | 'backLabel' | 'locale'> & Omit<PrefixedLimitType<NSLimits.SeamlessPurchaseNotice.Props, 'spn'>, 'spnHideTitle' | 'spnState'> & {
+  spnState: 'none' | NonNullable<NSLimits.SeamlessPurchaseNotice.Props['state']>;
+  spnHidePriceTitle?: NSLimits.SeamlessPurchaseNotice.Props['hideTitle'];
   secondaryCta: 'none' | 'link' | 'button';
   showTrustLine: boolean;
   trustLineDescription: string;
@@ -29,9 +31,10 @@ const Demo = (props: Props) => {
     w,
     spnPrice,
     spnName,
-    spnHideTitle,
+    spnHidePriceTitle,
     spnHideDescriptionTooltip,
     spnState,
+    spnProcessingDescription,
   } = props;
 
   const [isVisible, setIsVisible] = React.useState(false);
@@ -57,13 +60,16 @@ const Demo = (props: Props) => {
               )
             : undefined}
           onBack={console.log}
-          purchase={{
-            price: spnPrice,
-            name: spnName,
-            hideTitle: spnHideTitle,
-            hideDescriptionTooltip: spnHideDescriptionTooltip,
-            state: spnState,
-          }}
+          purchase={spnState === 'default' || spnState === 'processing'
+            ? {
+                price: spnPrice,
+                name: spnName,
+                hideTitle: spnHidePriceTitle,
+                hideDescriptionTooltip: spnHideDescriptionTooltip,
+                state: spnState,
+                processingDescription: spnProcessingDescription,
+              }
+            : undefined}
         />
 
         <SeamlessPurchaseNotice.ResultModal
@@ -90,7 +96,7 @@ export const defaultProps: Props = {
   w: undefined,
   spnPrice: '100$',
   spnName: 'SuperApp',
-  spnState: 'default',
+  spnState: 'none',
 };
 
 export default Demo;
