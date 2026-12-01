@@ -37,6 +37,7 @@ class SeamlessPurchaseNoticeRoot extends Component<
     const SContainer = Root;
     const STitle = Text;
     const SDescription = Text;
+    const SDescriptionTooltipTrigger = DescriptionTooltip.Trigger;
 
     const { styles, price, name, getI18nText, hideDescriptionTooltip, state, processingDescription } = this.asProps;
 
@@ -60,7 +61,7 @@ class SeamlessPurchaseNoticeRoot extends Component<
           <Text use='primary' semibold>{getI18nText('seamlessPurchaseNotice.title', { price })}</Text>
           {!hideDescriptionTooltip && (
             <DescriptionTooltip placement='right'>
-              <DescriptionTooltip.Trigger
+              <SDescriptionTooltipTrigger
                 tag={ButtonLink}
                 addonLeft={InfoM}
                 color='icon-secondary-neutral'

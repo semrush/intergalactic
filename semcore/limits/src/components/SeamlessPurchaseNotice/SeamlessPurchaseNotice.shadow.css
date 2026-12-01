@@ -6,3 +6,7 @@ STitle {
 SDescription {
   font-variant-numeric: lining-nums tabular-nums;
 }
+
+SDescriptionTooltipTrigger {
+  margin-left: var(--intergalactic-spacing-05x, 2px);
+}
