@@ -42,7 +42,7 @@ class SeamlessPurchaseNoticeRoot extends Component<
 
     if (state === 'processing') {
       return sstyled(styles)(
-        <SContainer render={Box}>
+        <SContainer render={Box} __excludeProps={['name']}>
           <STitle tag={[Flex, 'p']} alignItems='center' gap={1.5}>
             <Spin size='xs' />
             <Text use='primary' semibold>{getI18nText('seamlessPurchaseNotice.processingState.title')}</Text>
@@ -55,7 +55,7 @@ class SeamlessPurchaseNoticeRoot extends Component<
     }
 
     return sstyled(styles)(
-      <SContainer render={Box}>
+      <SContainer render={Box} __excludeProps={['name']}>
         <STitle tag='p'>
           <Text use='primary' semibold>{getI18nText('seamlessPurchaseNotice.title', { price })}</Text>
           {!hideDescriptionTooltip && (
