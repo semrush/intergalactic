@@ -32,10 +32,10 @@ class SeamlessPurchaseNoticeResultModalRoot extends Component<
       const SDescription = Text;
 
       return sstyled(styles)(
-        <Flex direction='column' gap={6} alignItems='center' w={440}>
+        <Flex direction='column' gap={6} alignItems='center' w={360}>
           <CongratsIllustration w={130} h={130} primaryColor='illustration-violet' secondaryColor='gray-800' />
-          <Flex direction='column' gap={2} alignItems='center' textAlign='center'>
-            <STitle use='primary' semibold size={400}>{title}</STitle>
+          <Flex direction='column' alignItems='center' textAlign='center'>
+            <STitle use='primary' semibold size={400} mr={0}>{title}</STitle>
             <SDescription>{description}</SDescription>
           </Flex>
           <Button use='primary' onClick={ctaAction ?? this.handleGotItClick} size='l'>
@@ -55,10 +55,10 @@ class SeamlessPurchaseNoticeResultModalRoot extends Component<
       const SDescription = Text;
 
       return sstyled(styles)(
-        <Flex direction='column' gap={6} alignItems='center' w={440}>
+        <Flex direction='column' gap={6} alignItems='center' w={360}>
           <ErrorIllustration w={200} h={200} primaryColor='illustration-orange' />
-          <Flex direction='column' gap={2} alignItems='center'>
-            <STitle use='primary' semibold size={400}>{getI18nText('seamlessPurchaseNotice.errorModal.title')}</STitle>
+          <Flex direction='column' alignItems='center'>
+            <STitle use='primary' semibold size={400} mr={0}>{getI18nText('seamlessPurchaseNotice.errorModal.title')}</STitle>
             <SDescription>{getI18nText('seamlessPurchaseNotice.errorModal.description')}</SDescription>
           </Flex>
           <Flex direction='column' gap={3} alignItems='center'>
