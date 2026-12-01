@@ -32,11 +32,11 @@ class SeamlessPurchaseNoticeResultModalRoot extends Component<
       const SDescription = Text;
 
       return sstyled(styles)(
-        <Flex direction='column' gap={6} alignItems='center' wMin={300}>
+        <Flex direction='column' gap={6} alignItems='center' w={440}>
           <CongratsIllustration w={130} h={130} primaryColor='illustration-violet' secondaryColor='gray-800' />
           <STitle use='primary' semibold size={400}>{title}</STitle>
           <SDescription>{description}</SDescription>
-          <Button use='primary' onClick={ctaAction ?? this.handleGotItClick}>
+          <Button use='primary' onClick={ctaAction ?? this.handleGotItClick} size='l'>
             {getI18nText('seamlessPurchaseNotice.successModal.gotIdButton')}
           </Button>
         </Flex>,
@@ -53,14 +53,18 @@ class SeamlessPurchaseNoticeResultModalRoot extends Component<
       const SDescription = Text;
 
       return sstyled(styles)(
-        <Flex direction='column' gap={6} alignItems='center'>
+        <Flex direction='column' gap={6} alignItems='center' w={440}>
           <ErrorIllustration w={200} h={200} primaryColor='illustration-orange' />
-          <STitle use='primary' semibold size={400}>{getI18nText('seamlessPurchaseNotice.errorModal.title')}</STitle>
-          <SDescription>{getI18nText('seamlessPurchaseNotice.errorModal.description')}</SDescription>
-          <Button addonLeft={ReloadM} use='primary' onClick={ctaAction}>
-            {getI18nText('seamlessPurchaseNotice.errorModal.tryAgainButton')}
-          </Button>
-          <Link href={supportLink}>{getI18nText('seamlessPurchaseNotice.errorModal.contactSupportLink')}</Link>
+          <Flex direction='column' gap={2} alignItems='center'>
+            <STitle tag='p' use='primary' semibold size={400}>{getI18nText('seamlessPurchaseNotice.errorModal.title')}</STitle>
+            <SDescription tag='p'>{getI18nText('seamlessPurchaseNotice.errorModal.description')}</SDescription>
+          </Flex>
+          <Flex direction='column' gap={3} alignItems='center'>
+            <Button addonLeft={ReloadM} use='primary' onClick={ctaAction} size='l'>
+              {getI18nText('seamlessPurchaseNotice.errorModal.tryAgainButton')}
+            </Button>
+            <Link href={supportLink}>{getI18nText('seamlessPurchaseNotice.errorModal.contactSupportLink')}</Link>
+          </Flex>
         </Flex>,
       );
     }
