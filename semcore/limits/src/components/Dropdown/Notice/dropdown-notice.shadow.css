@@ -5,7 +5,10 @@ SDropdownNotice {
   padding: var(--intergalactic-spacing-3x, 12px) var(--intergalactic-spacing-2x, 8px);
   background-color: var(--intergalactic-limits-bg-accent, oklch(0.93 0.019 185));
   overflow: hidden;
-  border-radius: inherit;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+  border-bottom-left-radius: calc(var(--intergalactic-rounded-medium, 6px) - 1px);
+  border-bottom-right-radius: calc(var(--intergalactic-rounded-medium, 6px) - 1px);
 }
 
 SDropdownNoticeBody {
