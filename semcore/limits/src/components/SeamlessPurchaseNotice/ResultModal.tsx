@@ -11,6 +11,7 @@ import Modal from '@semcore/modal';
 import { Text } from '@semcore/typography';
 import React from 'react';
 
+import styles from './resultModal.shadow.css';
 import type { NSSeamlessPurchaseNoticeResultModal } from './ResultModal.type';
 import { localizedMessages } from '../../translations/__intergalactic-dynamic-locales';
 
@@ -20,6 +21,7 @@ class SeamlessPurchaseNoticeResultModalRoot extends Component<
 > {
   static displayName = 'Limits.SeamlessPurchaseNoticeResultModal';
   static enhance = [i18nEnhance(localizedMessages), uniqueIDEnhancement()] as const;
+  static style = styles;
 
   handleGotItClick = (event: React.MouseEvent) => {
     this.asProps.onClose?.('onCloseClick', event);
@@ -28,20 +30,22 @@ class SeamlessPurchaseNoticeResultModalRoot extends Component<
   renderSuccess() {
     if (this.asProps.state === 'success') {
       const { styles, getI18nText, ctaAction, title, description } = this.asProps;
+      const SContainer = Flex;
+      const STextBlock = Flex;
       const STitle = Modal.Title;
       const SDescription = Text;
 
       return sstyled(styles)(
-        <Flex direction='column' gap={6} alignItems='center' w={360}>
+        <SContainer>
           <CongratsIllustration w={130} h={130} primaryColor='illustration-violet' secondaryColor='gray-800' />
-          <Flex direction='column' alignItems='center' textAlign='center'>
-            <STitle use='primary' semibold size={400} mr={0}>{title}</STitle>
+          <STextBlock direction='column' alignItems='center' textAlign='center'>
+            <STitle use='primary' semibold>{title}</STitle>
             <SDescription>{description}</SDescription>
-          </Flex>
+          </STextBlock>
           <Button use='primary' onClick={ctaAction ?? this.handleGotItClick} size='l'>
             {getI18nText('seamlessPurchaseNotice.successModal.gotIdButton')}
           </Button>
-        </Flex>,
+        </SContainer>,
       );
     }
 
@@ -51,23 +55,25 @@ class SeamlessPurchaseNoticeResultModalRoot extends Component<
   renderError() {
     if (this.asProps.state === 'error') {
       const { styles, getI18nText, ctaAction, supportLink } = this.asProps;
+      const SContainer = Flex;
+      const STextBlock = Flex;
       const STitle = Modal.Title;
       const SDescription = Text;
 
       return sstyled(styles)(
-        <Flex direction='column' gap={6} alignItems='center' w={360}>
+        <SContainer>
           <ErrorIllustration w={200} h={200} primaryColor='illustration-orange' />
-          <Flex direction='column' alignItems='center'>
-            <STitle use='primary' semibold size={400} mr={0}>{getI18nText('seamlessPurchaseNotice.errorModal.title')}</STitle>
-            <SDescription>{getI18nText('seamlessPurchaseNotice.errorModal.description')}</SDescription>
-          </Flex>
+          <STextBlock direction='column' alignItems='center'>
+            <STitle use='primary' semibold>{getI18nText('seamlessPurchaseNotice.errorModal.title')}</STitle>
+            <SDescription textAlign='center'>{getI18nText('seamlessPurchaseNotice.errorModal.description')}</SDescription>
+          </STextBlock>
           <Flex direction='column' gap={3} alignItems='center'>
             <Button addonLeft={ReloadM} use='primary' onClick={ctaAction} size='l'>
               {getI18nText('seamlessPurchaseNotice.errorModal.tryAgainButton')}
             </Button>
             <Link href={supportLink}>{getI18nText('seamlessPurchaseNotice.errorModal.contactSupportLink')}</Link>
           </Flex>
-        </Flex>,
+        </SContainer>,
       );
     }
 
