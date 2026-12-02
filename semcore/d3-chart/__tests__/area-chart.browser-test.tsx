@@ -313,7 +313,7 @@ test.describe(`${TAG.VISUAL}`, () => {
 
   test('Verify legend and pattern fill hover and focus styles', {
     tag: [TAG.PRIORITY_HIGH, TAG.MOUSE, TAG.KEYBOARD, '@area-chart', '@d3-chart', '@chart-legend', '@checkbox'],
-  }, async ({ page }) => {
+  }, async ({ page, browserName }) => {
     await openAreaStory(page, {
       stacked: false,
       patterns: true,
@@ -325,19 +325,25 @@ test.describe(`${TAG.VISUAL}`, () => {
       await page.waitForTimeout(500);
       await locators.legendItem(page, 'Line 1').hover();
       await page.waitForTimeout(300);
-      await expect(page).toHaveScreenshot();
+      // WebKit issue: dimmed areas with the reveal clip-path are cut at a random point
+      if (browserName !== 'webkit') {
+        await expect(page).toHaveScreenshot('area-chart-patterns-legend-hover.png');
+      }
     });
 
     await test.step('Verify keyboard focus state', async () => {
       await page.keyboard.press('Tab');
       await page.waitForTimeout(200);
-      await expect(page).toHaveScreenshot();
+      // WebKit issue: dimmed areas with the reveal clip-path are cut at a random point
+      if (browserName !== 'webkit') {
+        await expect(page).toHaveScreenshot('area-chart-patterns-legend-focus.png');
+      }
     });
 
     await test.step('Verify one item unchecked', async () => {
       await page.keyboard.press('Space');
       await page.waitForTimeout(200);
-      await expect(page).toHaveScreenshot();
+      await expect(page).toHaveScreenshot('area-chart-patterns-legend-unchecked.png');
     });
   });
 

@@ -310,6 +310,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
         '@flex-box',
         '@typography'],
     }, async ({ page }) => {
+      await page.clock.setFixedTime(new Date('2024-06-15T12:00:00'));
       await loadPage(page, 'stories/components/date-picker/docs/examples/monthrangepicker.tsx', 'en');
 
       const input = page.locator('input[data-ui-name="MonthPicker.Trigger"]');
