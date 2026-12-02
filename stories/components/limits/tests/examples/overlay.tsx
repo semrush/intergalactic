@@ -58,23 +58,24 @@ const Demo = (props: Props) => {
     promoLabel,
   } = props;
 
-  const tiers: NSLimits.Overlay.Props['tiers'] = [
+  const cards: NSLimits.Overlay.Props['cards'] = [
     {
-      name: 'Base',
-      price: { value: '$99', period: 'mo' },
-      features: tierFeatures.Base.map((f, index) => <TierFeature key={index} {...f} />),
+      title: 'Base',
+      price: '$99 / mo',
+      items: tierFeatures.Base.map((f, index) => ({ description: f.description, count: f.value })),
+      promoLabel: promoLabel || undefined,
     },
     {
-      name: 'Guru',
-      price: { value: '$200', period: 'mo' },
+      title: 'Guru',
+      price: { value: '$200', period: 'y' },
       theme: 'accent',
-      features: tierFeatures.Guru.map((f, index) => <TierFeature key={index} {...f} />),
+      items: tierFeatures.Guru.map((f, index) => ({ description: f.description, count: f.value })),
       featuresMarker: <CheckM />,
       promoLabel: promoLabel || undefined,
     },
   ];
 
-  const contentProps = content === 'tiers' ? { tiers } : { features };
+  const contentProps = content === 'tiers' ? { cards } : { features: features.map((feature) => ({ description: feature })) };
 
   return (
     <DataTable
@@ -91,8 +92,8 @@ const Demo = (props: Props) => {
               description={description}
               headingLevel={headingLevel}
               locale={locale}
-              primaryCta={<Button use='primary'>Start free 7-day trial</Button>}
-              secondaryCta={<Button use='secondary'>View demo</Button>}
+              primaryCta={{ text: 'Start free 7-day trial' }}
+              secondaryCta={{ text: 'View demo' }}
               trustLine={showTrustLine ? (trustLineDescription ? { description: trustLineDescription } : true) : undefined}
               usage={showUsage ? { value: usageValue, feature: usageFeature, state: usageState } : undefined}
               {...contentProps}

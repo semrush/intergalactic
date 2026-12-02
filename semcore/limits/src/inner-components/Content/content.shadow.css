@@ -1,18 +1,18 @@
-SOverlayContent {
+SContent {
   flex-direction: column;
   gap: var(--intergalactic-spacing-4x, 16px);
   padding: var(--intergalactic-spacing-4x, 16px) 0;
 }
 
-SOverlayContentHeader {
+SContentHeader {
   flex-direction: column;
   gap: var(--intergalactic-spacing-3x, 12px);
 }
 
-SOverlayContentTitle {
+SContentTitle {
   margin: 0;
 }
 
-SOverlayContentUsageMeter {
+SContentUsageMeter {
   padding-bottom: var(--intergalactic-spacing-2x, 8px);
 }

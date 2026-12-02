@@ -497,6 +497,7 @@
       "flags",
       "fullscreen-modal",
       "input",
+      "limits",
       "side-panel",
       "tab-panel",
       "textarea",
@@ -2162,7 +2163,9 @@
     "name": "--intergalactic-limits-card-label-accent",
     "value": "oklch(0.22 0.008 245)",
     "description": "Accent label color on Limits cards.",
-    "components": []
+    "components": [
+      "limits"
+    ]
   },
   {
     "name": "--intergalactic-limits-card-label-light",
@@ -2252,7 +2255,6 @@
     "description": "Use as a secondary cover of the content under the messages about limitations.",
     "components": [
       "data-table",
-      "limits",
       "spin-container"
     ]
   },
@@ -3320,7 +3322,6 @@
       "dropdown",
       "dropdown-menu",
       "flags",
-      "limits",
       "pills",
       "radio-cards",
       "slider",
