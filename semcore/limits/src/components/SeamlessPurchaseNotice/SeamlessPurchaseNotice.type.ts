@@ -1,10 +1,11 @@
 import type { Intergalactic } from '@semcore/core';
+import type { WithI18nEnhanceProps } from '@semcore/core/lib/utils/enhances/i18nEnhance';
 
 import type { NSSeamlessPurchaseNoticeResultModal } from './ResultModal.type';
 
 declare namespace NSSeamlessPurchaseNotice {
 
-  type Props = {
+  type Props = WithI18nEnhanceProps & {
     /**
      * The price of product/addon.
      */
