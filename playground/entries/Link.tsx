@@ -16,10 +16,10 @@ export type LinkJSXProps = JSXProps<NSLink.Props> & AdditionalJSXProps;
 
 function getJSX(props: LinkJSXProps) {
   return (
-    <Link color={props.color} size={props.size} disabled={props.disabled} active={props.active} theme={props.theme} href={props.external ? 'https://google.com' : '#'}>
+    <Link color={props.color} size={props.size} disabled={props.disabled} active={props.active} theme={props.theme} href={props.isExternal ? 'https://google.com' : '#'}>
       {props.beforeIcon && <Link.Addon>{renderIcon('before', props.size)}</Link.Addon>}
       <Link.Text>{props.children}</Link.Text>
-      {props.external && <Link.ExternalIcon />}
+      {props.isExternal && <Link.ExternalIcon />}
       {props.afterIcon && <Link.Addon><Badge type='new' /></Link.Addon>}
     </Link>
   );
@@ -65,7 +65,7 @@ const entry: PlaygroundEntry<LinkJSXProps> = {
       value: false,
       displayName: 'Addon right',
     },
-    external: {
+    isExternal: {
       type: 'boolean',
       value: false,
       displayName: 'External',
