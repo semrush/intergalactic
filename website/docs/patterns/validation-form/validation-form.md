@@ -43,7 +43,7 @@ Where there's no need to consider limits or complex backend rules, check inputs 
 
 ## Appearance
 
-All form elements show an `invalid` state with a `var(--border-danger-active)` border. When focused, this state should trigger a tooltip with the `warning` theme.
+All form elements show an `invalid` state with a `--border-critical-active` border. When focused, this state should trigger a tooltip with the `warning` theme.
 
 ![](./static/checkbox-validation.png)
 
