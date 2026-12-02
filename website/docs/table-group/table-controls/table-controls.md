@@ -129,7 +129,7 @@ Use `--bg-primary-neutral` color for background and `--border-secondary` color f
 
 ## Column resizing
 
-Hovering over the header border changes the cursor to `col-resize`, with a border color change to `--border-table-accent`.
+Hovering over the header border changes the cursor to `col-resize`, with a border color change to `--table-border-accent`.
 
 ![](static/resize.png)
 

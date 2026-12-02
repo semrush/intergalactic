@@ -1,3 +1,4 @@
+import Badge from '@semcore/ui/badge';
 import type { NSLink } from '@semcore/ui/link';
 import Link from '@semcore/ui/link';
 import React from 'react';
@@ -15,10 +16,11 @@ export type LinkJSXProps = JSXProps<NSLink.Props> & AdditionalJSXProps;
 
 function getJSX(props: LinkJSXProps) {
   return (
-    <Link color={props.color} size={props.size} disabled={props.disabled} active={props.active} theme={props.theme} href='#'>
+    <Link color={props.color} size={props.size} disabled={props.disabled} active={props.active} theme={props.theme} href={props.isExternal ? 'https://google.com' : '#'}>
       {props.beforeIcon && <Link.Addon>{renderIcon('before', props.size)}</Link.Addon>}
-      {props.beforeIcon || props.afterIcon ? <Link.Text>{props.children}</Link.Text> : props.children}
-      {props.afterIcon && <Link.Addon>{renderIcon('after', props.size)}</Link.Addon>}
+      <Link.Text>{props.children}</Link.Text>
+      {props.isExternal && <Link.ExternalIcon />}
+      {props.afterIcon && <Link.Addon><Badge type='new' /></Link.Addon>}
     </Link>
   );
 }
@@ -36,7 +38,7 @@ const entry: PlaygroundEntry<LinkJSXProps> = {
       type: 'select',
       value: 'primary',
       options: ['default', 'light', 'accent', 'invert'],
-      displayName: 'Use',
+      displayName: 'Theme',
     },
     color: {
       type: 'text',
@@ -62,6 +64,11 @@ const entry: PlaygroundEntry<LinkJSXProps> = {
       type: 'boolean',
       value: false,
       displayName: 'Addon right',
+    },
+    isExternal: {
+      type: 'boolean',
+      value: false,
+      displayName: 'External',
     },
     children: {
       type: 'text',
