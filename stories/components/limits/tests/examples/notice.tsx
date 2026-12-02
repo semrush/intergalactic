@@ -1,7 +1,7 @@
+import type { NSLimits } from '@semcore/limits';
+import { LimitsNotice } from '@semcore/limits';
 import { Box } from '@semcore/ui/base-components';
 import Button from '@semcore/ui/button';
-import type { NSLimits } from '@semcore/ui/limits';
-import { LimitsNotice } from '@semcore/ui/limits';
 import Link from '@semcore/ui/link';
 import React from 'react';
 
@@ -53,8 +53,8 @@ const Demo = (props: Props) => {
           locale={locale}
           primaryCta={<Button use='primary'>Start free 7-day trial</Button>}
           secondaryCta={secondaryCta === 'button'
-            ? <Button use='secondary'>View sample</Button>
-            : secondaryCta === 'link' ? <Link>View demo</Link> : undefined}
+            ? <Button use='secondary'>View demo</Button>
+            : secondaryCta === 'link' ? <Link>See plans</Link> : undefined}
           trustLine={showTrustLine ? (trustLineDescription ? { description: trustLineDescription } : true) : undefined}
           usage={showUsage
             ? {

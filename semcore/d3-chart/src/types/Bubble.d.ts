@@ -26,7 +26,10 @@ export type BubbleProps = Context & {
    * @default 500
    */
   duration?: number;
-  /** Enables element transparency */
+  /**
+   * Enables element transparency
+   * @deprecated You shouldn't use it in the redesign.
+   */
   transparent?: boolean;
   /** Enables charts patterns that enhances charts accessibility */
   patterns?: PatternsConfig;
@@ -49,6 +52,9 @@ export type BubbleCircleProps = {
   visible?: boolean;
 };
 
+/**
+ * @deprecated. You should use Chart.Bubble for charts.
+ */
 declare const Bubble: IntergalacticD3Component<Intergalactic.Tag, BubbleProps, BubbleContext> & {
   Tooltip: TooltipType<
     BubbleProps & {

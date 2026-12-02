@@ -494,6 +494,7 @@
       "date-picker",
       "divider",
       "dropdown",
+      "flags",
       "fullscreen-modal",
       "input",
       "side-panel",
@@ -2158,9 +2159,15 @@
     ]
   },
   {
-    "name": "--intergalactic-limits-card-label",
+    "name": "--intergalactic-limits-card-label-accent",
     "value": "oklch(0.22 0.008 245)",
-    "description": "Label color on Limits cards.",
+    "description": "Accent label color on Limits cards.",
+    "components": []
+  },
+  {
+    "name": "--intergalactic-limits-card-label-light",
+    "value": "oklch(0.93 0.007 233.2)",
+    "description": "Light label color on Limits cards.",
     "components": [
       "limits"
     ]
@@ -3154,6 +3161,7 @@
     "description": "Default primary link color.",
     "components": [
       "button",
+      "d3-chart",
       "link",
       "typography"
     ]
@@ -3164,6 +3172,7 @@
     "description": "Hover and active states for the primary link.",
     "components": [
       "button",
+      "d3-chart",
       "link",
       "typography"
     ]
@@ -3500,9 +3509,11 @@
   },
   {
     "name": "--intergalactic-box-shadow-chart-elevated",
-    "value": "0px 0px 2px 0px oklch(from oklch(0.23 0.009 245) l c h / 0.165), 0px 1px 2px 0px oklch(from oklch(0.23 0.009 245) l c h / 0.165)",
+    "value": "drop-shadow(0px 0px 2px oklch(from oklch(0.23 0.009 245) l c h / 0.165)) drop-shadow(0px 1px 2px oklch(from oklch(0.23 0.009 245) l c h / 0.165))",
     "description": "Shadow of elevated elements on charts.",
-    "components": []
+    "components": [
+      "d3-chart"
+    ]
   },
   {
     "name": "--intergalactic-box-shadow-control-elevated",
@@ -3681,6 +3692,7 @@
     "value": "2px",
     "description": "Use for rounding big and small charts like bar, histogram and others.",
     "components": [
+      "d3-chart",
       "mini-chart"
     ]
   },

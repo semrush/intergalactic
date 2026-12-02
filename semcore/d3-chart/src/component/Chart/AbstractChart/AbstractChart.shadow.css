@@ -1,0 +1,85 @@
+SChart {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+SXAxis {
+  fill: transparent;
+  stroke: var(--intergalactic-chart-grid-x-axis, oklch(0.88 0.011 234.9));
+  stroke-linecap: round;
+}
+
+STooltipChildrenWrapper {
+  display: grid;
+  gap: var(--intergalactic-spacing-2x, 8px);
+  align-items: center;
+
+  &[columnsCount='2'] {
+    grid-template-columns: auto minmax(28px, max-content);
+
+    STooltipDivider {
+      grid-column: span 2;
+    }
+  }
+
+  &[columnsCount='3'] {
+    grid-template-columns: auto minmax(28px, max-content) minmax(28px, max-content);
+
+    STooltipDivider {
+      grid-column: span 3;
+    }
+  }
+}
+
+STooltipDeltaWrapper {
+  gap: var(--intergalactic-spacing-05x, 2px);
+  justify-content: flex-end;
+
+  &[trend='upward'] {
+    color: var(--intergalactic-chart-data-success, oklch(0.74 0.17 170));
+  }
+
+  &[trend='downward'] {
+    color: var(--intergalactic-chart-data-critical, oklch(0.74 0.19 22));
+  }
+
+  &[trend='stable'] {
+    color: var(--intergalactic-text-secondary-invert, oklch(0.953 0.025 240.1 / 0.726));
+  }
+
+  &[deltaPercentGrowthColor='bad'] {
+    &[trend='upward'] {
+      color: var(--intergalactic-chart-data-critical, oklch(0.74 0.19 22));
+    }
+
+    &[trend='downward'] {
+      color: var(--intergalactic-chart-data-success, oklch(0.74 0.17 170));
+    }
+  }
+
+  STooltipDeltaIcon {
+    align-self: center;
+  }
+}
+
+
+SChartContainer {
+  display: grid;
+  width: fit-content;
+  grid-template: 'plot' 'xAxis';
+}
+
+SChartContainer[yAxisPosition='left'] {
+  grid-template: 'yAxis plot' '. xAxis';
+  grid-template-columns: max-content 1fr;
+}
+SChartContainer[yAxisPosition='right'] {
+  grid-template: 'plot yAxis' 'xAxis .';
+  grid-template-columns: 1fr max-content;
+}
+SChartContainer[yAxisPosition='both'] {
+  grid-template: 'yLeftAxis plot yRightAxis' '. xAxis .';
+  grid-template-columns: max-content 1fr max-content;
+}
