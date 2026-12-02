@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import LimitsDemoReportNoticeExample, { defaultProps as defaultLimitsDemoReportNoticeExampleProps } from './examples/demo-report-notice';
-import LimitsModalExample from './examples/modal';
 import LimitsNoticeExample, { defaultProps as defaultLimitsNoticeExampleProps } from './examples/notice';
 
 const meta: Meta = {
@@ -120,8 +119,4 @@ export const LimitsDemoReportNotice: StoryObj<typeof defaultLimitsDemoReportNoti
     },
   },
   args: defaultLimitsDemoReportNoticeExampleProps,
-};
-
-export const Modal: StoryObj<any> = {
-  render: LimitsModalExample,
 };

@@ -1,6 +1,7 @@
 import cn from 'classnames';
 import type React from 'react';
 
+import type { ShadowModifierKey } from './index';
 /** @ts-ignore */
 import { getStyles as reshadowGetStyles } from './reshadow-core';
 
@@ -83,7 +84,8 @@ function getClassAndVars(styles: any, name: any, props: any) {
         acc[0][value] = true;
       } else {
         const [mod, modValue] = key.split('=');
-        const propValue = getPropValue(mod, props);
+        const shadowKey: ShadowModifierKey = `sh:${mod}`;
+        const propValue = props[shadowKey] ?? getPropValue(mod, props);
         if (modValue === undefined) {
           // @ts-ignore
           acc[0][value] = Boolean(propValue ?? false);
@@ -136,6 +138,10 @@ function sstyled(styles = {}): ((ReactNode: any) => React.ReactNode) & {
 
       if (Object.keys(style).length) {
         props.style = Object.assign(style, props.style);
+      }
+
+      for (const key of Object.keys(props)) {
+        if (key.startsWith('sh:')) delete props[key];
       }
 
       return props;

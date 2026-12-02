@@ -497,6 +497,7 @@
       "flags",
       "fullscreen-modal",
       "input",
+      "limits",
       "side-panel",
       "tab-panel",
       "textarea",
@@ -3311,6 +3312,7 @@
       "dropdown",
       "dropdown-menu",
       "flags",
+      "limits",
       "pills",
       "radio-cards",
       "slider",
@@ -3752,6 +3754,7 @@
       "d3-chart",
       "dropdown",
       "feature-popover",
+      "limits",
       "notice-bubble",
       "tooltip"
     ]

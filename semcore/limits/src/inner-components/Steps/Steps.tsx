@@ -8,29 +8,25 @@ import styles from './steps.shadow.css';
 import type { NSLimitsSteps } from './Steps.type';
 
 function Item(props: NSLimitsSteps.Item.Props) {
-  const { title, description, animated } = props;
+  const { title, description, animated, secondary } = props;
   const SItem = Flex;
+  const SSpot = Box;
+  const SLine = Box;
 
   return sstyled(styles)(
     <SItem
       tag='li'
       gap={3}
-      animated={animated}
     >
-      <svg
-        width='12'
-        height='12'
-        fill='none'
-        xmlns='http://www.w3.org/2000/svg'
-        aria-hidden='true'
-      >
-        <circle cx='6' cy='6' r='6' />
-      </svg>
-      <Box mb={4}>
-        <Text tag='p' size={200} bold mb={1}>
+      <Flex direction='column' gap={2} alignItems='center' w={8}>
+        <SSpot sh:animated={Boolean(animated)} sh:secondary={Boolean(secondary)} />
+        {!secondary && (<SLine sh:animated={Boolean(animated)} />)}
+      </Flex>
+      <Box>
+        <Text tag='p' size={200} bold mb={1} use='primary'>
           {title}
         </Text>
-        <Text tag='p' size={200}>
+        <Text tag='p' size={200} use='secondary'>
           {description}
         </Text>
       </Box>
@@ -38,41 +34,37 @@ function Item(props: NSLimitsSteps.Item.Props) {
   );
 };
 
-const displayName = 'Limits.Steps';
-
 function Steps(
   props: Intergalactic.InternalTypings.InferComponentProps<NSLimitsSteps.Component>,
   ref: React.Ref<HTMLDivElement>,
 ) {
   const { title, normal, current, selected } = props;
-  const SWrap = Box;
+  const SWrap = Flex;
 
   return (
-    <SWrap wMax='340px'>
-      <Flex direction='column'>
-        <Text size={400} mb={5}>
-          {title}
-        </Text>
-        <Flex tag='ol' direction='column' gap={1} wMax='100%'>
-          <Item
-            title={current[0]}
-            description={current[1]}
-            animated={true}
-          />
-          <Item
-            title={selected[0]}
-            description={selected[1]}
-            animated={true}
-          />
-          <Item
-            title={normal[0]}
-            description={normal[1]}
-            animated={false}
-          />
-        </Flex>
+    <SWrap direction='column' gap={6}>
+      <Text size={400} semibold={true}>
+        {title}
+      </Text>
+      <Flex tag='ol' direction='column' gap={3} wMax='100%' p={0} m={0}>
+        <Item
+          title={current[0]}
+          description={current[1]}
+          animated={true}
+        />
+        <Item
+          title={selected[0]}
+          description={selected[1]}
+        />
+        <Item
+          title={normal[0]}
+          description={normal[1]}
+          secondary={true}
+        />
       </Flex>
     </SWrap>
   );
 }
+Steps.displyaName = 'Limits.Steps';
 
 export default createBaseComponent<NSLimitsSteps.Component>(Steps);

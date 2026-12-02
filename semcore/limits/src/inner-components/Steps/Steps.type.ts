@@ -14,7 +14,8 @@ declare namespace NSLimitsSteps {
       type Props = {
         title: string;
         description: string;
-        animated: boolean;
+        animated?: true;
+        secondary?: true;
       };
     }
 }

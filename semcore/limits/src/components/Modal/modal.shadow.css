@@ -2,37 +2,48 @@ SModalGrid {
   display: grid;
   grid-template-areas: 'content' 'actions';
   grid-template-rows: 1fr max-content;
-}
+  max-width: 720px;
 
-SModalGrid[withAdvanced] {
-  grid-template-areas: 'content advanced' 'actions advanced';
-}
+  SModalContent {
+    grid-area: content;
+    padding-top: var(--intergalactic-spacing-10x, 40px);
+    padding-left: var(--intergalactic-spacing-10x, 40px);
+    padding-right: var(--intergalactic-spacing-10x, 40px);
+  }
 
-SModalContent {
-  grid-area: content;
-  padding-top: var(--intergalactic-spacing-10x, 40px);
-  padding-left: var(--intergalactic-spacing-10x, 40px);
-}
+  SModalAdvanced {
+    grid-area: advanced;
+    background: var(--intergalactic-limits-bg-accent, oklch(0.93 0.019 185));
+    border-top-right-radius: var(--intergalactic-modal-rounded, 14px);
+    border-bottom-right-radius: var(--intergalactic-modal-rounded, 14px);
+    width: 240px;
+    padding: var(--intergalactic-spacing-10x, 40px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+  }
 
-SModalAdvanced {
-  padding-top: var(--intergalactic-spacing-14x, 56px);
-  grid-area: advanced;
-  background: var(--intergalactic-limits-bg-accent, oklch(0.93 0.019 185));
-  border-top-right-radius: var(--intergalactic-modal-rounded, 14px);
-  border-bottom-right-radius: var(--intergalactic-modal-rounded, 14px);
-}
-
-SModalActions {
-  grid-area: actions;
-  background: var(--intergalactic-limits-bg-accent, oklch(0.93 0.019 185));
-  border-bottom-left-radius: var(--intergalactic-modal-rounded, 14px);
-  border-bottom-right-radius: var(--intergalactic-modal-rounded, 14px);
-  display: flex;
-  gap: var(--intergalactic-spacing-3x, 12px);
-  padding: var(--intergalactic-spacing-6x, 24px) var(--intergalactic-spacing-10x, 40px);
+  SModalActions {
+    grid-area: actions;
+    background: var(--intergalactic-limits-bg-accent, oklch(0.93 0.019 185));
+    border-bottom-left-radius: var(--intergalactic-modal-rounded, 14px);
+    border-bottom-right-radius: var(--intergalactic-modal-rounded, 14px);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--intergalactic-spacing-3x, 12px);
+    padding: var(--intergalactic-spacing-6x, 24px) var(--intergalactic-spacing-10x, 40px);
+  }
 
   &[withAdvanced] {
-    background: unset;
+    grid-template-areas: 'content advanced' 'actions advanced';
+
+    SModalContent {
+      max-width: 320px;
+    }
+
+    SModalActions {
+      background: unset;
+    }
   }
 }
-
