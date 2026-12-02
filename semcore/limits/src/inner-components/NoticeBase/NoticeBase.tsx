@@ -77,7 +77,7 @@ class NoticeBaseRoot extends Component<
             {trustLine && <TrustLine locale={locale} {...(typeof trustLine === 'object' ? trustLine : {})} />}
           </SNoticeActions>
           {purchase && (
-            <SSeamlessPurchaseNotice {...purchase} />
+            <SSeamlessPurchaseNotice locale={locale} {...purchase} />
           )}
         </SNoticeContent>
         {hasAside && <SNoticeAside>{aside}</SNoticeAside>}
