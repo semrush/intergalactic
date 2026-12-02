@@ -1,3 +1,4 @@
+import Badge from '@semcore/ui/badge';
 import type { NSLink } from '@semcore/ui/link';
 import Link from '@semcore/ui/link';
 import React from 'react';
@@ -18,8 +19,8 @@ function getJSX(props: LinkJSXProps) {
     <Link color={props.color} size={props.size} disabled={props.disabled} active={props.active} theme={props.theme} href={props.external ? 'https://google.com' : '#'}>
       {props.beforeIcon && <Link.Addon>{renderIcon('before', props.size)}</Link.Addon>}
       <Link.Text>{props.children}</Link.Text>
-      {props.afterIcon && <Link.Addon>{renderIcon('after', props.size)}</Link.Addon>}
       {props.external && <Link.ExternalIcon />}
+      {props.afterIcon && <Link.Addon><Badge type='new' /></Link.Addon>}
     </Link>
   );
 }
