@@ -13,6 +13,7 @@ import React from 'react';
 
 import styles from './resultModal.shadow.css';
 import type { NSSeamlessPurchaseNoticeResultModal } from './ResultModal.type';
+import { SUPPORT_LINK } from '../../constants';
 import { localizedMessages } from '../../translations/__intergalactic-dynamic-locales';
 
 class SeamlessPurchaseNoticeResultModalRoot extends Component<
@@ -54,7 +55,7 @@ class SeamlessPurchaseNoticeResultModalRoot extends Component<
 
   renderError() {
     if (this.asProps.state === 'error') {
-      const { styles, getI18nText, ctaAction, supportLink } = this.asProps;
+      const { styles, getI18nText, ctaAction, supportLink = SUPPORT_LINK } = this.asProps;
       const SContainer = Flex;
       const STextBlock = Flex;
       const STitle = Modal.Title;

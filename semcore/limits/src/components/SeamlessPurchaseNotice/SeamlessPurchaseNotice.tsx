@@ -13,9 +13,8 @@ import React from 'react';
 import ResultModal from './ResultModal';
 import style from './SeamlessPurchaseNotice.shadow.css';
 import type { NSSeamlessPurchaseNotice } from './SeamlessPurchaseNotice.type';
+import { TAX_COLLECTED_KB } from '../../constants';
 import { localizedMessages } from '../../translations/__intergalactic-dynamic-locales';
-
-const TAX_COLLECTED_KB = 'https://www.semrush.com/kb/251-taxes-collected';
 
 class SeamlessPurchaseNoticeRoot extends Component<
   NSSeamlessPurchaseNotice.Props,

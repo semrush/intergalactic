@@ -12,7 +12,7 @@ declare namespace NSSeamlessPurchaseNoticeResultModal {
   } | {
     state: 'error';
     ctaAction: (event: React.SyntheticEvent<HTMLButtonElement>) => void;
-    supportLink: string;
+    supportLink?: string;
     title?: never;
     description?: never;
   });
