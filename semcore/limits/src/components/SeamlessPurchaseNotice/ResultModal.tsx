@@ -40,7 +40,7 @@ class SeamlessPurchaseNoticeResultModalRoot extends Component<
           <CongratsIllustration w={130} h={130} primaryColor='illustration-violet' secondaryColor='gray-800' />
           <STextBlock direction='column' alignItems='center' textAlign='center'>
             <STitle use='primary' semibold>{title}</STitle>
-            <SDescription>{description}</SDescription>
+            <SDescription size={300}>{description}</SDescription>
           </STextBlock>
           <Button use='primary' onClick={ctaAction ?? this.handleGotItClick} size='l'>
             {getI18nText('seamlessPurchaseNotice.successModal.gotIdButton')}
