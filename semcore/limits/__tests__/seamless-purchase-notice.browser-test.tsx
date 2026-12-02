@@ -225,18 +225,16 @@ test.describe(`${TAG.VISUAL}`, () => {
       expect((await getBox(locators.modalButton(page, 'Contact support'))).y - bottom(button)).toBe(12);
     });
 
-    test.fixme('Verify 8px between modal title and description', {
+    test('Verify 8px between modal title and description', {
       tag: [TAG.PRIORITY_MEDIUM, ...MODAL_TAGS],
-      annotation: { type: 'issue', description: 'Modal.Title keeps its own margin-bottom 8px on top of the group gap 8px: the gap is 16px' },
     }, async ({ page }) => {
       await openModal(page, { state: 'success' });
 
       expect((await getBox(locators.modalDescription(page))).y - bottom(await getBox(locators.modalTitle(page)))).toBe(8);
     });
 
-    test.fixme('Verify modal title is 20/24 and centered', {
+    test('Verify modal title is 20/24 and centered', {
       tag: [TAG.PRIORITY_MEDIUM, ...MODAL_TAGS],
-      annotation: { type: 'issue', description: 'Modal.Title overrides size 400 with its own 24px, keeps margin-right 32px and text-align start: the title is shifted 16px left and wraps left-aligned' },
     }, async ({ page }) => {
       await openModal(page, { state: 'success' });
       const title = locators.modalTitle(page);
@@ -249,20 +247,25 @@ test.describe(`${TAG.VISUAL}`, () => {
       expect(titleBox.x + titleBox.width / 2).toBeCloseTo(descriptionBox.x + descriptionBox.width / 2, 0);
     });
 
-    test.fixme('Verify modal description is 16/24 centered', {
+    test('Verify wrapped modal description is centered', {
       tag: [TAG.PRIORITY_MEDIUM, ...MODAL_TAGS],
-      annotation: { type: 'issue', description: 'The description has line-height normal and text-align start, so wrapped text is left-aligned' },
     }, async ({ page }) => {
       await openModal(page, { state: 'success', description: 'You can start using it right now. '.repeat(3) });
-      const description = locators.modal(page).getByText(/^You can start using it right now/);
 
-      await expect(description).toHaveCSS('line-height', '24px');
-      await expect(description).toHaveCSS('text-align', 'center');
+      await expect(locators.modal(page).getByText(/^You can start using it right now/)).toHaveCSS('text-align', 'center');
     });
 
-    test.fixme('Verify result modals are 440px wide', {
+    test.fixme('Verify modal description line height is 24px', {
       tag: [TAG.PRIORITY_LOW, ...MODAL_TAGS],
-      annotation: { type: 'issue', description: 'Width 440 is set on the content, so with the 40px paddings the modal is 520px wide' },
+      annotation: { type: 'issue', description: 'The description sets no size: it has line-height normal (~18px) instead of 16/24' },
+    }, async ({ page }) => {
+      await openModal(page, { state: 'success', description: 'You can start using it right now. '.repeat(3) });
+
+      await expect(locators.modal(page).getByText(/^You can start using it right now/)).toHaveCSS('line-height', '24px');
+    });
+
+    test('Verify result modals are 440px wide', {
+      tag: [TAG.PRIORITY_LOW, ...MODAL_TAGS],
     }, async ({ page }) => {
       for (const { state } of modalVariants) {
         await openModal(page, { state });
