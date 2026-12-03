@@ -2,6 +2,8 @@ SDropdownContent {
   display: flex;
   flex-direction: column;
   border-radius: inherit;
+  border-bottom-left-radius: calc(var(--intergalactic-rounded-medium, 6px) - 1px);
+  border-bottom-right-radius: calc(var(--intergalactic-rounded-medium, 6px) - 1px);
   background-color: var(--intergalactic-limits-bg-neutral, oklch(1 0 0));
   overflow: hidden;
   max-width: 372px;
