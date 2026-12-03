@@ -198,6 +198,7 @@ export const SeamlessPurchaseResultModal: StoryObj<typeof defaultSeamlessPurchas
     },
     supportLink: {
       control: { type: 'text' },
+      description: 'Leave empty to use the default support page',
       if: { arg: 'state', eq: 'error' },
     },
     visible: {

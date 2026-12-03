@@ -6,7 +6,8 @@ type Props = {
   state: 'success' | 'error';
   title: string;
   description: string;
-  supportLink: string;
+  /** Empty means the component's default support page. */
+  supportLink?: string;
   visible: boolean;
 };
 
@@ -32,7 +33,7 @@ const Demo = (props: Props) => {
         : (
             <SeamlessPurchaseNotice.ResultModal
               state='error'
-              supportLink={supportLink}
+              supportLink={supportLink || undefined}
               ctaAction={() => console.log('try again')}
               visible={visible}
               onClose={close}
@@ -46,7 +47,7 @@ export const defaultProps: Props = {
   state: 'success',
   title: 'SuperApp is added to your subscription',
   description: 'You can start using it right now.',
-  supportLink: '#',
+  supportLink: '',
   visible: true,
 };
 

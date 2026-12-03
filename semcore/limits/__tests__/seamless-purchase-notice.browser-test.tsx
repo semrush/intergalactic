@@ -128,15 +128,27 @@ test.describe(`${TAG.VISUAL}`, () => {
       });
     });
 
-    test.fixme('Verify standalone title and description are 14/20', {
-      tag: [TAG.PRIORITY_MEDIUM, ...NOTICE_TAGS],
-      annotation: { type: 'issue', description: 'The component sets no font size: outside LimitsNotice it inherits 16px and line-height normal' },
+    test('Verify standalone title and description are 14/20 in both states', {
+      tag: [TAG.PRIORITY_MEDIUM, ...NOTICE_TAGS, '@spin'],
     }, async ({ page }) => {
-      await loadPage(page, NOTICE, 'en', noticeProps);
+      const states = [
+        { state: 'default', title: /^Today’s charge/ },
+        { state: 'processing', title: 'Your payment is being processed...' },
+      ];
 
-      for (const paragraph of [locators.paragraph(page, 0), locators.paragraph(page, 1)]) {
-        await expect(paragraph).toHaveCSS('font-size', '14px');
-        await expect(paragraph).toHaveCSS('line-height', /^20/);
+      for (const { state, title } of states) {
+        await test.step(`Verify state=${state}`, async () => {
+          await loadPage(page, NOTICE, 'en', { ...noticeProps, state });
+
+          for (const text of [locators.root(page).getByText(title), locators.paragraph(page, 1)]) {
+            await expect(text).toHaveCSS('font-size', '14px');
+            await expect(text).toHaveCSS('line-height', /^20/);
+          }
+
+          for (const paragraph of [locators.paragraph(page, 0), locators.paragraph(page, 1)]) {
+            expect(Math.round((await getBox(paragraph)).height) % 20).toBe(0);
+          }
+        });
       }
     });
 
@@ -255,13 +267,23 @@ test.describe(`${TAG.VISUAL}`, () => {
       await expect(locators.modal(page).getByText(/^You can start using it right now/)).toHaveCSS('text-align', 'center');
     });
 
-    test.fixme('Verify modal description line height is 24px', {
+    test('Verify modal description is 16/24', {
       tag: [TAG.PRIORITY_LOW, ...MODAL_TAGS],
-      annotation: { type: 'issue', description: 'The description sets no size: it has line-height normal (~18px) instead of 16/24' },
     }, async ({ page }) => {
-      await openModal(page, { state: 'success', description: 'You can start using it right now. '.repeat(3) });
+      const descriptions = [
+        { state: 'success', text: /^You can start using it right now/ },
+        { state: 'error', text: /^Please try again later/ },
+      ];
 
-      await expect(locators.modal(page).getByText(/^You can start using it right now/)).toHaveCSS('line-height', '24px');
+      for (const { state, text } of descriptions) {
+        await test.step(`Verify state=${state}`, async () => {
+          await openModal(page, { state, description: 'You can start using it right now. '.repeat(3) });
+          const description = locators.modal(page).getByText(text);
+
+          await expect(description).toHaveCSS('font-size', '16px');
+          await expect(description).toHaveCSS('line-height', '24px');
+        });
+      }
     });
 
     test('Verify result modals are 440px wide', {

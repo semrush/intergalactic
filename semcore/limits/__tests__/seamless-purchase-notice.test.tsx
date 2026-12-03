@@ -99,3 +99,24 @@ describe('SeamlessPurchaseNotice', () => {
     expect(getRoot(processing.container).hasAttribute('name')).toBe(false);
   });
 });
+
+describe('SeamlessPurchaseNotice.ResultModal', () => {
+  beforeEach(ignoreMissingTranslations);
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
+
+  test('Verify Contact support leads to supportLink or to the default support page', () => {
+    const custom = render(
+      <SeamlessPurchaseNotice.ResultModal state='error' ctaAction={() => {}} supportLink='https://example.com/support' visible />,
+    );
+
+    expect(custom.getByRole('link', { name: 'Contact support' }).getAttribute('href')).toBe('https://example.com/support');
+    custom.unmount();
+
+    const fallback = render(<SeamlessPurchaseNotice.ResultModal state='error' ctaAction={() => {}} visible />);
+
+    expect(fallback.getByRole('link', { name: 'Contact support' }).getAttribute('href')).toBe('https://www.semrush.com/kb/support/');
+  });
+});
