@@ -10,7 +10,7 @@ SInputField>ol {
 
   background-color: var(--intergalactic-bg-primary-neutral, oklch(1 0 0));
   color: var(--intergalactic-text-primary, oklch(0.23 0.009 245));
-  word-wrap: break-word;
+  overflow-wrap: break-word;
   word-break: break-word;
   font-family: inherit;
   margin: 0;

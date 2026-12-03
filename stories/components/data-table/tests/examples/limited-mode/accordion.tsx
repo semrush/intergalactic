@@ -1,3 +1,4 @@
+import { LimitsOverlay } from '@semcore/limits';
 import { Flex } from '@semcore/ui/base-components';
 import Button from '@semcore/ui/button';
 import { DataTable, ACCORDION } from '@semcore/ui/data-table';
@@ -5,6 +6,7 @@ import type { DataTableProps } from '@semcore/ui/data-table';
 import { Text } from '@semcore/ui/typography';
 import { NoData } from '@semcore/ui/widget-empty';
 import React from 'react';
+import { fn } from 'storybook/test';
 
 export type TableInTableProps = {
   accordionMode: DataTableProps<typeof data, any, any>['accordionMode'];
@@ -33,19 +35,13 @@ const Demo = (props: TableInTableProps) => {
         fromColumn: columnsLimit,
         renderOverlay() {
           return (
-            <Flex alignItems='center' direction='column' gap={3} py={6} wMax={320}>
-              <Text size={300} fontWeight='bold' textAlign='center'>You've reached your report limit for today</Text>
-              <Text size={200} textAlign='center'>
-                To increase your daily report limit,upgrade to a Guru plan.
-              </Text>
-              <Button
-                theme='success'
-                use='primary'
-              >
-                Upgrade to Guru
-              </Button>
-
-            </Flex>
+            <LimitsOverlay
+              title={'You\'ve reached your report limit for today'}
+              description='To increase your daily report limit,upgrade to a Guru plan.'
+              primaryCta={{ text: 'Upgrade to Guru', action: fn() }}
+              secondaryCta={{ text: 'View demo', action: fn() }}
+              features={[]}
+            />
           );
         },
       }}
