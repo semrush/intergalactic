@@ -65,12 +65,12 @@ SPageInput[size='l'] {
 
 SPageInput:focus-within SPageInputAddon {
   opacity: 1;
-  clip: initial;
+  clip-path: initial;
   position: static;
 }
 
 SPageInputAddon {
   opacity: 0;
-  clip: rect(1px, 1px, 1px, 1px);
+  clip-path: inset(1px);
   position: absolute;
 }

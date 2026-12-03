@@ -1,5 +1,8 @@
 {
   "extends": "stylelint-config-recommended",
+  "plugins": [
+    "@stylistic/stylelint-plugin"
+  ],
   "rules": {
     "selector-type-no-unknown": null,
     "no-descending-specificity": null,
@@ -23,8 +26,17 @@
       }
     ],
     "font-family-no-missing-generic-family-keyword": null,
-    "indentation": 2,
+    "@stylistic/indentation": 2,
     "at-rule-no-unknown": [
+      true,
+      {
+        "ignoreAtRules": [
+          "mixin",
+          "define-mixin"
+        ]
+      }
+    ],
+    "at-rule-prelude-no-invalid": [
       true,
       {
         "ignoreAtRules": [
