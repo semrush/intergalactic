@@ -29,7 +29,6 @@ SXAxis {
   SHoveredTick, STick {
     margin: 0 0 3px 0;
     text-align: center;
-    word-break: break-all;
     overflow-wrap: break-word;
   }
 
