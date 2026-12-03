@@ -1,8 +1,8 @@
+import type { NSLimits } from '@semcore/limits';
+import { LimitsDropdownNotice } from '@semcore/limits';
 import { Box } from '@semcore/ui/base-components';
 import Button from '@semcore/ui/button';
 import DropdownMenu from '@semcore/ui/dropdown-menu';
-import type { NSLimits } from '@semcore/ui/limits';
-import { LimitsDropdownNotice } from '@semcore/ui/limits';
 import Link from '@semcore/ui/link';
 import Select from '@semcore/ui/select';
 import React from 'react';
