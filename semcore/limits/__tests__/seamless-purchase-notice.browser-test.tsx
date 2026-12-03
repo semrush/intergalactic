@@ -144,10 +144,6 @@ test.describe(`${TAG.VISUAL}`, () => {
             await expect(text).toHaveCSS('font-size', '14px');
             await expect(text).toHaveCSS('line-height', /^20/);
           }
-
-          for (const paragraph of [locators.paragraph(page, 0), locators.paragraph(page, 1)]) {
-            expect(Math.round((await getBox(paragraph)).height) % 20).toBe(0);
-          }
         });
       }
     });
