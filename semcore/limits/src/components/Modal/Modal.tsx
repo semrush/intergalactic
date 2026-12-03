@@ -6,8 +6,10 @@ import React from 'react';
 
 import styles from './modal.shadow.css';
 import type { NSLimitsModal } from './Modal.type';
-import Card from '../../inner-components/Cards/Card';
+import Actions from '../../inner-components/Actions/Actions';
+import Content from '../../inner-components/Content/Content';
 import Steps from '../../inner-components/Steps/Steps';
+import Card from '../../inner-components/TierCards/Card';
 import TrustLine from '../../inner-components/TrustLine/TrustLine';
 
 class ModalRoot extends Component<NSLimitsModal.Props> {
@@ -15,17 +17,21 @@ class ModalRoot extends Component<NSLimitsModal.Props> {
   static style = styles;
 
   renderAdvanced() {
-    const { advancedSteps, advancedImage, advancedCustom } = this.asProps;
+    const { styles, advancedSteps, advancedImage, advancedCustom } = this.asProps;
 
     if (advancedSteps) {
       return <Steps {...advancedSteps} />;
     }
 
     if (advancedImage) {
-      return <div {...advancedImage} />;
+      const SImageWrapper = Box;
+      const SImageContent = Box;
+
+      return sstyled(styles)(<SImageWrapper><SImageContent>{advancedImage}</SImageContent></SImageWrapper>);
     }
 
-    return advancedCustom;
+    const SCustom = Box;
+    return sstyled(styles)(<SCustom>{advancedCustom}</SCustom>);
   }
 
   render() {
@@ -37,17 +43,18 @@ class ModalRoot extends Component<NSLimitsModal.Props> {
     const {
       title,
       description,
-      items,
+      features,
       cards,
       primaryCta,
       secondaryCta,
       trustLine,
       locale,
+      advancedSteps, advancedImage, advancedCustom,
     } = this.asProps;
 
     const hasCards = Boolean(cards?.length);
     const hasActionCards = cards?.every((card) => Boolean(card.cta));
-    const advanced = hasCards ? null : this.renderAdvanced();
+    const advanced = hasCards ? null : advancedSteps ?? advancedImage ?? advancedCustom;
 
     return sstyled(styles)(
       <SModal render={UiKitModal}>
@@ -64,27 +71,32 @@ class ModalRoot extends Component<NSLimitsModal.Props> {
                         {cards?.map((card) => <Card key={card.title} flex='1 1 200px' {...card} />)}
                       </Flex>
                     )
-                  : items?.length ? <Card.List items={items} mt={4} /> : null}
+                  : features?.length ? <Card.List items={features} mt={4} /> : null}
               </SModalContent>
               {Boolean(advanced) && (
                 <SModalAdvanced>
-                  {advanced}
+                  {this.renderAdvanced()}
                 </SModalAdvanced>
               )}
 
-              {!hasActionCards && (
+              {!hasActionCards && primaryCta && (
                 <SModalActions>
-                  <Button use='primary' onClick={primaryCta.action}>{primaryCta.text}</Button>
-
-                  {secondaryCta.href
-                    ? (
-                        <Button use='secondary' tag='a' href={secondaryCta.href}>{secondaryCta.text}</Button>
-                      )
-                    : (
-                        <Button use='secondary' onClick={secondaryCta.action}>{secondaryCta.text}</Button>
-                      )}
-
+                  {primaryCta && (
+                    <Actions primaryCta={primaryCta} secondaryCta={secondaryCta} />
+                  )}
                   {trustLine && <TrustLine locale={locale} {...(typeof trustLine === 'object' ? trustLine : {})} />}
+                  {/* <Button use='primary' onClick={primaryCta.action}>{primaryCta.text}</Button> */}
+
+                  {/* {secondaryCta && (secondaryCta.href */}
+                  {/*  ? ( */}
+                  {/*      <Button use='secondary' tag='a' href={secondaryCta.href}>{secondaryCta.text}</Button> */}
+                  {/*    ) */}
+                  {/*  : ( */}
+                  {/*      <Button use='secondary' onClick={secondaryCta.action}>{secondaryCta.text}</Button> */}
+                  {/*    ) */}
+                  {/* )} */}
+
+                  {/* {trustLine && <TrustLine locale={locale} {...(typeof trustLine === 'object' ? trustLine : {})} />} */}
                 </SModalActions>
               )}
 

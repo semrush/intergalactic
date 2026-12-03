@@ -1,16 +1,16 @@
 import type { NSLimits } from '@semcore/limits';
 import { LimitsModal } from '@semcore/limits';
-import { Box } from '@semcore/ui/base-components';
+import { Box, Flex } from '@semcore/ui/base-components';
 import React from 'react';
 import { fn } from 'storybook/test';
 
-import type { actions, defaults } from './defaults';
+import type { actions, defaults, steps } from './defaults';
 import { getItems } from './defaults';
 
 const onPrimary = fn();
 const onSecondary = fn();
 
-type ListArgs = typeof defaults & typeof actions;
+type ListArgs = typeof defaults & typeof actions & { steps: typeof steps };
 
 function Demo(args: ListArgs) {
   return (
@@ -19,9 +19,16 @@ function Demo(args: ListArgs) {
         visible={true}
         title={args.title}
         description={args.description}
+        locale={args.locale}
+        trustLine={args.trustLine}
         primaryCta={{ text: args.primaryLabel, action: onPrimary }}
         secondaryCta={{ text: args.secondaryLabel, action: onSecondary }}
-        items={getItems()}
+        features={getItems()}
+        advancedCustom={(
+          <Flex w='100%' h='100%' alignItems='center' justifyContent='center'>
+            Place for your custom image or message
+          </Flex>
+        )}
       />
     </Box>
   );

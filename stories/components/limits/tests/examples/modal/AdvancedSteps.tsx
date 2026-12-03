@@ -4,39 +4,32 @@ import { Box } from '@semcore/ui/base-components';
 import React from 'react';
 import { fn } from 'storybook/test';
 
-import type { actions, defaults, cards } from './defaults';
+import type { actions, defaults, steps } from './defaults';
 import { getItems } from './defaults';
 
 const onPrimary = fn();
 const onSecondary = fn();
 
-type ListArgs = typeof defaults & typeof actions & typeof cards;
+type ListArgs = typeof defaults & typeof actions & { steps: typeof steps };
 
 function Demo(args: ListArgs) {
-  const limits = getItems();
-
   return (
     <Box p={3}>
       <LimitsModal
         visible={true}
         title={args.title}
         description={args.description}
+        locale={args.locale}
+        trustLine={args.trustLine}
         primaryCta={{ text: args.primaryLabel, action: onPrimary }}
         secondaryCta={{ text: args.secondaryLabel, action: onSecondary }}
-        cards={[
-          {
-            title: args.basicTitle,
-            price: args.basicPrice,
-            theme: 'neutral',
-            items: limits.map(({ text, changes }) => ({ text, count: changes[0] })),
-          },
-          {
-            title: args.guruTitle,
-            price: args.guruPrice,
-            theme: 'accent',
-            items: limits.map(({ text, changes }) => ({ text, count: changes[1] })),
-          },
-        ]}
+        features={getItems()}
+        advancedSteps={args.steps && {
+          title: args.steps.title,
+          current: args.steps.current,
+          selected: args.steps.selected,
+          normal: args.steps.normal,
+        }}
       />
     </Box>
   );

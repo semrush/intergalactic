@@ -14,8 +14,6 @@ type ListArgs = typeof defaults & typeof actions & typeof cards;
 
 function Demo(args: ListArgs) {
   const limits = getItems();
-  const primaryCta = { text: args.guruLabel, action: onPrimary };
-  const secondaryCta = { text: args.basicLabel, action: onSecondary };
 
   return (
     <Box p={3}>
@@ -23,20 +21,22 @@ function Demo(args: ListArgs) {
         visible={true}
         title={args.title}
         description={args.description}
+        locale={args.locale}
+        trustLine={args.trustLine}
+        primaryCta={{ text: args.primaryLabel, action: onPrimary }}
+        secondaryCta={{ text: args.secondaryLabel, action: onSecondary }}
         cards={[
           {
             title: args.basicTitle,
             price: args.basicPrice,
             theme: 'neutral',
-            cta: secondaryCta,
-            items: limits.map(({ text, changes }) => ({ text, count: changes[0] })),
+            items: limits.map(({ description, changes }) => ({ description, count: changes[0] })),
           },
           {
             title: args.guruTitle,
             price: args.guruPrice,
             theme: 'accent',
-            cta: primaryCta,
-            items: limits.map(({ text, changes }) => ({ text, count: changes[1] })),
+            items: limits.map(({ description, changes }) => ({ description, count: changes[1] })),
           },
         ]}
       />
