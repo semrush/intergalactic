@@ -201,7 +201,7 @@ test.describe(`${TAG.VISUAL}`, () => {
     tag: [TAG.PRIORITY_MEDIUM, ...TAGS],
     annotation: {
       type: 'issue',
-      description: 'LimitsDropdownContent has no width: without w on the popper it stretches to the viewport (Figma: width 340px, max-width 440px)',
+      description: 'LimitsDropdownContent has no width: without w on the popper it shrinks to the content (248px with a short text) instead of 340px',
     },
   }, async ({ page }) => {
     await loadPage(page, CONTENT, 'en', { ...contentProps, w: undefined });
@@ -209,16 +209,29 @@ test.describe(`${TAG.VISUAL}`, () => {
     expect((await getBox(locators.popper(page))).width).toBe(FIGMA_WIDTH);
   });
 
-  test.fixme('Verify dropdown content with long texts is not wider than 440px', {
+  test.fixme('Verify dropdown content with long texts grows to 440px', {
     tag: [TAG.PRIORITY_MEDIUM, ...TAGS],
     annotation: {
       type: 'issue',
-      description: 'LimitsDropdownContent has no max-width: with long texts and no w on the popper it stretches to the viewport (Figma: max-width 440px)',
+      description: 'LimitsDropdownContent max-width is 372px: with long texts and no w the popper stops at 374px instead of growing to 440px',
     },
   }, async ({ page }) => {
     await loadPage(page, CONTENT, 'en', { ...contentProps, text: LONG_TEXT.repeat(3), w: undefined });
 
-    expect((await getBox(locators.popper(page))).width).toBeLessThanOrEqual(FIGMA_MAX_WIDTH);
+    expect((await getBox(locators.popper(page))).width).toBe(FIGMA_MAX_WIDTH);
+  });
+
+  test.fixme('Verify dropdown content fills a 440px popper', {
+    tag: [TAG.PRIORITY_MEDIUM, ...TAGS],
+    annotation: {
+      type: 'issue',
+      description: 'LimitsDropdownContent max-width 372px: in a wider popper the content and the footer background stop at 372px, leaving a white strip on the right',
+    },
+  }, async ({ page }) => {
+    await loadPage(page, CONTENT, 'en', { ...contentProps, w: FIGMA_MAX_WIDTH });
+    const popperWidth = await locators.popper(page).evaluate((element) => element.clientWidth);
+
+    expect((await getBox(locators.footer(page))).width).toBe(popperWidth);
   });
 
   test('Verify long texts wrap inside a 340px dropdown', {
