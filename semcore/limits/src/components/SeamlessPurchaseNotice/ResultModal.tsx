@@ -66,7 +66,7 @@ class SeamlessPurchaseNoticeResultModalRoot extends Component<
           <ErrorIllustration w={200} h={200} primaryColor='illustration-orange' />
           <STextBlock direction='column' alignItems='center'>
             <STitle use='primary' semibold>{getI18nText('seamlessPurchaseNotice.errorModal.title')}</STitle>
-            <SDescription textAlign='center'>{getI18nText('seamlessPurchaseNotice.errorModal.description')}</SDescription>
+            <SDescription size={300} textAlign='center'>{getI18nText('seamlessPurchaseNotice.errorModal.description')}</SDescription>
           </STextBlock>
           <Flex direction='column' gap={3} alignItems='center'>
             <Button addonLeft={ReloadM} use='primary' onClick={ctaAction} size='l'>
