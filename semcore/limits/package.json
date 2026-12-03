@@ -27,6 +27,8 @@
     "@semcore/tooltip": "^18.0.0",
     "@semcore/button": "^18.0.0",
     "@semcore/notice": "^18.0.1",
+    "@semcore/modal": "^18.0.2",
+    "@semcore/link": "^18.0.1",
     "@semcore/divider": "^18.0.0"
   },
   "devDependencies": {

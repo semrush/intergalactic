@@ -1,9 +1,11 @@
+import { LimitsOverlay } from '@semcore/limits';
 import { Flex } from '@semcore/ui/base-components';
 import Button from '@semcore/ui/button';
 import { DataTable } from '@semcore/ui/data-table';
 import type { DataTableData } from '@semcore/ui/data-table';
 import { Text } from '@semcore/ui/typography';
 import React from 'react';
+import { fn } from 'storybook/test';
 
 export type LimitedModeExampleProps = {
   rowsLimit?: number;
@@ -24,19 +26,13 @@ const Demo = (props: LimitedModeExampleProps) => {
         fromColumn: columnsLimit,
         renderOverlay() {
           return (
-            <Flex alignItems='center' direction='column' gap={3} py={6} wMax={320} style={{ textWrap: 'balance' }}>
-              <Text size={300} fontWeight='bold' textAlign='center' id='limited_rows_title'>You've reached your report limit for today</Text>
-              <Text size={200} textAlign='center' id='limited_rows_description'>
-                To increase your daily report limit,upgrade to a Guru plan.
-              </Text>
-              <Button
-                theme='success'
-                use='primary'
-                aria-describedby='limited_rows_title limited_rows_description'
-              >
-                Upgrade to Guru
-              </Button>
-            </Flex>
+            <LimitsOverlay
+              title={'You\'ve reached your report limit for today'}
+              description='To increase your daily report limit,upgrade to a Guru plan.'
+              primaryCta={{ text: 'Upgrade to Guru', action: fn() }}
+              secondaryCta={{ text: 'View demo', action: fn() }}
+              features={[]}
+            />
           );
         },
       }}

@@ -53,6 +53,7 @@ function UsageMeter(
     );
   }
 
+  // TODO: translate "used"
   return sstyled(style)(
     <SUsageMeter render={Flex} ref={ref} gap={1} direction='column' theme-value={theme}>
       <SUsageMeterHeader aria-hidden='true'>
@@ -62,7 +63,7 @@ function UsageMeter(
         <SUsageMeterUsage size={200}>
           <Text fontWeight='bold'>{usageAmountText}</Text>
           {' '}
-          {usedText}
+          {getI18nText('used')}
         </SUsageMeterUsage>
       </SUsageMeterHeader>
       <SUsageMeterIndicator

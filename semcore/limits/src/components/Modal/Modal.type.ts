@@ -1,8 +1,8 @@
 import type { Intergalactic } from '@semcore/core';
 import type { NSModal } from '@semcore/modal';
 
-import type { NSLimitCards } from '../../inner-components/Cards/Cards.type';
 import type { NSLimitsSteps } from '../../inner-components/Steps/Steps.type';
+import type { NSLimitsTierCards } from '../../inner-components/TierCards/Cards.type';
 import type { NSLimitsTrustLine } from '../../inner-components/TrustLine/TrustLine.type';
 
 declare namespace NSLimitsModal {
@@ -30,7 +30,7 @@ declare namespace NSLimitsModal {
   };
 
   type ListModal = Cta & {
-    items: NSLimitCards.Item.Props[];
+    items: NSLimitsTierCards.Item.Props[];
   };
 
   type Advanced = ListModal & (
@@ -44,11 +44,11 @@ declare namespace NSLimitsModal {
   );
 
   type InfoCards = Cta & {
-    cards: NSLimitCards.Card.InfoCard[];
+    cards: NSLimitsTierCards.Card.InfoCard[];
   };
 
   type ActionCards = {
-    cards: NSLimitCards.Card.ActionCard[];
+    cards: NSLimitsTierCards.Card.ActionCard[];
   };
 
   type Props = NSModal.Props & {
