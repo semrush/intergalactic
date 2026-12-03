@@ -45,9 +45,9 @@ class SeamlessPurchaseNoticeRoot extends Component<
         <SContainer render={Box} __excludeProps={['name']}>
           <STitle tag={[Flex, 'p']} alignItems='center' gap={1.5}>
             <Spin size='xs' />
-            <Text use='primary' semibold>{getI18nText('seamlessPurchaseNotice.processingState.title')}</Text>
+            <Text use='primary' size={200} semibold>{getI18nText('seamlessPurchaseNotice.processingState.title')}</Text>
           </STitle>
-          <SDescription tag='p' use='secondary'>
+          <SDescription tag='p' use='secondary' size={200}>
             {processingDescription ?? getI18nText('seamlessPurchaseNotice.processingState.description', { b: (chunk: React.ReactNode[]) => <b>{chunk}</b> })}
           </SDescription>
         </SContainer>,
@@ -57,7 +57,7 @@ class SeamlessPurchaseNoticeRoot extends Component<
     return sstyled(styles)(
       <SContainer render={Box} __excludeProps={['name']}>
         <STitle tag='p'>
-          <Text use='primary' semibold>{getI18nText('seamlessPurchaseNotice.title', { price })}</Text>
+          <Text use='primary' size={200} semibold>{getI18nText('seamlessPurchaseNotice.title', { price })}</Text>
           {!hideDescriptionTooltip && (
             <DescriptionTooltip placement='right'>
               <SDescriptionTooltipTrigger
@@ -79,7 +79,7 @@ class SeamlessPurchaseNoticeRoot extends Component<
             </DescriptionTooltip>
           )}
         </STitle>
-        <SDescription tag='p' use='secondary'>
+        <SDescription tag='p' use='secondary' size={200}>
           {getI18nText('seamlessPurchaseNotice.description', { name, price })}
         </SDescription>
       </SContainer>,
