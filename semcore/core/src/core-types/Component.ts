@@ -10,7 +10,7 @@ import {
 
 import type { CORE_COMPONENT } from './symbols';
 import { CORE_INSTANCE } from './symbols';
-import type { IStyledProps } from '../styled/index';
+import type { IStyledProps, ShadowModifierKey } from '../styled/index';
 
 type HandlersType<UCProps> = { [K in keyof UCProps]?: <T = unknown>(arg: T) => void };
 
@@ -71,7 +71,8 @@ export interface IComponent<
       : DP
     : never,
 > {
-  new (...args: any[]): C;
+  new(...args: any[]): C;
+
   defaultProps?: DP | ((props: P) => DP) | (() => DP);
 }
 

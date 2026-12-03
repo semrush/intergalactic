@@ -4,17 +4,17 @@ import CheckM from '@semcore/icon/Check/m';
 import { Text } from '@semcore/typography';
 import React from 'react';
 
-import type { NSLimiTiertCards } from './Cards.type';
+import type { NSLimitsTierCards } from './Cards.type';
 
 function Item(
-  props: Intergalactic.InternalTypings.InferComponentProps<NSLimiTiertCards.Item.Component>,
+  props: Intergalactic.InternalTypings.InferComponentProps<NSLimitsTierCards.Item.Component>,
   ref: React.Ref<HTMLLIElement>,
 ) {
   const { description, changes, count } = props;
   const SItem = Root;
 
   return (
-    <SItem render={Flex} tag='li' gap={2} alignItems='baseline'>
+    <SItem render={Flex} tag='li' gap={2} alignItems='center'>
       <CheckM aria-hidden='true' />
       <Text size={200}>
         {changes && (
@@ -37,4 +37,4 @@ function Item(
   );
 }
 
-export default createBaseComponent<NSLimiTiertCards.Item.Component>(Item);
+export default createBaseComponent<NSLimitsTierCards.Item.Component>(Item);

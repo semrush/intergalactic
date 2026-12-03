@@ -6,11 +6,11 @@ import { Text } from '@semcore/typography';
 import React from 'react';
 
 import styles from './card.shadow.css';
-import type { NSLimiTiertCards } from './Cards.type';
+import type { NSLimitsTierCards } from './Cards.type';
 import List from './List';
 
 class CardRoot extends Component<
-  NSLimiTiertCards.Card.Props,
+  NSLimitsTierCards.Card.Props,
   typeof CardRoot.enhance
 
 > {
@@ -33,11 +33,12 @@ class CardRoot extends Component<
       <SCard
         render={Flex}
         direction='column'
-        gap={3}
-        p={3}
-        sh:accent={theme === 'accent'}
+        gap={4}
+        p={4}
+        accent={theme === 'accent'}
         role='group'
         aria-labelledby={nameId}
+        w={270}
       >
         {promoLabel && (<SPromoLabel size={100} medium>{promoLabel}</SPromoLabel>)}
         <Flex alignItems='baseline' gap={2} flexWrap>
@@ -57,17 +58,17 @@ class CardRoot extends Component<
             : <Button onClick={cta.action} use={use}>{cta.text}</Button>
         )}
 
-        <Flex direction='column' alignItems='flex-start' gap={3} mt='auto' pt={2}>
-          {includeSPN && (
+        {includeSPN && (
+          <Flex direction='column' alignItems='flex-start' gap={3} mt='auto' pt={2}>
             <div>spn text</div>
-          )}
-        </Flex>
+          </Flex>
+        )}
       </SCard>,
     );
   }
 }
 
-const Card = createComponent<NSLimiTiertCards.Card.Component, typeof CardRoot>(CardRoot, {
+const Card = createComponent<NSLimitsTierCards.Card.Component, typeof CardRoot>(CardRoot, {
   List,
 });
 

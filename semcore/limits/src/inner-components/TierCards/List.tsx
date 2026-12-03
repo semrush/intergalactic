@@ -2,11 +2,11 @@ import { Flex } from '@semcore/base-components';
 import { createBaseComponent, type Intergalactic, Root } from '@semcore/core';
 import React from 'react';
 
-import type { NSLimiTiertCards } from './Cards.type';
+import type { NSLimitsTierCards } from './Cards.type';
 import Item from './Item';
 
 function ListRoot(
-  props: Intergalactic.InternalTypings.InferComponentProps<NSLimiTiertCards.List.Component>,
+  props: Intergalactic.InternalTypings.InferComponentProps<NSLimitsTierCards.List.Component>,
   ref: React.Ref<HTMLUListElement>,
 ) {
   const SList = Root;
@@ -23,7 +23,7 @@ function ListRoot(
   );
 }
 
-const List = createBaseComponent<NSLimiTiertCards.List.Component>(ListRoot);
+const List = createBaseComponent<NSLimitsTierCards.List.Component>(ListRoot);
 List.Item = Item;
 
 export default List;

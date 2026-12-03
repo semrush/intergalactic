@@ -20,8 +20,6 @@ function TrustLine(
   const { description, locale } = props;
   const getI18nText = useI18n(localizedMessages, locale);
 
-  // TODO: translate "Cancel anytime"
-  // TODO: aria-labels for trigger and popper
   return (
     <Flex ref={ref} gap={1} data-ui-name={displayName}>
       <Text use='secondary' size={200}>{getI18nText('cancelAnytime')}</Text>

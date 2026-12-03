@@ -1423,6 +1423,12 @@ importers:
       '@semcore/icon':
         specifier: ^18.0.1
         version: link:../icon
+      '@semcore/link':
+        specifier: ^18.0.1
+        version: link:../link
+      '@semcore/modal':
+        specifier: ^18.0.2
+        version: link:../modal
       '@semcore/notice':
         specifier: ^18.0.1
         version: link:../notice

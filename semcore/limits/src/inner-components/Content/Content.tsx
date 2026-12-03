@@ -1,5 +1,4 @@
 import { Flex } from '@semcore/base-components';
-import type { Intergalactic } from '@semcore/core';
 import { sstyled, Root, Component, createComponent } from '@semcore/core';
 import uniqueIDEnhancement from '@semcore/core/lib/utils/uniqueID';
 import { Text } from '@semcore/typography';
@@ -7,6 +6,7 @@ import React from 'react';
 
 import style from './content.shadow.css';
 import type { NSLimitsContent } from './Content.type';
+import { LimitsUtils } from '../../utils';
 import Actions from '../Actions/Actions';
 import Card from '../TierCards/Card';
 import TrustLine from '../TrustLine/TrustLine';
@@ -38,6 +38,7 @@ class ContentRoot extends Component<
     const SContentHeader = Flex;
     const SContentTitle = Text;
     const SContentDescription = Text;
+    const cardHeadingLevel = LimitsUtils.getNextLevel(headingLevel);
 
     return sstyled(styles)(
       <SContent
@@ -46,7 +47,7 @@ class ContentRoot extends Component<
         role='region'
         aria-labelledby={titleId}
       >
-        {usage && <SContentUsageMeter locale={locale} {...usage} />}
+        {usage && <SContentUsageMeter locale={locale} {...usage} withMeterIndicator={true} />}
         <SContentHeader>
           <SContentTitle tag={`h${headingLevel}`} id={titleId} size={400} semibold>
             {title}
@@ -57,7 +58,7 @@ class ContentRoot extends Component<
         {cards && (
           <Flex gap={4} mt={2}>
             {cards.map((card) => {
-              return (<Card key={card.title} {...card} headingLevel={headingLevel + 1} />);
+              return (<Card key={card.title} {...card} headingLevel={cardHeadingLevel} />);
             })}
           </Flex>
         )}

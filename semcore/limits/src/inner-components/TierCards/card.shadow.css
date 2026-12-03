@@ -30,4 +30,8 @@ SCard {
       color: var(--intergalactic-text-primary-invert, oklch(0.991 0.005 232.5 / 0.959));
     }
   }
+
+  button {
+    width: fit-content;
+  }
 }

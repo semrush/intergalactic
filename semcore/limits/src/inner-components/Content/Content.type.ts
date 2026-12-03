@@ -1,22 +1,29 @@
 import type { Intergalactic } from '@semcore/core';
 import type { WithI18nEnhanceProps } from '@semcore/core/lib/utils/enhances/i18nEnhance';
 
-import type { Cta } from '../Actions/Actions.type';
-import type { NSLimiTiertCards } from '../TierCards/Cards.type';
+import type { HeadingLevel } from '../../utils';
+import type { NSLimitsActions } from '../Actions/Actions.type';
+import type { NSLimitsTierCards } from '../TierCards/Cards.type';
 import type { NSLimitsTrustLine } from '../TrustLine/TrustLine.type';
 import type { NSLimitsUsageMeter } from '../UsageMeter/UsageMeter.type';
 
 declare namespace NSLimitsContent {
-  type Features = Cta & {
-    features: NSLimiTiertCards.Item.Props[];
+  type Features = NSLimitsActions.Cta & {
+    features: NSLimitsTierCards.Item.Props[];
+    /**
+     * Props of the usage meter shown above the title. If not set, the usage meter isn't rendered
+     */
+    usage?: NSLimitsUsageMeter.Props;
     cards?: never;
   };
-  type InfoCards = Cta & {
-    cards: NSLimiTiertCards.Card.InfoCard[] | NSLimiTiertCards.Card.ActionCard[];
+  type InfoCards = NSLimitsActions.Cta & {
+    cards: NSLimitsTierCards.Card.InfoCard[];
+    usage?: never;
     features?: never;
   };
-  type ActionCards = Partial<Record<keyof Cta, never>> & {
-    cards: NSLimiTiertCards.Card.ActionCard[];
+  type ActionCards = Partial<Record<keyof NSLimitsActions.Cta, never>> & {
+    cards: NSLimitsTierCards.Card.ActionCard[];
+    usage?: never;
     features?: never;
   };
 
@@ -33,15 +40,7 @@ declare namespace NSLimitsContent {
      * Heading level of the title. Should match the page outline
      * @default 3
      */
-    headingLevel?: 1 | 2 | 3 | 4 | 5;
-    /**
-     * Props of the usage meter shown above the title. If not set, the usage meter isn't rendered
-     */
-    usage?: NSLimitsUsageMeter.Props;
-    /**
-     * Shows the "Cancel anytime" trust line in the actions area. Pass an object to add a tooltip with details.
-     */
-    trustLine?: true | NSLimitsTrustLine.Props;
+    headingLevel?: HeadingLevel;
   } & (Features | InfoCards | ActionCards);
 
   type Component = Intergalactic.Component<'div', Props>;

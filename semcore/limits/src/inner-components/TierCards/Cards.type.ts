@@ -1,10 +1,12 @@
 import type { NSBox, NSFlex } from '@semcore/base-components';
 import type { Intergalactic } from '@semcore/core';
 
-declare namespace NSLimiTiertCards {
+import type { NextHeadingLevel } from '../../utils';
+
+declare namespace NSLimitsTierCards {
   type Theme = 'default' | 'accent';
 
-  type HeadingLevel = 2 | 3 | 4 | 5 | 6;
+  type HeadingLevel = NextHeadingLevel;
 
   namespace Item {
     type Props = {
@@ -29,7 +31,7 @@ declare namespace NSLimiTiertCards {
     };
 
     type Component = Intergalactic.Component<'ul', NSFlex.Props & Props> & {
-      Item: NSLimiTiertCards.Item.Component;
+      Item: NSLimitsTierCards.Item.Component;
     };
   }
   namespace Card {
@@ -43,7 +45,7 @@ declare namespace NSLimiTiertCards {
     type BaseProps = {
       title: string;
       price: string | Price;
-      theme: Theme;
+      theme?: Theme;
       items: Item.Props[];
       headingLevel?: HeadingLevel;
       promoLabel?: string;
@@ -73,11 +75,11 @@ declare namespace NSLimiTiertCards {
     type Props = InfoCard | ActionCard;
 
     type Component = Intergalactic.Component<'div', NSBox.Props & Props> & {
-      List: NSLimiTiertCards.List.Component;
+      List: NSLimitsTierCards.List.Component;
     };
   }
 }
 
 export type {
-  NSLimiTiertCards,
+  NSLimitsTierCards,
 };
