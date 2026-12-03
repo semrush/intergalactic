@@ -19,6 +19,7 @@ SEllipsis[maxLine] {
   -webkit-box-orient: vertical;
   overflow: hidden;
   white-space: normal;
+  word-break: break-all;
   overflow-wrap: break-word;
 }
 

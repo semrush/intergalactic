@@ -6,6 +6,7 @@ STooltip {
   color: var(--intergalactic-tooltip-text, oklch(0.23 0.009 245));
   font-size: var(--intergalactic-fs-200, 14px);
   line-height: var(--intergalactic-lh-200, 1.4286);
+  word-break: break-all;
   overflow-wrap: break-word;
   max-width: 228px;
   font-weight: normal;

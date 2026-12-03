@@ -245,7 +245,8 @@ SText[ellipsis] {
     display: -webkit-box;
     -webkit-box-orient: vertical;
     white-space: normal;
-    overflow-wrap: break-word;
+    word-break: break-all;
+overflow-wrap: break-word;
   }
   &[trim='middle'] {
     text-overflow: unset;
