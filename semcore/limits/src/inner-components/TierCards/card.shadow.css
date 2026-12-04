@@ -4,7 +4,7 @@ SCard {
   border-radius: var(--intergalactic-surface-rounded, 8px);
 
   STierPrice {
-    align-items: center;
+    align-items: baseline;
     gap: var(--intergalactic-spacing-05x, 2px);
   }
 
