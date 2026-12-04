@@ -1,11 +1,9 @@
-import { LimitsOverlay } from '@semcore/limits';
 import { Flex } from '@semcore/ui/base-components';
 import Button from '@semcore/ui/button';
 import { DataTable } from '@semcore/ui/data-table';
 import type { DataTableSort, DataTableProps } from '@semcore/ui/data-table';
 import { Text } from '@semcore/ui/typography';
 import React from 'react';
-import { fn } from 'storybook/test';
 
 type SortableColumn = Exclude<keyof typeof data[0], 'keyword'>;
 
@@ -14,34 +12,10 @@ export type SortTableProps = {
   rowsLimit?: number;
   columnsLimit?: number;
   changeSortSize?: boolean;
-  /** Overlay content: LimitsOverlay (several buttons), a custom overlay with one button, or text only */
-  overlayContent?: 'limits' | 'one button' | 'text only';
-};
-
-const OverlayContent = ({ content }: { content: SortTableProps['overlayContent'] }) => {
-  if (content === 'limits') {
-    return (
-      <LimitsOverlay
-        title={'You\'ve reached your report limit for today'}
-        description='To increase your daily report limit,upgrade to a Guru plan.'
-        primaryCta={{ text: 'Upgrade to Guru', action: fn() }}
-        secondaryCta={{ text: 'View demo', action: fn() }}
-        features={[]}
-      />
-    );
-  }
-
-  return (
-    <Flex alignItems='center' direction='column' gap={3} py={6} wMax={320}>
-      <Text size={300} bold textAlign='center'>You've reached your report limit for today</Text>
-      <Text size={200} textAlign='center'>To increase your daily report limit, upgrade to a Guru plan.</Text>
-      {content === 'one button' && <Button use='primary'>Upgrade to Guru</Button>}
-    </Flex>
-  );
 };
 
 const Demo = (props: SortTableProps) => {
-  const { rowsLimit, columnsLimit, overlayContent } = props;
+  const { rowsLimit, columnsLimit } = props;
 
   const [sort, setSort] = React.useState<DataTableSort<keyof typeof data[0]>>(['kd', 'desc']);
   const sortedData = React.useMemo(
@@ -68,7 +42,27 @@ const Demo = (props: SortTableProps) => {
         fromRow: rowsLimit,
         fromColumn: columnsLimit,
         renderOverlay() {
-          return <OverlayContent content={overlayContent} />;
+          return (
+            <Flex alignItems='center' direction='column' gap={3} py={6} wMax={320}>
+              <Text size={300} fontWeight='bold' textAlign='center'>You've reached your report limit for today</Text>
+              <Text size={200} textAlign='center'>
+                To increase your daily report limit,upgrade to a Guru plan.
+              </Text>
+              <Button
+                theme='success'
+                use='primary'
+              >
+                Upgrade to Guru
+              </Button>
+              <Button
+                theme='success'
+                use='primary'
+              >
+                Upgrade to Guru
+              </Button>
+
+            </Flex>
+          );
         },
       }}
       data={sortedData}
@@ -125,7 +119,6 @@ export const sortTableProps: SortTableProps = {
   columnsLimit: 0,
   rowsLimit: 1,
   changeSortSize: true,
-  overlayContent: 'limits',
 };
 
 Demo.defaultProps = sortTableProps;

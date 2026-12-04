@@ -1,23 +1,69 @@
-import { Box } from '@semcore/base-components';
+import { Box, Flex } from '@semcore/base-components';
 import { Component, createComponent, Root, sstyled, type Intergalactic } from '@semcore/core';
+import uniqueIDEnhancement from '@semcore/core/lib/utils/uniqueID';
+import { Text } from '@semcore/typography';
 import React from 'react';
 
 import style from './overlay.shadow.css';
 import type { NSLimitsOverlay } from './Overlay.type';
-import Content from '../../inner-components/Content/Content';
+import Actions from '../../inner-components/Actions/Actions';
+import Card from '../../inner-components/TierCards/Card';
+import Cards from '../../inner-components/TierCards/Cards';
+import TrustLine from '../../inner-components/TrustLine/TrustLine';
+import UsageMeter from '../../inner-components/UsageMeter/UsageMeter';
+import { LimitsUtils } from '../../utils';
 
-class OverlayRoot extends Component<Intergalactic.InternalTypings.InferComponentProps<NSLimitsOverlay.Component>> {
+class OverlayRoot extends Component<
+  Intergalactic.InternalTypings.InferComponentProps<NSLimitsOverlay.Component>,
+  typeof OverlayRoot.enhance,
+  {},
+  {},
+  {},
+  typeof OverlayRoot.defaultProps
+> {
   static style = style;
   static displayName = 'Limits.Overlay';
+  static enhance = [uniqueIDEnhancement()] as const;
+
+  static defaultProps = {
+    headingLevel: 3,
+  } as const;
 
   render() {
-    const SOverlay = Root;
+    const { styles, locale, usage, title, description, headingLevel, uid, features, cards, primaryCta, secondaryCta, trustLine } = this.asProps;
 
-    const { styles } = this.asProps;
+    const titleId = `igc-${uid}-title`;
+
+    const SOverlay = Box;
+    const SContent = Root;
+    const SContentUsageMeter = UsageMeter;
+    const SContentHeader = Flex;
+    const SContentTitle = Text;
+    const SContentDescription = Text;
+    const cardHeadingLevel = LimitsUtils.getNextLevel(headingLevel);
 
     return sstyled(styles)(
-      <SOverlay render={Box} __excludeProps={['title']}>
-        <Content {...this.asProps} />
+      <SOverlay>
+        <SContent
+          render={Flex}
+          __excludeProps={['title']}
+          role='region'
+          aria-labelledby={titleId}
+        >
+          {usage && <SContentUsageMeter locale={locale} {...usage} withMeterIndicator={true} />}
+          <SContentHeader>
+            <SContentTitle tag={`h${headingLevel}`} id={titleId} size={400} semibold>
+              {title}
+            </SContentTitle>
+            {React.isValidElement(description) ? description : Boolean(description) && <SContentDescription size={300}>{description}</SContentDescription>}
+          </SContentHeader>
+          {features && (<Card.List items={features} />)}
+          {cards && (<Cards cards={cards} headingLevel={cardHeadingLevel} />)}
+          {primaryCta && (
+            <Actions primaryCta={primaryCta} secondaryCta={secondaryCta} size='l' />
+          )}
+          {trustLine && <TrustLine locale={locale} {...(typeof trustLine === 'object' ? trustLine : {})} />}
+        </SContent>
       </SOverlay>,
     );
   }

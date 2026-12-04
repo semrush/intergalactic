@@ -7,3 +7,25 @@ SOverlay {
   text-align: center;
   backdrop-filter: blur(3px);
 }
+
+SContent {
+  width: 100%;
+  max-width: 620px;
+  flex-direction: column;
+  gap: var(--intergalactic-spacing-4x, 16px);
+  padding: var(--intergalactic-spacing-4x, 16px) 0;
+  align-items: center;
+}
+
+SContentHeader {
+  flex-direction: column;
+  gap: var(--intergalactic-spacing-3x, 12px);
+}
+
+SContentTitle {
+  margin: 0;
+}
+
+SContentUsageMeter {
+  padding-bottom: var(--intergalactic-spacing-2x, 8px);
+}

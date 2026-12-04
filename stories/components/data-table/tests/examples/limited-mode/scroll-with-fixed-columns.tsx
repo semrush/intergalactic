@@ -1,7 +1,7 @@
-import { LimitsOverlay } from '@semcore/limits';
+import { Flex } from '@semcore/ui/base-components';
 import { DataTable } from '@semcore/ui/data-table';
+import { Text } from '@semcore/ui/typography';
 import React from 'react';
-import { fn } from 'storybook/test';
 
 export type FixedColumnDiffWidthProps = {
   rowsLimit?: number;
@@ -12,6 +12,7 @@ const Demo = (props: FixedColumnDiffWidthProps) => {
 
   return (
     <>
+
       <DataTable
         data={data}
         aria-label='Fixed columns'
@@ -22,13 +23,13 @@ const Demo = (props: FixedColumnDiffWidthProps) => {
           fromColumn: columnsLimit,
           renderOverlay() {
             return (
-              <LimitsOverlay
-                title={'You\'ve reached your report limit for today'}
-                description='To increase your daily report limit,upgrade to a Guru plan.'
-                primaryCta={{ text: 'Upgrade to Guru', action: fn() }}
-                secondaryCta={{ text: 'View demo', action: fn() }}
-                features={[]}
-              />
+              <Flex alignItems='center' direction='column' gap={3} py={6} wMax={320}>
+                <Text size={300} fontWeight='bold' textAlign='center'>You've reached your report limit for today</Text>
+                <Text size={200} textAlign='center'>
+                  To increase your daily report limit,upgrade to a Guru plan.
+                </Text>
+
+              </Flex>
             );
           },
         }}

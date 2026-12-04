@@ -1,4 +1,4 @@
-import { Flex, Box } from '@semcore/ui/base-components';
+import { Box } from '@semcore/ui/base-components';
 import { Chart } from '@semcore/ui/d3-chart';
 import type { ArgTypes, Meta, StoryObj } from '@storybook/react-vite';
 import React from 'react';
@@ -6,6 +6,7 @@ import React from 'react';
 import ActionCardsExample from './examples/overlay/ActionCards';
 import { defaults, actions, features, cards, cardActions, cardsOptions, footerOptions, layoutOptions } from './examples/overlay/defaults';
 import InfoCardsExample from './examples/overlay/InfoCards';
+import LimitedTableExample, { limitedModeDefaultProps } from './examples/overlay/LimitedTable';
 import ListExample from './examples/overlay/List';
 import { usageOptions } from './examples/usage/defaults';
 import AreaMockData from '../../d3-chart/__mocks__/area';
@@ -14,34 +15,33 @@ import LineMockData from '../../d3-chart/__mocks__/line';
 const dataArea = AreaMockData.Default;
 const dataLine = LineMockData.Default;
 
+const BoxOverlay = (Story: any) => (
+  <Box position='relative' w='100%'>
+    <Chart.Area
+      groupKey='time'
+      data={dataArea}
+      plotHeight={200}
+      xTicksCount={5}
+      yTicksCount={4}
+      aria-label='Area chart'
+    />
+    <br />
+    <Chart.Line
+      groupKey='x'
+      data={dataLine}
+      plotHeight={200}
+      xTicksCount={5}
+      yTicksCount={4}
+      aria-label='Area chart'
+    />
+    <Box position='absolute' inset='-20px'>
+      <Story />
+    </Box>
+  </Box>
+);
+
 const meta: Meta = {
   title: 'Components/Limits/Tests/Overlay',
-  decorators: [
-    (Story) => (
-      <Box position='relative' w='100%'>
-        <Chart.Area
-          groupKey='time'
-          data={dataArea}
-          plotHeight={200}
-          xTicksCount={5}
-          yTicksCount={4}
-          aria-label='Area chart'
-        />
-        <br />
-        <Chart.Line
-          groupKey='x'
-          data={dataLine}
-          plotHeight={200}
-          xTicksCount={5}
-          yTicksCount={4}
-          aria-label='Area chart'
-        />
-        <Box position='absolute' inset='-20px'>
-          <Story />
-        </Box>
-      </Box>
-    ),
-  ],
 };
 
 export default meta;
@@ -84,12 +84,14 @@ export const List: StoryObj<Parameters<typeof ListExample>[0]> = {
   args: { ...defaults, ...actions, ...features, ...footerOptions, ...usageOptions, showUsage: false, ...layoutOptions },
   argTypes: { ...usageArgTypes, ...footerArgTypes, ...layoutArgTypes },
   render: ListExample,
+  decorators: [BoxOverlay],
 };
 
 export const InfoCards: StoryObj<Parameters<typeof InfoCardsExample>[0]> = {
   args: { ...defaults, ...actions, ...cards, ...cardsOptions, ...footerOptions, ...layoutOptions },
   argTypes: { ...cardsArgTypes, ...footerArgTypes, ...layoutArgTypes },
   render: InfoCardsExample,
+  decorators: [BoxOverlay],
 };
 
 /** Action cards have no footer, so there is no trust line to toggle. */
@@ -99,4 +101,10 @@ export const ActionCards: StoryObj<Parameters<typeof ActionCardsExample>[0]> = {
   args: { ...actionCardsDefaults, ...actions, ...cards, ...cardActions, ...cardsOptions, ...layoutOptions },
   argTypes: { ...cardsArgTypes, ...layoutArgTypes },
   render: ActionCardsExample,
+  decorators: [BoxOverlay],
+};
+
+export const LimitedTable: StoryObj<Parameters<typeof LimitedTableExample>[0]> = {
+  render: LimitedTableExample,
+  args: { ...limitedModeDefaultProps },
 };

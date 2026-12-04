@@ -362,7 +362,7 @@ SLimitOverlayCellWrapper[gridArea] {
   height: 100%;
   z-index: 16;
   grid-area: var(--gridArea);
-  /*backdrop-filter: blur(6px);*/
+  backdrop-filter: blur(6px);
   /*
     Cell takes full size and the table has overflow: hidden, so the focus outline is drawn inside to avoid clipping
   */

@@ -10,13 +10,11 @@ declare namespace NSLimitsActions {
   type BaseCta = {
     text: string;
     action: (event: React.SyntheticEvent) => void;
-    use: NSButton.Use;
     href?: never;
     viewType?: never;
   } | {
     text: string;
     href: string;
-    use: NSButton.Use;
     viewType?: 'button' | 'link';
     action?: never;
   };
@@ -44,7 +42,7 @@ declare namespace NSLimitsActions {
 
   type Component = Intergalactic.Component<'div', Props>;
 
-  type ActionComponent = Intergalactic.Component<'button' | 'a', BaseCta & { size: NSButton.Size }>;
+  type ActionComponent = Intergalactic.Component<'button' | 'a', BaseCta & { size: NSButton.Size; use: NSButton.Use }>;
 }
 
 export type { NSLimitsActions };

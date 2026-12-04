@@ -1,9 +1,7 @@
 import { Flex } from '@semcore/base-components';
-import Button from '@semcore/button';
 import type { Intergalactic } from '@semcore/core';
 import { sstyled, Root, Component, createComponent } from '@semcore/core';
 import uniqueIDEnhancement from '@semcore/core/lib/utils/uniqueID';
-import Link from '@semcore/link';
 import React from 'react';
 
 import Action from './Action';

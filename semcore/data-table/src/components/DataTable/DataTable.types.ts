@@ -1,5 +1,6 @@
 import type { NSBox } from '@semcore/base-components';
 import type { Intergalactic } from '@semcore/core';
+import type { NSLimits } from '@semcore/limits';
 import type Tooltip from '@semcore/tooltip';
 import type * as React from 'react';
 
@@ -163,7 +164,7 @@ export type DataTableProps<
        */
       fromColumn?: number;
       /** Limit overlay */
-      renderOverlay: () => React.ReactNode;
+      renderOverlay: () => React.ReactNode | ReturnType<NSLimits.Overlay.Component>;
     };
 
     /**
