@@ -1460,9 +1460,13 @@ export const theme: Theme = {
         value: '{semanticTokens.colors.bg_primary_neutral_DEFAULT}',
         description: 'Neutral background for Limits surfaces.',
       },
-      limits_card_label: {
+      limits_card_label_accent: {
         value: '{semanticTokens.colors.brand_secondary}',
-        description: 'Label color on Limits cards.',
+        description: 'Accent label color on Limits cards.',
+      },
+      limits_card_label_light: {
+        value: colors.gray['75'].value,
+        description: 'Light label color on Limits cards.',
       },
       limits_indicator_bg_base: {
         value: '{semanticTokens.colors.progress_bar_bg_DEFAULT}',
@@ -3274,7 +3278,10 @@ type SemanticColors = {
       neutral: Value;
     };
     card: {
-      label: Value;
+      label: {
+        accent: Value;
+        light: Value;
+      };
     };
     indicator: {
       bg_base: Value;

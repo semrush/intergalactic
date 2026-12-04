@@ -74,7 +74,7 @@ describe('UsageMeter', () => {
       const root = getRoot(container);
 
       expect(root.classList.contains('custom-class')).toBe(true);
-      expect(root).toHaveStyle({ marginTop: '10px' });
+      expect(root).toHaveStyle('margin-top: 10px');
       expect(root).toHaveAttribute('id', 'custom-id');
       expect(root).toHaveAttribute('data-testid', 'usage-meter');
     });

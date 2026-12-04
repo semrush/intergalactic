@@ -99,7 +99,8 @@ test.describe(`${TAG.VISUAL}`, () => {
 
 /* =====================================================
 @functional
-Functional behavior, interactions, and states.
+Keyboard and mouse interactions - no snapshots here.
+We verify states, visibility, and attributes.
 ===================================================== */
 test.describe(`${TAG.FUNCTIONAL}`, () => {
   test.describe('Demo report notice', () => {
@@ -184,15 +185,9 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
       });
     });
   });
-});
 
-/* =====================================================
-@keyboard
-Keyboard navigation and focus management.
-===================================================== */
-test.describe(`${TAG.KEYBOARD}`, () => {
   test('Verify cancellation details open to the right of the trigger', {
-    tag: [TAG.PRIORITY_LOW, ...DEMO_REPORT_TAGS],
+    tag: [TAG.PRIORITY_LOW, TAG.KEYBOARD, ...DEMO_REPORT_TAGS],
   }, async ({ page }) => {
     await loadPage(page, DEMO_REPORT_NOTICE, 'en', {
       ...demoReportProps,
@@ -210,7 +205,7 @@ test.describe(`${TAG.KEYBOARD}`, () => {
   });
 
   test('Verify back button shows its label as a hint on hover and focus', {
-    tag: [TAG.PRIORITY_MEDIUM, ...DEMO_REPORT_TAGS],
+    tag: [TAG.PRIORITY_MEDIUM, TAG.KEYBOARD, TAG.MOUSE, ...DEMO_REPORT_TAGS],
   }, async ({ page }) => {
     await loadPage(page, DEMO_REPORT_NOTICE, 'en', { ...demoReportProps, backLabel: 'Go back to Projects' });
     const back = page.getByRole('button', { name: 'Go back to Projects' });
@@ -232,7 +227,7 @@ test.describe(`${TAG.KEYBOARD}`, () => {
   });
 
   test('Verify back button is first in tab order and works with Enter', {
-    tag: [TAG.PRIORITY_HIGH, ...DEMO_REPORT_TAGS],
+    tag: [TAG.PRIORITY_HIGH, TAG.KEYBOARD, ...DEMO_REPORT_TAGS],
   }, async ({ page }) => {
     await loadPage(page, DEMO_REPORT_NOTICE, 'en', { ...demoReportProps, showBeforeActions: true });
     const calls = countHandlerCalls(page);
@@ -247,15 +242,9 @@ test.describe(`${TAG.KEYBOARD}`, () => {
     await page.keyboard.press('Enter');
     await expect.poll(() => calls.count).toBe(1);
   });
-});
 
-/* =====================================================
-@accessibility
-Roles, names and ARIA attributes.
-===================================================== */
-test.describe(`${TAG.ACCESSIBILITY}`, () => {
   test('Verify demo report notice region, its name and back button', {
-    tag: [TAG.PRIORITY_HIGH, ...DEMO_REPORT_TAGS],
+    tag: [TAG.PRIORITY_HIGH, TAG.ACCESSIBILITY, ...DEMO_REPORT_TAGS],
   }, async ({ page }) => {
     await loadPage(page, DEMO_REPORT_NOTICE, 'en', demoReportProps);
 
@@ -267,7 +256,7 @@ test.describe(`${TAG.ACCESSIBILITY}`, () => {
   });
 
   test('Verify demo report notice has no live region and no close button', {
-    tag: [TAG.PRIORITY_MEDIUM, ...DEMO_REPORT_TAGS],
+    tag: [TAG.PRIORITY_MEDIUM, TAG.ACCESSIBILITY, ...DEMO_REPORT_TAGS],
   }, async ({ page }) => {
     await loadPage(page, DEMO_REPORT_NOTICE, 'en', { ...demoReportProps, secondaryCta: 'link', showTrustLine: true });
 

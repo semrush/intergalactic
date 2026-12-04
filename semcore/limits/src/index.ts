@@ -1,5 +1,7 @@
 export { default as LimitsNotice } from './components/Notice/Notice';
 export { default as LimitsDemoReportNotice } from './components/DemoReportNotice/DemoReportNotice';
 export { default as SeamlessPurchaseNotice } from './components/SeamlessPurchaseNotice/SeamlessPurchaseNotice';
+export { default as LimitsDropdownContent } from './components/Dropdown/Content/DropdownContent';
+export { default as LimitsDropdownNotice } from './components/Dropdown/Notice/DropdownNotice';
 
 export type * as NSLimits from './types.ts';

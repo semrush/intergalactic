@@ -497,6 +497,7 @@
       "flags",
       "fullscreen-modal",
       "input",
+      "limits",
       "side-panel",
       "tab-panel",
       "textarea",
@@ -2159,9 +2160,15 @@
     ]
   },
   {
-    "name": "--intergalactic-limits-card-label",
+    "name": "--intergalactic-limits-card-label-accent",
     "value": "oklch(0.22 0.008 245)",
-    "description": "Label color on Limits cards.",
+    "description": "Accent label color on Limits cards.",
+    "components": []
+  },
+  {
+    "name": "--intergalactic-limits-card-label-light",
+    "value": "oklch(0.93 0.007 233.2)",
+    "description": "Light label color on Limits cards.",
     "components": []
   },
   {

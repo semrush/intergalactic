@@ -1,0 +1,70 @@
+import { extractUIName } from '@semcore/testing-utils/shared/extractUINameTree.ts';
+import { cleanup, render } from '@semcore/testing-utils/testing-library';
+import { afterEach, beforeEach, describe, expect, test, vi } from '@semcore/testing-utils/vitest';
+import React from 'react';
+
+import { ignoreMissingTranslations } from './helpers';
+import { LimitsDropdownContent } from '../src';
+
+const contentProps = {
+  title: 'Title',
+  text: 'Description',
+  primaryCta: <button type='button'>Start 7-day free trial</button>,
+};
+
+const getRoot = (container: HTMLElement) => container.firstElementChild as HTMLElement;
+
+describe('LimitsDropdownContent', () => {
+  beforeEach(ignoreMissingTranslations);
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
+
+  test('Verify data-ui-name', () => {
+    const { container } = render(
+      <LimitsDropdownContent
+        {...contentProps}
+        usage={{ feature: 'Audit', value: 100, max: 100, withMeterIndicator: true }}
+        secondaryCta={<a href='#plans'>See plans</a>}
+        trustLine={{ description: 'Cancel in your profile settings' }}
+      />,
+    );
+
+    expect(extractUIName(container)).toMatchSnapshot();
+  });
+
+  test('Verify ref, className, style, id and data-testid reach the root element', () => {
+    const ref = React.createRef<HTMLDivElement>();
+    const { container } = render(
+      <LimitsDropdownContent
+        {...contentProps}
+        ref={ref}
+        className='custom-class'
+        style={{ marginTop: '10px' }}
+        id='custom-id'
+        data-testid='dropdown-content'
+      />,
+    );
+    const root = getRoot(container);
+
+    expect(ref.current).toBe(root);
+    expect(root.classList.contains('custom-class')).toBe(true);
+    expect(root).toHaveStyle('margin-top: 10px');
+    expect(root).toHaveAttribute('id', 'custom-id');
+    expect(root).toHaveAttribute('data-testid', 'dropdown-content');
+  });
+
+  test('Verify title prop does not become a native tooltip on the root', () => {
+    const { container } = render(<LimitsDropdownContent {...contentProps} />);
+
+    expect(getRoot(container).hasAttribute('title')).toBe(false);
+  });
+
+  test('Verify an empty usage list renders no meters and no counters', () => {
+    const { container, queryAllByRole } = render(<LimitsDropdownContent {...contentProps} usage={[]} />);
+
+    expect(queryAllByRole('meter')).toHaveLength(0);
+    expect(container.textContent).not.toContain('used');
+  });
+});

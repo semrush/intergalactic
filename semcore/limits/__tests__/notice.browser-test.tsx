@@ -68,14 +68,15 @@ const locators = {
 };
 
 /**
- * Pairwise cover of state × fill level × feature length.
+ * Pairwise cover of state (2) × fill level (empty / partial / full) × feature length (2): 6 rows, the minimum for 3 × 2.
+ * The partial class is taken at its boundaries, 1 and 99, so no separate boundary snapshots are needed.
  * Theme invert is left out: both notice backgrounds are light, so the white text is not visible; its colors are checked in @functional.
  */
 const pairwiseMatrix = [
   { state: 'normal', value: 0, feature: 'Audit' },
-  { state: 'normal', value: 50, feature: LONG_FEATURE },
+  { state: 'normal', value: 1, feature: LONG_FEATURE },
   { state: 'normal', value: 100, feature: LONG_FEATURE },
-  { state: 'warning', value: 50, feature: 'Audit' },
+  { state: 'warning', value: 99, feature: 'Audit' },
   { state: 'warning', value: 100, feature: 'Audit' },
   { state: 'warning', value: 0, feature: LONG_FEATURE },
 ] as const;
@@ -88,19 +89,20 @@ const colorTable = [
   { state: 'warning', theme: 'invert', fill: '--intergalactic-limits-indicator-value-critical', text: '--intergalactic-text-primary-invert' },
 ] as const;
 
-/** Pairwise cover of theme × usage × closable × secondaryCta (none / link / button) × trustLine (none / true / with description). */
+/**
+ * Pairwise cover of secondaryCta (3) × trustLine (3) × theme (2) × usage (2) × closable (2):
+ * 9 rows, the minimum for the 3 × 3 pair, cover all 57 value pairs.
+ */
 const noticeMatrix = [
-  { theme: 'default', showUsage: true, closable: true, secondaryCta: 'link', trustLine: 'none' },
-  { theme: 'default', showUsage: false, closable: false, secondaryCta: 'button', trustLine: 'true' },
-  { theme: 'accent', showUsage: true, closable: false, secondaryCta: 'none', trustLine: 'description' },
-  { theme: 'accent', showUsage: false, closable: true, secondaryCta: 'link', trustLine: 'true' },
-  { theme: 'default', showUsage: false, closable: true, secondaryCta: 'none', trustLine: 'description' },
-  { theme: 'accent', showUsage: true, closable: true, secondaryCta: 'button', trustLine: 'none' },
-  { theme: 'default', showUsage: false, closable: false, secondaryCta: 'link', trustLine: 'none' },
+  { theme: 'default', showUsage: false, closable: false, secondaryCta: 'none', trustLine: 'none' },
   { theme: 'default', showUsage: true, closable: true, secondaryCta: 'none', trustLine: 'true' },
+  { theme: 'accent', showUsage: true, closable: false, secondaryCta: 'none', trustLine: 'description' },
+  { theme: 'default', showUsage: false, closable: false, secondaryCta: 'link', trustLine: 'none' },
+  { theme: 'accent', showUsage: false, closable: true, secondaryCta: 'link', trustLine: 'true' },
   { theme: 'default', showUsage: true, closable: true, secondaryCta: 'link', trustLine: 'description' },
-  { theme: 'default', showUsage: true, closable: true, secondaryCta: 'button', trustLine: 'description' },
-  { theme: 'default', showUsage: true, closable: true, secondaryCta: 'none', trustLine: 'none' },
+  { theme: 'accent', showUsage: true, closable: true, secondaryCta: 'button', trustLine: 'none' },
+  { theme: 'default', showUsage: false, closable: false, secondaryCta: 'button', trustLine: 'true' },
+  { theme: 'default', showUsage: false, closable: false, secondaryCta: 'button', trustLine: 'description' },
 ] as const;
 
 const trustLineProps = (trustLine: 'none' | 'true' | 'description') => ({
@@ -204,15 +206,6 @@ test.describe(`${TAG.VISUAL}`, () => {
         await expect(locators.root(page)).toHaveScreenshot(`${name}.png`);
       });
     });
-
-    [1, 99].forEach((value) => {
-      test(`Verify usage meter fill at the boundary value=${value}`, {
-        tag: [TAG.PRIORITY_MEDIUM, ...METER_TAGS],
-      }, async ({ page }) => {
-        await loadPage(page, NOTICE, 'en', meterInNotice({ value, feature: 'Audit' }));
-        await expect(locators.root(page)).toHaveScreenshot(`boundary-${value}.png`);
-      });
-    });
   });
 
   test.describe('Notice', () => {
@@ -245,7 +238,8 @@ test.describe(`${TAG.VISUAL}`, () => {
 
 /* =====================================================
 @functional
-Functional behavior, interactions, and states.
+Keyboard and mouse interactions - no snapshots here.
+We verify states, visibility, and attributes.
 ===================================================== */
 test.describe(`${TAG.FUNCTIONAL}`, () => {
   test.describe('Usage meter', () => {
@@ -300,24 +294,21 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
         expect(await countTextLines(locators.counter(page))).toBe(1);
       });
 
-      test('Verify at least 4px gap between title and counter', {
+      test('Verify a long word in the title keeps 4px to the counter and does not overflow the container', {
         tag: [TAG.PRIORITY_MEDIUM, ...METER_TAGS],
       }, async ({ page }) => {
         await loadPage(page, NOTICE, 'de', meterInNotice({ ...figmaCase, feature: 'Seitenzugriffsberechtigungsverwaltung' }));
-
+        const root = await getBox(locators.root(page));
         const title = await getBox(locators.title(page));
         const counter = await getBox(locators.counter(page));
-        expect(counter.x - (title.x + title.width)).toBeGreaterThanOrEqual(4);
-      });
 
-      test('Verify long word in the title does not overflow the container', {
-        tag: [TAG.PRIORITY_MEDIUM, ...METER_TAGS],
-      }, async ({ page }) => {
-        await loadPage(page, NOTICE, 'de', meterInNotice({ ...figmaCase, feature: 'Seitenzugriffsberechtigungsverwaltung' }));
+        await test.step('Verify at least 4px gap between title and counter', async () => {
+          expect(counter.x - (title.x + title.width)).toBeGreaterThanOrEqual(4);
+        });
 
-        const root = await getBox(locators.root(page));
-        const counter = await getBox(locators.counter(page));
-        expect(counter.x + counter.width).toBeLessThanOrEqual(root.x + root.width);
+        await test.step('Verify the counter stays inside the container', async () => {
+          expect(counter.x + counter.width).toBeLessThanOrEqual(root.x + root.width);
+        });
       });
     });
   });
@@ -467,15 +458,9 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
       });
     });
   });
-});
 
-/* =====================================================
-@keyboard
-Keyboard navigation and focus management.
-===================================================== */
-test.describe(`${TAG.KEYBOARD}`, () => {
   test('Verify tab order in the notice and closing it with Enter and Space', {
-    tag: [TAG.PRIORITY_HIGH, ...NOTICE_TAGS],
+    tag: [TAG.PRIORITY_HIGH, TAG.KEYBOARD, ...NOTICE_TAGS],
   }, async ({ page }) => {
     await loadPage(page, NOTICE, 'en', { ...noticeProps, ...trustLineProps('description') });
     const calls = countHandlerCalls(page);
@@ -500,7 +485,7 @@ test.describe(`${TAG.KEYBOARD}`, () => {
   });
 
   test('Verify cancellation details open with Enter and close with Escape', {
-    tag: [TAG.PRIORITY_HIGH, ...NOTICE_TAGS],
+    tag: [TAG.PRIORITY_HIGH, TAG.KEYBOARD, ...NOTICE_TAGS],
   }, async ({ page }) => {
     await loadPage(page, NOTICE, 'en', { ...noticeProps, ...trustLineProps('description') });
     const dialog = page.getByRole('dialog', { name: 'Cancellation details' });
@@ -516,7 +501,7 @@ test.describe(`${TAG.KEYBOARD}`, () => {
   });
 
   test('Verify cancellation details open to the right of the trigger', {
-    tag: [TAG.PRIORITY_LOW, ...NOTICE_TAGS],
+    tag: [TAG.PRIORITY_LOW, TAG.KEYBOARD, ...NOTICE_TAGS],
   }, async ({ page }) => {
     await loadPage(page, NOTICE, 'en', { ...noticeProps, ...trustLineProps('description'), w: FIGMA_WIDTH });
 
@@ -530,7 +515,7 @@ test.describe(`${TAG.KEYBOARD}`, () => {
 
   purchaseStates.forEach(({ spnState, tags }) => {
     test(`Verify Tab after the CTA with seamless purchase state=${spnState}`, {
-      tag: [TAG.PRIORITY_HIGH, ...NOTICE_TAGS, ...tags],
+      tag: [TAG.PRIORITY_HIGH, TAG.KEYBOARD, ...NOTICE_TAGS, ...tags],
     }, async ({ page }) => {
       await loadPage(page, NOTICE, 'en', purchaseInNotice(spnState));
 
@@ -543,15 +528,9 @@ test.describe(`${TAG.KEYBOARD}`, () => {
       }
     });
   });
-});
 
-/* =====================================================
-@accessibility
-Roles, names and ARIA attributes.
-===================================================== */
-test.describe(`${TAG.ACCESSIBILITY}`, () => {
   test('Verify screen readers get only the meter, not the visible header text', {
-    tag: [TAG.PRIORITY_HIGH, ...METER_TAGS],
+    tag: [TAG.PRIORITY_HIGH, TAG.ACCESSIBILITY, ...METER_TAGS],
   }, async ({ page }) => {
     await loadPage(page, NOTICE, 'en', meterInNotice({ max: 1000, value: 732, feature: 'Audit' }));
 
@@ -559,7 +538,7 @@ test.describe(`${TAG.ACCESSIBILITY}`, () => {
   });
 
   test('Verify notice region, its name and controls', {
-    tag: [TAG.PRIORITY_HIGH, ...NOTICE_TAGS],
+    tag: [TAG.PRIORITY_HIGH, TAG.ACCESSIBILITY, ...NOTICE_TAGS],
   }, async ({ page }) => {
     await loadPage(page, NOTICE, 'en', { ...noticeProps, ...trustLineProps('description') });
 
