@@ -78,6 +78,15 @@ declare namespace NSLimitsTierCards {
       List: NSLimitsTierCards.List.Component;
     };
   }
+
+  namespace Cards {
+    type Props = {
+      cards: Card.Props[];
+      headingLevel: HeadingLevel;
+    };
+
+    type Component = Intergalactic.Component<'div', NSFlex.Props & Props>;
+  }
 }
 
 export type {

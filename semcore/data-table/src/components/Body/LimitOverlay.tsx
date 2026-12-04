@@ -132,7 +132,7 @@ class LimitOverlayRoot<UniqKeyType> extends Component<LimitOverlayProps<UniqKeyT
           onFocus={this.handleFocusableCellFocus}
           onKeyDown={this.handleFocusableCellKeyDown}
         >
-          {renderOverlay?.()}
+          {typeof renderOverlay === 'function' ? renderOverlay() : renderOverlay}
         </SLimitOverlayCell>
       </SLimitOverlayCellWrapper>,
     );
