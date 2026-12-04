@@ -1,6 +1,6 @@
 import { Flex, Box } from '@semcore/ui/base-components';
 import { Chart } from '@semcore/ui/d3-chart';
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { ArgTypes, Meta, StoryObj } from '@storybook/react-vite';
 import React from 'react';
 
 import ActionCardsExample from './examples/overlay/ActionCards';
@@ -36,7 +36,7 @@ const meta: Meta = {
           yTicksCount={4}
           aria-label='Area chart'
         />
-        <Box position='absolute' inset={-20}>
+        <Box position='absolute' inset='-20px'>
           <Story />
         </Box>
       </Box>
@@ -46,7 +46,7 @@ const meta: Meta = {
 
 export default meta;
 
-const footerArgTypes = {
+const footerArgTypes: ArgTypes = {
   trustLine: { control: { type: 'boolean' }, description: '"Cancel anytime" under the actions' },
   trustLineDescription: {
     control: { type: 'text' },
@@ -60,13 +60,13 @@ const footerArgTypes = {
   },
 };
 
-const cardsArgTypes = {
+const cardsArgTypes: ArgTypes = {
   cardsCount: { control: { type: 'select' }, options: [1, 2], description: 'One or two tier cards' },
   basicPromoLabel: { control: { type: 'text' }, description: 'Promo label of the Basic card; empty means no label' },
   guruPromoLabel: { control: { type: 'text' }, description: 'Promo label of the Guru card; empty means no label' },
 };
 
-const usageArgTypes = {
+const usageArgTypes: ArgTypes = {
   showUsage: { control: { type: 'boolean' }, description: 'Limit progress bar above the title' },
   usageFeature: { control: { type: 'text' }, if: { arg: 'showUsage' } },
   usageValue: { control: { type: 'number' }, if: { arg: 'showUsage' } },

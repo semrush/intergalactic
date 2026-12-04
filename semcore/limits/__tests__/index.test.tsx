@@ -12,23 +12,7 @@ import React from 'react';
 import { getCounter, getFill, getFilledValue, getMeter, getRoot, ignoreMissingTranslations } from './helpers';
 import UsageMeter from '../src/inner-components/UsageMeter/UsageMeter';
 
-const getMeter = (container: HTMLElement) => {
-  const meter = container.querySelector<HTMLElement>('[role="meter"]');
-  expect(meter).not.toBeNull();
-
-  return meter!;
-};
-
-const getRoot = (container: HTMLElement) => getMeter(container).parentElement!;
-const getFill = (container: HTMLElement) => getMeter(container).firstElementChild as HTMLElement;
-const getCounter = (container: HTMLElement) => getRoot(container).firstElementChild!.lastElementChild!;
-
-const getFilledValue = (container: HTMLElement) => {
-  const match = getFill(container).getAttribute('style')?.match(/--filled-value[\w-]*:\s*([^;]+)/);
-  expect(match).not.toBeNull();
-
-  return Number(match![1]);
-};
+const translationsDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src/translations');
 
 describe('limits Translations exports', () => {
   runTranslationsCheckTest('@semcore/limits');
