@@ -33,8 +33,21 @@ export const features = {
     { description: 'keywords to track/day', changes: [10, 500] },
     { description: 'backlink reports/day', changes: [10, 3000] },
     { description: 'pages to crawl/month', changes: [100, 100000] },
+    { description: 'site audits/month', changes: [1, 40] },
+    { description: 'projects', changes: [1, 25] },
+    { description: 'competitors to compare side by side in the domain overview and keyword gap reports', changes: [1, 10] },
+    { description: 'API units/month', changes: [0, 50000] },
   ],
 } satisfies Pick<NSLimits.Overlay.Props, 'features'>;
+
+/**
+ * Number of list items (1–8; the 7th item has a long text) and the stand width.
+ * Without `w` the overlay fills the story decorator; with `w` it is rendered in a stand of that width, as in Figma (800 or 360).
+ */
+export const layoutOptions = {
+  itemsCount: 4,
+  w: undefined as number | undefined,
+};
 
 export const cards = {
   basicCard: {
