@@ -3,3 +3,4 @@ export type { NSLimitsDemoReportNotice as DemoReportNotice } from './components/
 export type { NSSeamlessPurchaseNotice as SeamlessPurchaseNotice } from './components/SeamlessPurchaseNotice/SeamlessPurchaseNotice.type';
 export type { NSLimitsDropdownContent as DropdownContent } from './components/Dropdown/Content/DropdownContent.type';
 export type { NSLimitsDropdownNotice as DropdownNotice } from './components/Dropdown/Notice/DropdownNotice.type';
+export type { NSLimitsOverlay as Overlay } from './components/Overlay/Overlay.type';

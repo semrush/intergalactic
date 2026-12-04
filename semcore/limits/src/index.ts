@@ -3,5 +3,6 @@ export { default as LimitsDemoReportNotice } from './components/DemoReportNotice
 export { default as SeamlessPurchaseNotice } from './components/SeamlessPurchaseNotice/SeamlessPurchaseNotice';
 export { default as LimitsDropdownContent } from './components/Dropdown/Content/DropdownContent';
 export { default as LimitsDropdownNotice } from './components/Dropdown/Notice/DropdownNotice';
+export { default as LimitsOverlay } from './components/Overlay/Overlay';
 
 export type * as NSLimits from './types.ts';

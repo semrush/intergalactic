@@ -2163,13 +2163,17 @@
     "name": "--intergalactic-limits-card-label-accent",
     "value": "oklch(0.22 0.008 245)",
     "description": "Accent label color on Limits cards.",
-    "components": []
+    "components": [
+      "limits"
+    ]
   },
   {
     "name": "--intergalactic-limits-card-label-light",
     "value": "oklch(0.93 0.007 233.2)",
     "description": "Light label color on Limits cards.",
-    "components": []
+    "components": [
+      "limits"
+    ]
   },
   {
     "name": "--intergalactic-limits-indicator-bg-base",
@@ -3798,6 +3802,7 @@
     "value": "24px",
     "description": "Corner radius for Tag (including removable tags) in dense UI.",
     "components": [
+      "limits",
       "tag"
     ]
   },

@@ -1,0 +1,208 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`LimitsOverlay > Verify data-ui-name 1`] = `
+{
+  "children": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [],
+                      "uiName": "Text",
+                    },
+                    {
+                      "children": [
+                        {
+                          "children": [],
+                          "uiName": "Text",
+                        },
+                      ],
+                      "uiName": "Text",
+                    },
+                  ],
+                  "uiName": "Flex",
+                },
+                {
+                  "children": [
+                    {
+                      "children": [],
+                      "uiName": "Flex",
+                    },
+                  ],
+                  "uiName": "Flex",
+                },
+              ],
+              "uiName": "Flex",
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "uiName": "Text",
+                },
+                {
+                  "children": [],
+                  "uiName": "Text",
+                },
+              ],
+              "uiName": "Flex",
+            },
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "children": [],
+                              "uiName": null,
+                            },
+                          ],
+                          "uiName": "Check",
+                        },
+                        {
+                          "children": [
+                            {
+                              "children": [],
+                              "uiName": null,
+                            },
+                            {
+                              "children": [],
+                              "uiName": null,
+                            },
+                          ],
+                          "uiName": "Text",
+                        },
+                      ],
+                      "uiName": "Flex",
+                    },
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "children": [],
+                              "uiName": null,
+                            },
+                          ],
+                          "uiName": "Check",
+                        },
+                        {
+                          "children": [
+                            {
+                              "children": [],
+                              "uiName": null,
+                            },
+                          ],
+                          "uiName": "Text",
+                        },
+                      ],
+                      "uiName": "Flex",
+                    },
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "children": [],
+                              "uiName": null,
+                            },
+                          ],
+                          "uiName": "Check",
+                        },
+                        {
+                          "children": [],
+                          "uiName": "Text",
+                        },
+                      ],
+                      "uiName": "Flex",
+                    },
+                  ],
+                  "uiName": "Limits.TierCard.List",
+                },
+              ],
+              "uiName": "Box",
+            },
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "children": [],
+                          "uiName": "Button.Text",
+                        },
+                      ],
+                      "uiName": "Button.InnerWrapper",
+                    },
+                  ],
+                  "uiName": "Button",
+                },
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "children": [],
+                          "uiName": "Button.Text",
+                        },
+                      ],
+                      "uiName": "Button.InnerWrapper",
+                    },
+                  ],
+                  "uiName": "Button",
+                },
+              ],
+              "uiName": "Limits.Actions",
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "uiName": "Text",
+                },
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "children": [],
+                                  "uiName": null,
+                                },
+                              ],
+                              "uiName": "Info",
+                            },
+                          ],
+                          "uiName": "Link.Addon",
+                        },
+                      ],
+                      "uiName": "DescriptionTooltip.Trigger.InnerWrapper",
+                    },
+                  ],
+                  "uiName": "DescriptionTooltip.Trigger",
+                },
+              ],
+              "uiName": "Limits.TrustLine",
+            },
+          ],
+          "uiName": "Limits.Overlay",
+        },
+      ],
+      "uiName": "Box",
+    },
+  ],
+  "uiName": null,
+}
+`;

@@ -1,0 +1,55 @@
+SCardContainer {
+  margin-top: var(--intergalactic-spacing-2x, 8px);
+  gap: var(--intergalactic-spacing-4x, 16px);
+  width: 100%;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+SCard {
+  position: relative;
+  border: 1px solid var(--intergalactic-border-secondary, oklch(0.324 0.077 242.1 / 0.079));
+  border-radius: var(--intergalactic-surface-rounded, 8px);
+
+  STierPrice {
+    align-items: baseline;
+    gap: var(--intergalactic-spacing-05x, 2px);
+  }
+
+  SPromoLabel {
+    position: absolute;
+    top: 0;
+    right: var(--intergalactic-spacing-2x, 8px);
+    transform: translateY(-11px);
+    display: flex;
+    padding: var(--intergalactic-spacing-2x, 8px) var(--intergalactic-spacing-3x, 12px);
+    border-radius: var(--intergalactic-tag-rounded, 24px);
+    background: var(--intergalactic-limits-card-label-light, oklch(0.93 0.007 233.2));
+    color: var(--intergalactic-text-primary, oklch(0.23 0.009 245));
+  }
+
+  &[accent] {
+    border-color: transparent;
+    background: var(--intergalactic-limits-bg-accent, oklch(0.93 0.019 185));
+
+    SPromoLabel {
+      background: var(--intergalactic-limits-card-label-accent, oklch(0.22 0.008 245));
+      color: var(--intergalactic-text-primary-invert, oklch(0.991 0.005 232.5 / 0.959));
+    }
+  }
+
+  button {
+    width: fit-content;
+  }
+}
+
+SItem {
+  gap: var(--intergalactic-spacing-2x, 8px);
+  align-items: flex-start;
+  text-align: left;
+
+  > svg {
+    margin-top: var(--intergalactic-spacing-05x, 2px);
+  }
+}

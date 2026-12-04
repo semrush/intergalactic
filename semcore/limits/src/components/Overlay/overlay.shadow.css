@@ -1,0 +1,31 @@
+SOverlay {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  backdrop-filter: blur(10px);
+}
+
+SContent {
+  width: 100%;
+  flex-direction: column;
+  gap: var(--intergalactic-spacing-4x, 16px);
+  padding: var(--intergalactic-spacing-4x, 16px) 0;
+  align-items: center;
+}
+
+SContentHeader {
+  max-width: 620px;
+  flex-direction: column;
+  gap: var(--intergalactic-spacing-3x, 12px);
+}
+
+SContentTitle {
+  margin: 0;
+}
+
+SContentUsageMeter {
+  padding-bottom: var(--intergalactic-spacing-2x, 8px);
+}
