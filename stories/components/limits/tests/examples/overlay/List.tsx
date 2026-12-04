@@ -14,19 +14,17 @@ function Demo(props: Args) {
     : undefined;
 
   return (
-    <Box position='relative' w={props.w} h='100%'>
-      <LimitsOverlay
-        title={props.title}
-        description={props.description}
-        headingLevel={props.headingLevel}
-        locale={props.locale}
-        trustLine={getTrustLine(props.trustLine, props.trustLineDescription)}
-        features={features}
-        primaryCta={props.primaryCta}
-        secondaryCta={getSecondaryCta(props.secondaryCtaView, props.secondaryCta)}
-        usage={usage}
-      />
-    </Box>
+    <LimitsOverlay
+      title={props.title}
+      description={props.description}
+      headingLevel={props.headingLevel}
+      locale={props.locale}
+      trustLine={getTrustLine(props.trustLine, props.trustLineDescription)}
+      features={features}
+      primaryCta={props.primaryCta}
+      secondaryCta={getSecondaryCta(props.secondaryCtaView, props.secondaryCta)}
+      usage={usage}
+    />
   );
 }
 

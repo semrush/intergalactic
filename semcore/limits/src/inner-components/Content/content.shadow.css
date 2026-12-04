@@ -1,4 +1,5 @@
 SContent {
+  width: 100%;
   max-width: 620px;
   flex-direction: column;
   gap: var(--intergalactic-spacing-4x, 16px);

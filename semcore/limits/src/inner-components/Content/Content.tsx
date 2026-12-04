@@ -9,6 +9,7 @@ import type { NSLimitsContent } from './Content.type';
 import { LimitsUtils } from '../../utils';
 import Actions from '../Actions/Actions';
 import Card from '../TierCards/Card';
+import Cards from '../TierCards/Cards';
 import TrustLine from '../TrustLine/TrustLine';
 import UsageMeter from '../UsageMeter/UsageMeter';
 
@@ -55,13 +56,7 @@ class ContentRoot extends Component<
           {React.isValidElement(description) ? description : Boolean(description) && <SContentDescription size={300}>{description}</SContentDescription>}
         </SContentHeader>
         {features && (<Card.List items={features} />)}
-        {cards && (
-          <Flex gap={4} mt={2}>
-            {cards.map((card) => {
-              return (<Card key={card.title} {...card} headingLevel={cardHeadingLevel} />);
-            })}
-          </Flex>
-        )}
+        {cards && (<Cards cards={cards} headingLevel={cardHeadingLevel} />)}
         {primaryCta && (
           <Actions primaryCta={primaryCta} secondaryCta={secondaryCta} size='l' />
         )}

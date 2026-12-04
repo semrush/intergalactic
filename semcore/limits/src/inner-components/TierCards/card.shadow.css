@@ -1,3 +1,12 @@
+SCardContainer {
+  margin-top: var(--intergalactic-spacing-2x, 8px);
+  gap: var(--intergalactic-spacing-4x, 16px);
+  width: 100%;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+}
+
 SCard {
   position: relative;
   border: 1px solid var(--intergalactic-border-primary, oklch(0.277 0.066 242.6 / 0.18));
@@ -12,7 +21,7 @@ SCard {
     position: absolute;
     top: 0;
     right: var(--intergalactic-spacing-2x, 8px);
-    transform: translateY(-50%);
+    transform: translateY(-11px);
     display: flex;
     padding: var(--intergalactic-spacing-2x, 8px) var(--intergalactic-spacing-3x, 12px);
     border-radius: var(--intergalactic-tag-rounded, 24px);

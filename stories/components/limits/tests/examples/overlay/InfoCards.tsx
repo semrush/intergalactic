@@ -20,18 +20,16 @@ function Demo(props: Args) {
   const cards = props.cardsCount === 1 ? [guru] : [basic, guru];
 
   return (
-    <Box position='relative' w={props.w} h='100%'>
-      <LimitsOverlay
-        title={props.title}
-        description={props.description}
-        headingLevel={props.headingLevel}
-        locale={props.locale}
-        trustLine={getTrustLine(props.trustLine, props.trustLineDescription)}
-        cards={cards}
-        primaryCta={props.primaryCta}
-        secondaryCta={getSecondaryCta(props.secondaryCtaView, props.secondaryCta)}
-      />
-    </Box>
+    <LimitsOverlay
+      title={props.title}
+      description={props.description}
+      headingLevel={props.headingLevel}
+      locale={props.locale}
+      trustLine={getTrustLine(props.trustLine, props.trustLineDescription)}
+      cards={cards}
+      primaryCta={props.primaryCta}
+      secondaryCta={getSecondaryCta(props.secondaryCtaView, props.secondaryCta)}
+    />
   );
 }
 

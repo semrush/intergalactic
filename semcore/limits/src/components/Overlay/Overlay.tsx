@@ -16,7 +16,9 @@ class OverlayRoot extends Component<Intergalactic.InternalTypings.InferComponent
     const { styles } = this.asProps;
 
     return sstyled(styles)(
-      <SOverlay render={Box}><Content {...this.asProps} /></SOverlay>,
+      <SOverlay render={Box} __excludeProps={['title']}>
+        <Content {...this.asProps} />
+      </SOverlay>,
     );
   }
 }

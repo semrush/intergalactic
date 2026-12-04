@@ -46,7 +46,6 @@ export const features = {
  */
 export const layoutOptions = {
   itemsCount: 4,
-  w: undefined as number | undefined,
 };
 
 export const cards = {

@@ -18,7 +18,7 @@ const meta: Meta = {
   title: 'Components/Limits/Tests/Overlay',
   decorators: [
     (Story) => (
-      <Box position='relative' w={700}>
+      <Box position='relative' w='100%'>
         <Chart.Area
           groupKey='time'
           data={dataArea}
