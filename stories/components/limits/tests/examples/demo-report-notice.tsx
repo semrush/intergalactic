@@ -1,12 +1,15 @@
 import type { NSLimits } from '@semcore/limits';
-import { LimitsDemoReportNotice } from '@semcore/limits';
+import { SeamlessPurchaseNotice, LimitsDemoReportNotice } from '@semcore/limits';
 import { Box } from '@semcore/ui/base-components';
 import Button from '@semcore/ui/button';
 import Input from '@semcore/ui/input';
 import Link from '@semcore/ui/link';
 import React from 'react';
 
-type Props = Pick<NSLimits.DemoReportNotice.Props, 'title' | 'text' | 'backLabel' | 'locale'> & {
+import type { PrefixedLimitType } from '../limits.types';
+
+type Props = Pick<NSLimits.DemoReportNotice.Props, 'title' | 'text' | 'backLabel' | 'locale'> & Omit<PrefixedLimitType<NSLimits.SeamlessPurchaseNotice.Props, 'spn'>, 'spnState'> & {
+  spnState: 'none' | NonNullable<NSLimits.SeamlessPurchaseNotice.Props['state']>;
   secondaryCta: 'none' | 'link' | 'button';
   showTrustLine: boolean;
   trustLineDescription: string;
@@ -15,7 +18,24 @@ type Props = Pick<NSLimits.DemoReportNotice.Props, 'title' | 'text' | 'backLabel
 };
 
 const Demo = (props: Props) => {
-  const { title, text, backLabel, locale, secondaryCta, showTrustLine, trustLineDescription, showBeforeActions, w } = props;
+  const {
+    title,
+    text,
+    backLabel,
+    locale,
+    secondaryCta,
+    showTrustLine,
+    trustLineDescription,
+    showBeforeActions,
+    w,
+    spnPrice,
+    spnName,
+    spnHideDescriptionTooltip,
+    spnState,
+    spnProcessingDescription,
+  } = props;
+
+  const [isVisible, setIsVisible] = React.useState(false);
 
   return (
     <Box p={3}>
@@ -25,7 +45,7 @@ const Demo = (props: Props) => {
           text={text}
           backLabel={backLabel || undefined}
           locale={locale}
-          primaryCta={<Button use='primary'>Start free 7-day trial</Button>}
+          primaryCta={<Button use='primary' onClick={() => setIsVisible(true)}>Start free 7-day trial</Button>}
           secondaryCta={secondaryCta === 'button'
             ? <Button use='secondary'>View demo</Button>
             : secondaryCta === 'link' ? <Link>See plans</Link> : undefined}
@@ -38,6 +58,23 @@ const Demo = (props: Props) => {
               )
             : undefined}
           onBack={console.log}
+          purchase={spnState === 'default' || spnState === 'processing'
+            ? {
+                price: spnPrice,
+                name: spnName,
+                hideDescriptionTooltip: spnHideDescriptionTooltip,
+                state: spnState,
+                processingDescription: spnProcessingDescription,
+              }
+            : undefined}
+        />
+
+        <SeamlessPurchaseNotice.ResultModal
+          state='error'
+          ctaAction={() => setIsVisible(false)}
+          supportLink='#'
+          visible={isVisible}
+          onClose={() => setIsVisible(false)}
         />
       </Box>
     </Box>
@@ -54,6 +91,9 @@ export const defaultProps: Props = {
   trustLineDescription: '',
   showBeforeActions: false,
   w: undefined,
+  spnPrice: '100$',
+  spnName: 'SuperApp',
+  spnState: 'none',
 };
 
 export default Demo;

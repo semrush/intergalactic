@@ -30,13 +30,13 @@ The appropriate theme for a counter depends on the context and the element the c
 
 Table: Counter themes
 
-| Theme     | Appearance examples      | Styles    | Usage           |
-| --------- | ------------------------ | --------- | --------------- |
-| default        | ![](static/secondary.png) ![](static/textarea.png) | `background-color: var(--bg-primary-neutral)`, `border: 1px solid var(--border-primary)`, `color: var(--text-secondary)` | Use inside secondary controls and next to various types of inputs. |                                                                    |
-| `light-blue`     | ![](static/filter.png) | `background-color: var(--bg-primary-info)`, `color: var(--text-invert)`                                                   | Use in filters to indicate the number of selected values.                    |
-| `orange`         | ![](static/orange.png)     | `background-color: var(--bg-primary-warning)`, `color: var(--text-invert)`                                                | Use to display a reached or almost reached limit.                                  |
-| `red`            | ![](static/red.png)           | `background-color: var(--bg-primary-critical)`, `color: var(--text-invert)`                                               | Use to display an exceeded limit.                                     |
-| `white` (invert) | ![](static/invert.png)     | `background-color: var(--bg-primary-neutral)`, `color: var(--text-primary)`                                               | Use inside primary controls with a bright/dark background color.   |
+| Theme                         | Appearance examples                                | Usage                                                              |
+| ----------------------------- | -------------------------------------------------- | ------------------------------------------------------------------ |
+| default                       | ![](static/secondary.png) ![](static/textarea.png) | Use inside secondary controls and next to various types of inputs. |
+| `info`                        | ![](static/filter.png)                             | Use in filters to indicate the number of selected values.          |
+| `warning`                     | ![](static/orange.png)                             | Use to display a reached or almost reached limit.                  |
+| `danger`                      | ![](static/red.png)                                | Use to display an exceeded limit.                                  |
+| `bg-primary-neutral` (invert) | ![](static/invert.png)                             | Use inside primary controls with a bright/dark background color.   |
 
 ## Text counters
 

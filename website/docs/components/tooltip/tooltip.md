@@ -36,15 +36,15 @@ It's useful to keep in mind that in code tooltips consist of two main parts:
 
 ## Themes
 
-Tooltip has three themes: `default`, `invert` for use on a dark background, and `warning` for validation messages. In all cases, the text color changes to `--text-primary-invert`, and the background color changes accordingly.
+Tooltip has three themes: `default`, `invert`, and `warning`.
 
 Table: Tooltip themes
 
-| Theme   | Appearance example              | Styles      |
-| ------- | ------------------------------- | ----------- |
-| `default` | ![](static/default-theme.png) | `background-color: var(--tooltip-default)`, `border: 1px solid var(--border-secondary)`, `box-shadow: var(--box-shadow-popper)` |
-| `invert` | ![](static/invert-theme.png)   | `background-color: var(--tooltip-invert)`, `border: 1px solid var(--border-tooltip-invert)`, `box-shadow: var(--box-shadow-popper)` |
-| `warning` | ![](static/alert-theme.png)     | `background-color: var(--tooltip-warning)`, `border: 1px solid var(--border-danger-active)`, `box-shadow: var(--box-shadow-popper)` |
+| Theme     | Appearance example            | Usage                                                    |
+| --------- | ----------------------------- | -------------------------------------------------------- |
+| `default` | ![](static/default-theme.png) | Default theme for informational messages.                |
+| `invert`  | ![](static/invert-theme.png)  | On dark backgrounds, also for displaying data in charts. |
+| `warning` | ![](static/alert-theme.png)   | Error messages in forms.                             |
 
 ## Appearance
 

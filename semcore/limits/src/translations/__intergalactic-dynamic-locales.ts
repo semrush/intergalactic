@@ -30,6 +30,6 @@ export const localizedMessages = {
   zh,
   pl,
   sv,
-};
+} as any;
 
 export type LocalizedMessages = typeof localizedMessages;

@@ -148,10 +148,10 @@ With this type of case, most words in a titles or headings are in lowercase. You
 
 <DosDontsCopy>
     <template #dont>
-      <p><span style="color: var(--intergalactic-text-link)">Contact Us</span></p>
+      <p><span style="text-decoration: var(--intergalactic-text-link-primary-underline) solid underline 1px">Contact Us</span></p>
     </template>
     <template #do>
-      <p><span style="color: var(--intergalactic-text-link)">Contact us</span></p>
+      <p><span style="text-decoration: var(--intergalactic-text-link-primary-underline) solid underline 1px">Contact us</span></p>
     </template>
 </DosDontsCopy>
 

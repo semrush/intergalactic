@@ -2,6 +2,7 @@ import type { Intergalactic } from '@semcore/core';
 
 import type { NSLimitsNoticeBase } from '../../inner-components/NoticeBase/NoticeBase.type';
 import type { NSLimitsUsageMeter } from '../../inner-components/UsageMeter/UsageMeter.type';
+import type { NSSeamlessPurchaseNotice } from '../SeamlessPurchaseNotice/SeamlessPurchaseNotice.type';
 
 declare namespace NSLimitsNotice {
     type Theme = NSLimitsNoticeBase.Theme;
