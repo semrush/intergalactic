@@ -2,15 +2,16 @@ import { Box, Flex } from '@semcore/base-components';
 import Button from '@semcore/button';
 import { Component, createComponent, Root, sstyled } from '@semcore/core';
 import UiKitModal from '@semcore/modal';
+import { Text } from '@semcore/typography';
 import React from 'react';
 
 import styles from './modal.shadow.css';
 import type { NSLimitsModal } from './Modal.type';
 import Actions from '../../inner-components/Actions/Actions';
-import Content from '../../inner-components/Content/Content';
 import Steps from '../../inner-components/Steps/Steps';
 import Card from '../../inner-components/TierCards/Card';
 import TrustLine from '../../inner-components/TrustLine/TrustLine';
+import UsageMeter from '../../inner-components/UsageMeter/UsageMeter';
 
 class ModalRoot extends Component<NSLimitsModal.Props> {
   static displayName = 'Limits.Modal';
@@ -40,6 +41,7 @@ class ModalRoot extends Component<NSLimitsModal.Props> {
     const SModalContent = Box;
     const SModalAdvanced = Box;
     const SModalActions = Box;
+    const SContentUsageMeter = UsageMeter;
     const {
       title,
       description,
@@ -50,6 +52,7 @@ class ModalRoot extends Component<NSLimitsModal.Props> {
       trustLine,
       locale,
       advancedSteps, advancedImage, advancedCustom,
+      usage,
     } = this.asProps;
 
     const hasCards = Boolean(cards?.length);
@@ -62,8 +65,9 @@ class ModalRoot extends Component<NSLimitsModal.Props> {
           <UiKitModal.Window p={0}>
             <SModalGrid sh:withAdvanced={Boolean(advanced)}>
               <SModalContent pb={6}>
-                <UiKitModal.Title>{title}</UiKitModal.Title>
-                <Box>{description}</Box>
+                {usage && <SContentUsageMeter locale={locale} {...usage} withMeterIndicator={true} />}
+                <UiKitModal.Title mb={4} mr={0}>{title}</UiKitModal.Title>
+                <Text size={300}>{description}</Text>
 
                 {hasCards
                   ? (
@@ -85,18 +89,6 @@ class ModalRoot extends Component<NSLimitsModal.Props> {
                     <Actions primaryCta={primaryCta} secondaryCta={secondaryCta} />
                   )}
                   {trustLine && <TrustLine locale={locale} {...(typeof trustLine === 'object' ? trustLine : {})} />}
-                  {/* <Button use='primary' onClick={primaryCta.action}>{primaryCta.text}</Button> */}
-
-                  {/* {secondaryCta && (secondaryCta.href */}
-                  {/*  ? ( */}
-                  {/*      <Button use='secondary' tag='a' href={secondaryCta.href}>{secondaryCta.text}</Button> */}
-                  {/*    ) */}
-                  {/*  : ( */}
-                  {/*      <Button use='secondary' onClick={secondaryCta.action}>{secondaryCta.text}</Button> */}
-                  {/*    ) */}
-                  {/* )} */}
-
-                  {/* {trustLine && <TrustLine locale={locale} {...(typeof trustLine === 'object' ? trustLine : {})} />} */}
                 </SModalActions>
               )}
 

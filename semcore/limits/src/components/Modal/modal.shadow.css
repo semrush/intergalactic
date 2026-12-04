@@ -9,6 +9,10 @@ SModalGrid {
     padding-top: var(--intergalactic-spacing-10x, 40px);
     padding-left: var(--intergalactic-spacing-10x, 40px);
     padding-right: var(--intergalactic-spacing-10x, 40px);
+
+    SContentUsageMeter {
+      margin-bottom: var(--intergalactic-spacing-6x, 24px);
+    }
   }
 
   SModalAdvanced {
@@ -27,7 +31,7 @@ SModalGrid {
 
     SCustom {
       border-radius: 0 var(--intergalactic-modal-rounded, 14px) var(--intergalactic-modal-rounded, 14px) 0;
-      background: var(--intergalactic-limit-bg-gradient, undefined);
+      background: var(--intergalactic-limits-bg-gradient, linear-gradient(180deg, oklch(0.93 0.019 185) 0%, oklch(0.9 0.065 303) 106.09%, #fff 151.56%));
       position: absolute;
       inset: 0;
       padding: var(--intergalactic-spacing-10x, 40px);
@@ -35,19 +39,13 @@ SModalGrid {
 
     SImageWrapper {
       border-radius: var(--intergalactic-modal-rounded, 14px);
-      position: absolute;
-      right: -64px;
-      top: 70px;
+      margin-top: 10%;
+      margin-bottom: 10%;
 
-      display: flex;
-      width: 344px;
-      height: 264px;
       padding: 12px;
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      gap: 8px;
-      aspect-ratio: 43/33;
 
       border: 1px solid rgba(165, 239, 255, 0.20);
       background: linear-gradient(91deg, rgba(5, 5, 5, 0.04) 11.45%, rgba(255, 255, 255, 0.04) 88.55%);
@@ -55,8 +53,6 @@ SModalGrid {
       backdrop-filter: blur(5px);
 
       SImageContent {
-        width: 100%;
-        height: 100%;
         background: #fff;
         border-radius: var(--intergalactic-modal-rounded, 14px);
         overflow: hidden;
@@ -71,6 +67,7 @@ SModalGrid {
     border-bottom-right-radius: var(--intergalactic-modal-rounded, 14px);
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: var(--intergalactic-spacing-3x, 12px);
     padding: var(--intergalactic-spacing-6x, 24px) var(--intergalactic-spacing-10x, 40px);
   }

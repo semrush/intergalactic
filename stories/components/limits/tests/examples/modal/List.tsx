@@ -2,15 +2,10 @@ import type { NSLimits } from '@semcore/limits';
 import { LimitsModal } from '@semcore/limits';
 import { Box } from '@semcore/ui/base-components';
 import React from 'react';
-import { fn } from 'storybook/test';
 
-import type { actions, defaults } from './defaults';
-import { getItems } from './defaults';
+import type { actions, defaults, features } from '../../../__mocks__/defaults';
 
-const onPrimary = fn();
-const onSecondary = fn();
-
-type ListArgs = typeof defaults & typeof actions;
+type ListArgs = typeof defaults & typeof actions & typeof features;
 
 function Demo(args: ListArgs) {
   return (
@@ -21,9 +16,9 @@ function Demo(args: ListArgs) {
         description={args.description}
         locale={args.locale}
         trustLine={args.trustLine}
-        primaryCta={{ text: args.primaryLabel, action: onPrimary }}
-        secondaryCta={{ text: args.secondaryLabel, action: onSecondary }}
-        features={getItems()}
+        primaryCta={args.primaryCta}
+        secondaryCta={args.secondaryCta}
+        features={args.features}
       />
     </Box>
   );

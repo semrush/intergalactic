@@ -15,6 +15,11 @@ declare namespace NSLimitsModal {
      * Props of the usage meter shown above the title. If not set, the usage meter isn't rendered
      */
     usage?: NSLimitsUsageMeter.Props;
+    /**
+     * Shows the "Cancel anytime" line under the actions. Pass an object to customize it, e.g. add a tooltip description
+     * @default false
+     */
+    trustLine?: boolean | NSLimitsTrustLine.Props;
     cards?: never;
   } & (
     {
@@ -34,6 +39,11 @@ declare namespace NSLimitsModal {
 
   type InfoCards = NSLimitsActions.Cta & {
     cards: NSLimitsTierCards.Card.InfoCard[];
+    /**
+     * Shows the "Cancel anytime" line under the actions. Pass an object to customize it, e.g. add a tooltip description
+     * @default false
+     */
+    trustLine?: boolean | NSLimitsTrustLine.Props;
     usage?: never;
     features?: never;
     advancedSteps?: never;
@@ -43,6 +53,7 @@ declare namespace NSLimitsModal {
 
   type ActionCards = Partial<Record<keyof NSLimitsActions.Cta, never>> & {
     cards: NSLimitsTierCards.Card.ActionCard[];
+    trustLine?: never;
     usage?: never;
     features?: never;
     advancedSteps?: never;

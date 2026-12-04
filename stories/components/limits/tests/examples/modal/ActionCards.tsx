@@ -1,22 +1,12 @@
-import type { NSLimits } from '@semcore/limits';
 import { LimitsModal } from '@semcore/limits';
 import { Box } from '@semcore/ui/base-components';
 import React from 'react';
-import { fn } from 'storybook/test';
 
-import type { actions, defaults, cards } from './defaults';
-import { getItems } from './defaults';
+import type { defaults, cards, cardActions } from '../../../__mocks__/defaults';
 
-const onPrimary = fn();
-const onSecondary = fn();
-
-type ListArgs = typeof defaults & typeof actions & typeof cards;
+type ListArgs = typeof defaults & typeof cards & typeof cardActions;
 
 function Demo(args: ListArgs) {
-  const limits = getItems();
-  const primaryCta = { text: args.guruLabel, action: onPrimary };
-  const secondaryCta = { text: args.basicLabel, action: onSecondary };
-
   return (
     <Box p={3}>
       <LimitsModal
@@ -27,20 +17,13 @@ function Demo(args: ListArgs) {
         trustLine={args.trustLine}
         cards={[
           {
-            title: args.basicTitle,
-            price: args.basicPrice,
-            theme: 'neutral',
-            cta: secondaryCta,
-            items: limits.map(({ description, changes }) => ({ description, count: changes[0] })),
+            ...args.basicCard,
+            cta: args.basicCta,
           },
           {
-            title: args.guruTitle,
-            price: args.guruPrice,
-            theme: 'accent',
-            cta: primaryCta,
-            items: limits.map(({ description, changes }) => ({ description, count: changes[1] })),
-          },
-        ]}
+            ...args.guruCard,
+            cta: args.guruCta,
+          }]}
       />
     </Box>
   );

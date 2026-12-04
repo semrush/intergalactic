@@ -8,6 +8,7 @@ import React from 'react';
 
 import style from './actions.shadow.css';
 import type { NSLimitsActions } from './Actions.type';
+import TrustLine from '../../inner-components/TrustLine/TrustLine';
 
 class ActionsRoot extends Component<
   Intergalactic.InternalTypings.InferComponentProps<NSLimitsActions.Component>,
@@ -19,7 +20,7 @@ class ActionsRoot extends Component<
   static displayName = 'Limits.Actions';
 
   render() {
-    const { styles, primaryCta, secondaryCta } = this.asProps;
+    const { styles, primaryCta, secondaryCta, trustLine, locale } = this.asProps;
 
     const SContainer = Root;
 
@@ -38,6 +39,7 @@ class ActionsRoot extends Component<
               )
             : <Button onClick={secondaryCta.action} use='secondary'>{secondaryCta.text}</Button>
         )}
+        {trustLine && <TrustLine locale={locale} {...(typeof trustLine === 'object' ? trustLine : {})} />}
       </SContainer>,
     );
   }

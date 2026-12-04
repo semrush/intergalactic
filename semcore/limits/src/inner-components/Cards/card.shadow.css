@@ -1,9 +1,0 @@
-SCard {
-  border: 1px solid var(--intergalactic-border-primary, oklch(0.277 0.066 242.6 / 0.18));
-  border-radius: var(--intergalactic-surface-rounded, 8px);
-
-  &[accent] {
-    border-color: transparent;
-    background: var(--intergalactic-limits-bg-accent, oklch(0.93 0.019 185));
-  }
-}

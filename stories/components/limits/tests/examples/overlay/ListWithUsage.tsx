@@ -1,10 +1,11 @@
 import { LimitsOverlay } from '@semcore/limits';
 import React from 'react';
 
-import type { defaults, actions, features } from './defaults';
+import type { overlayExtended } from './defaults';
+import type { defaults, actions, features } from '../../../__mocks__/defaults';
 import type { defaults as usageDefaults } from '../usage/defaults';
 
-type Args = typeof defaults & typeof actions & typeof features & { usage: typeof usageDefaults };
+type Args = typeof defaults & typeof actions & typeof features & { usage: typeof usageDefaults } & typeof overlayExtended;
 
 function Demo(props: Args) {
   return (

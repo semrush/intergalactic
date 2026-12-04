@@ -1,10 +1,11 @@
-import { Flex, Box } from '@semcore/ui/base-components';
+import { Box } from '@semcore/ui/base-components';
 import { Chart } from '@semcore/ui/d3-chart';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import React from 'react';
 
+import { defaults, actions, features, cards, cardActions } from '../__mocks__/defaults';
 import ActionCardsExample from './examples/overlay/ActionCards';
-import { defaults, actions, features, cards, cardActions } from './examples/overlay/defaults';
+import { overlayExtended } from './examples/overlay/defaults';
 import InfoCardsExample from './examples/overlay/InfoCards';
 import ListExample from './examples/overlay/List';
 import ListWithUsageExample from './examples/overlay/ListWithUsage';
@@ -48,21 +49,21 @@ const meta: Meta = {
 export default meta;
 
 export const List: StoryObj<Parameters<typeof ListExample>[0]> = {
-  args: { ...defaults, ...actions, ...features },
+  args: { ...defaults, ...actions, ...features, ...overlayExtended },
   render: ListExample,
 };
 
 export const ListWithUsage: StoryObj<Parameters<typeof ListWithUsageExample>[0]> = {
-  args: { ...defaults, ...actions, ...features, usage: usageDefaults },
+  args: { ...defaults, ...actions, ...features, usage: usageDefaults, ...overlayExtended },
   render: ListWithUsageExample,
 };
 
 export const InfoCards: StoryObj<Parameters<typeof InfoCardsExample>[0]> = {
-  args: { ...defaults, ...actions, ...cards },
+  args: { ...defaults, ...actions, ...cards, ...overlayExtended },
   render: InfoCardsExample,
 };
 
 export const ActionCards: StoryObj<Parameters<typeof ActionCardsExample>[0]> = {
-  args: { ...defaults, ...actions, ...cards, ...cardActions },
+  args: { ...defaults, ...actions, ...cards, ...cardActions, ...overlayExtended },
   render: ActionCardsExample,
 };
