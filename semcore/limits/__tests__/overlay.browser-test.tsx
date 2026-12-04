@@ -414,7 +414,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
 
     test.fixme('Verify promo label is 28px high and 11px above the card', {
       tag: [TAG.PRIORITY_LOW, ...OVERLAY_TAGS],
-      annotation: { type: 'issue', description: 'Promo label is 32px high (8px paddings + 16px line) and 10px above the card instead of 28px and 11px' },
+      annotation: { type: 'issue', description: 'Promo label is 32px high (8px paddings + 16px line) instead of 28px, and sits 10px above the card instead of 11px' },
     }, async ({ page }) => {
       await loadOverlay(page, INFO_CARDS);
       const card = locators.card(page, 1);
