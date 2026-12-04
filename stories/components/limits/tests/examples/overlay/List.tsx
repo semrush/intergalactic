@@ -7,26 +7,26 @@ import { usageOptions } from '../usage/defaults';
 
 type Args = typeof defaults & typeof actions & typeof features & typeof footerOptions & typeof usageOptions & typeof layoutOptions;
 
-/** Without `w` the overlay fills the story decorator, with `w` it gets a stand of that width. */
-const withStand = (w: number | undefined, overlay: React.ReactElement) =>
-  w ? <Box position='relative' w={w}>{overlay}</Box> : overlay;
-
 function Demo(props: Args) {
-  return withStand(
-    props.w,
-    <LimitsOverlay
-      title={props.title}
-      description={props.description}
-      headingLevel={props.headingLevel}
-      locale={props.locale}
-      trustLine={getTrustLine(props.trustLine, props.trustLineDescription)}
-      features={props.features.slice(0, props.itemsCount)}
-      primaryCta={props.primaryCta}
-      secondaryCta={getSecondaryCta(props.secondaryCtaView, props.secondaryCta)}
-      usage={props.showUsage
-        ? { feature: props.usageFeature, value: props.usageValue, min: props.usageMin, max: props.usageMax, state: props.usageState }
-        : undefined}
-    />,
+  const features = props.features.slice(0, props.itemsCount);
+  const usage = props.showUsage
+    ? { feature: props.usageFeature, value: props.usageValue, min: props.usageMin, max: props.usageMax, state: props.usageState }
+    : undefined;
+
+  return (
+    <Box position='relative' w={props.w} h='100%'>
+      <LimitsOverlay
+        title={props.title}
+        description={props.description}
+        headingLevel={props.headingLevel}
+        locale={props.locale}
+        trustLine={getTrustLine(props.trustLine, props.trustLineDescription)}
+        features={features}
+        primaryCta={props.primaryCta}
+        secondaryCta={getSecondaryCta(props.secondaryCtaView, props.secondaryCta)}
+        usage={usage}
+      />
+    </Box>
   );
 }
 

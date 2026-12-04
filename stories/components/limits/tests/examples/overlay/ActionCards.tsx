@@ -6,25 +6,31 @@ import { actions, cardActions, cards, cardsOptions, defaults, layoutOptions } fr
 
 type Args = Omit<typeof defaults, 'trustLine'> & typeof actions & typeof cards & typeof cardActions & typeof cardsOptions & typeof layoutOptions;
 
-/** Without `w` the overlay fills the story decorator, with `w` it gets a stand of that width. */
-const withStand = (w: number | undefined, overlay: React.ReactElement) =>
-  w ? <Box position='relative' w={w}>{overlay}</Box> : overlay;
-
 function Demo(props: Args) {
-  const allCards = [
-    { ...props.basicCard, promoLabel: props.basicPromoLabel || undefined, cta: props.basicCta },
-    { ...props.guruCard, promoLabel: props.guruPromoLabel || undefined, cta: props.guruCta },
-  ].map((card) => ({ ...card, items: card.items.slice(0, props.itemsCount) }));
+  const basic = {
+    ...props.basicCard,
+    items: props.basicCard.items.slice(0, props.itemsCount),
+    promoLabel: props.basicPromoLabel || undefined,
+    cta: props.basicCta,
+  };
+  const guru = {
+    ...props.guruCard,
+    items: props.guruCard.items.slice(0, props.itemsCount),
+    promoLabel: props.guruPromoLabel || undefined,
+    cta: props.guruCta,
+  };
+  const cards = props.cardsCount === 1 ? [guru] : [basic, guru];
 
-  return withStand(
-    props.w,
-    <LimitsOverlay
-      title={props.title}
-      description={props.description}
-      headingLevel={props.headingLevel}
-      locale={props.locale}
-      cards={allCards.slice(-props.cardsCount)}
-    />,
+  return (
+    <Box position='relative' w={props.w} h='100%'>
+      <LimitsOverlay
+        title={props.title}
+        description={props.description}
+        headingLevel={props.headingLevel}
+        locale={props.locale}
+        cards={cards}
+      />
+    </Box>
   );
 }
 
