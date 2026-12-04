@@ -20,6 +20,7 @@
     "@semcore/ui": "workspace:*",
     "@semcore/illustration": "workspace:*",
     "@semcore/icon": "workspace:*",
-    "@semcore/flags": "workspace:*"
+    "@semcore/flags": "workspace:*",
+    "@semcore/limits": "workspace:*"
   }
 }

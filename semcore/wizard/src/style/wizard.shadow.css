@@ -108,7 +108,7 @@ SContent {
 
   SWizardStepTitle {
     display: block;
-    word-break: break-word;
+    overflow-wrap: break-word;
     font-weight: var(--intergalactic-semi-bold, 600);
     margin-bottom: var(--intergalactic-spacing-5x, 20px);
   }
