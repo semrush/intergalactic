@@ -39,7 +39,7 @@ SRadioItemControl {
   overflow: hidden;
   width: 1px;
   height: 1px;
-  clip-path: inset(0);
+  clip-path: rect(0 0 0 0);
 }
 
 SRadioItemHeader {
