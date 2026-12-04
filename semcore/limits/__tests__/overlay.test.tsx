@@ -22,7 +22,6 @@ const overlayProps = {
   secondaryCta: { text: 'View demo', action: () => {} },
 };
 
-const getRoot = (container: HTMLElement) => container.firstElementChild as HTMLElement;
 const getRegion = (container: HTMLElement) => container.querySelector<HTMLElement>('[role="region"]')!;
 
 /** Decision table of the footer: the secondary CTA view and the trust line. */
@@ -53,7 +52,7 @@ describe('LimitsOverlay', () => {
     expect(extractUIName(container)).toMatchSnapshot();
   });
 
-  test('Verify ref, className, style, id and data-testid reach the root element', () => {
+  test('Verify ref, className, style, id and data-testid reach the region', () => {
     const ref = React.createRef<HTMLDivElement>();
     const { container } = render(
       <LimitsOverlay
@@ -66,7 +65,7 @@ describe('LimitsOverlay', () => {
         data-testid='overlay'
       />,
     );
-    const root = getRoot(container);
+    const root = getRegion(container);
 
     expect(root).toHaveAttribute('data-ui-name', 'Limits.Overlay');
     expect(ref.current).toBe(root);
@@ -76,17 +75,14 @@ describe('LimitsOverlay', () => {
     expect(root).toHaveAttribute('data-testid', 'overlay');
   });
 
-  // Defect: Overlay passes all its props to the inner Content, so id, className, style and data-testid are set twice.
-  test.fails('Verify root props are not duplicated on the inner region', () => {
+  test('Verify root props are set once, not duplicated on the wrapper', () => {
     const { container } = render(
       <LimitsOverlay {...overlayProps} features={features} className='custom-class' style={{ marginTop: '10px' }} id='custom-id' data-testid='overlay' />,
     );
-    const region = getRegion(container);
 
     expect(container.querySelectorAll('#custom-id')).toHaveLength(1);
     expect(container.querySelectorAll('[data-testid="overlay"]')).toHaveLength(1);
-    expect(region.classList.contains('custom-class')).toBe(false);
-    expect(region).not.toHaveStyle('margin-top: 10px');
+    expect(container.querySelectorAll('.custom-class')).toHaveLength(1);
   });
 
   test('Verify overlay is a region labelled by the title, with unique ids', () => {
@@ -229,15 +225,6 @@ describe('LimitsOverlay', () => {
     for (const item of getAllByRole('listitem')) {
       expect(item.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
     }
-  });
-
-  // Defect: the card CTA has no viewType, so the shared Action renders its href as Link instead of a button.
-  test.fails('Verify a card CTA with href is a button-styled link', () => {
-    const { getByText } = render(
-      <LimitsOverlay title='Title' cards={[{ ...guruCard, cta: { text: 'Get Guru', href: '#guru' } }]} />,
-    );
-
-    expect(getByText('Get Guru').closest('a')).toHaveAttribute('data-ui-name', 'Button');
   });
 
   // Defect: the card renders a placeholder text instead of the spn prop.

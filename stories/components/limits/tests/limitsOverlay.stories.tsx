@@ -62,7 +62,6 @@ const footerArgTypes: ArgTypes = {
 
 const layoutArgTypes: ArgTypes = {
   itemsCount: { control: { type: 'number', min: 1, max: 8 }, description: 'Number of list items (the 7th one has a long text)' },
-  w: { control: { type: 'number' }, description: 'Stand width, e.g. 800 or 360 as in Figma; empty fills the story' },
 };
 
 const cardsArgTypes: ArgTypes = {
