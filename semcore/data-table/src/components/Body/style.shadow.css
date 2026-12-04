@@ -368,6 +368,9 @@ SLimitOverlayCellWrapper[gridArea] {
   */
   SLimitOverlayCell {
     outline-offset: -2px;
+    padding: 2px;
+    width: calc(100% - 4px);
+    height: calc(100% - 4px);
   }
 }
 

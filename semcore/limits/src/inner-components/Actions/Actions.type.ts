@@ -1,3 +1,4 @@
+import type { NSButton } from '@semcore/button';
 import type { Intergalactic } from '@semcore/core';
 
 declare namespace NSLimitsActions {
@@ -7,11 +8,13 @@ declare namespace NSLimitsActions {
   type BaseCta = {
     text: string;
     action: (event: React.SyntheticEvent) => void;
+    use: NSButton.Use;
     href?: never;
     viewType?: never;
   } | {
     text: string;
     href: string;
+    use: NSButton.Use;
     viewType?: 'button' | 'link';
     action?: never;
   };
@@ -27,9 +30,13 @@ declare namespace NSLimitsActions {
     secondaryCta: BaseCta;
   };
 
-  type Props = Partial<Cta>;
+  type Props = Partial<Cta> & {
+    size: NSButton.Size;
+  };
 
   type Component = Intergalactic.Component<'div', Props>;
+
+  type ActionComponent = Intergalactic.Component<'button' | 'a', BaseCta & { size: NSButton.Size }>;
 }
 
 export type { NSLimitsActions };

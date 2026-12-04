@@ -1,5 +1,4 @@
 import { Flex } from '@semcore/base-components';
-import Button from '@semcore/button';
 import { createComponent, Root, sstyled, Component } from '@semcore/core';
 import uniqueIDEnhancement from '@semcore/core/lib/utils/uniqueID';
 import { Text } from '@semcore/typography';
@@ -8,6 +7,7 @@ import React from 'react';
 import styles from './card.shadow.css';
 import type { NSLimitsTierCards } from './Cards.type';
 import List from './List';
+import Action from '../Actions/Action';
 
 class CardRoot extends Component<
   NSLimitsTierCards.Card.Props,
@@ -52,11 +52,7 @@ class CardRoot extends Component<
         </Flex>
         <Card.List items={items} />
 
-        {cta && (
-          cta.href !== undefined
-            ? <Button tag='a' href={cta.href} use={use}>{cta.text}</Button>
-            : <Button onClick={cta.action} use={use}>{cta.text}</Button>
-        )}
+        {cta && (<Action {...cta} use={use} size='l' />)}
 
         {includeSPN && (
           <Flex direction='column' alignItems='flex-start' gap={3} mt='auto' pt={2}>
