@@ -44,6 +44,13 @@ export const Checkbox: StoryObj<CheckboxExampleProps> = {
 
 export const SortableTable: StoryObj<SortTableProps> = {
   render: SortableTableExample,
+  argTypes: {
+    overlayContent: {
+      control: { type: 'select' },
+      options: ['limits', 'one button', 'text only'],
+      description: 'LimitsOverlay with two buttons, a custom overlay with one button, or text only',
+    },
+  },
   args: {
     ...sortTableProps,
   },

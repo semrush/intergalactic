@@ -1,9 +1,11 @@
 import { LimitsOverlay } from '@semcore/limits';
 import React from 'react';
 
-import type { defaults, actions, features } from './defaults';
+import { getSecondaryCta, getTrustLine } from './defaults';
+import type { defaults, actions, features, footerOptions } from './defaults';
+import type { usageOptions } from '../usage/defaults';
 
-type Args = typeof defaults & typeof actions & typeof features;
+type Args = typeof defaults & typeof actions & typeof features & typeof footerOptions & typeof usageOptions;
 
 function Demo(props: Args) {
   return (
@@ -12,10 +14,13 @@ function Demo(props: Args) {
       description={props.description}
       headingLevel={props.headingLevel}
       locale={props.locale}
-      trustLine={props.trustLine}
+      trustLine={getTrustLine(props.trustLine, props.trustLineDescription)}
       features={props.features}
       primaryCta={props.primaryCta}
-      secondaryCta={props.secondaryCta}
+      secondaryCta={getSecondaryCta(props.secondaryCtaView, props.secondaryCta)}
+      usage={props.showUsage
+        ? { feature: props.usageFeature, value: props.usageValue, min: props.usageMin, max: props.usageMax, state: props.usageState }
+        : undefined}
     />
   );
 }

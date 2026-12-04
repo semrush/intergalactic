@@ -15,6 +15,18 @@ export const defaults = {
   ...actions,
 } satisfies Omit<NSLimits.Overlay.Props, 'features' | 'cards'>;
 
+/** Optional parts of the footer: the secondary CTA view and the tooltip of the trust line. */
+export const footerOptions = {
+  secondaryCtaView: 'button' as 'button' | 'link',
+  trustLineDescription: '',
+};
+
+export const getSecondaryCta = (view: 'button' | 'link', cta: { text: string; action: (event: React.SyntheticEvent) => void }) =>
+  view === 'link' ? { text: 'See plans', href: '#plans', viewType: 'link' as const } : cta;
+
+export const getTrustLine = (trustLine: boolean, description: string) =>
+  trustLine && description ? { description } : trustLine;
+
 export const features = {
   features: [
     { description: 'requests/day', changes: [10, 3000] },
@@ -34,13 +46,20 @@ export const cards = {
   },
   guruCard: {
     title: 'Guru',
-    price: '$200/mo',
+    price: { value: '$200', period: 'mo' },
     theme: 'accent' as const,
     promoLabel: 'Best for you',
     items: features.features.map((fItem) => {
       return { count: fItem.changes[1], description: fItem.description };
     }),
   },
+};
+
+/** Number of tier cards (Figma allows one or two) and their promo labels; an empty label is not shown. */
+export const cardsOptions = {
+  cardsCount: 2 as 1 | 2,
+  basicPromoLabel: 'Billed today',
+  guruPromoLabel: 'Best for you',
 };
 
 export const cardActions = {

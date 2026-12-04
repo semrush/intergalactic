@@ -1,27 +1,23 @@
-import type { NSLimits } from '@semcore/limits';
 import { LimitsOverlay } from '@semcore/limits';
 import React from 'react';
 
-import type { defaults, actions, cards, cardActions } from './defaults';
+import type { defaults, actions, cards, cardActions, cardsOptions } from './defaults';
 
-type Args = typeof defaults & typeof actions & typeof cards & typeof cardActions;
+type Args = Omit<typeof defaults, 'trustLine'> & typeof actions & typeof cards & typeof cardActions & typeof cardsOptions;
 
 function Demo(props: Args) {
+  const allCards = [
+    { ...props.basicCard, promoLabel: props.basicPromoLabel || undefined, cta: props.basicCta },
+    { ...props.guruCard, promoLabel: props.guruPromoLabel || undefined, cta: props.guruCta },
+  ];
+
   return (
     <LimitsOverlay
       title={props.title}
       description={props.description}
       headingLevel={props.headingLevel}
       locale={props.locale}
-      cards={[
-        {
-          ...props.basicCard,
-          cta: props.basicCta,
-        },
-        {
-          ...props.guruCard,
-          cta: props.guruCta,
-        }]}
+      cards={allCards.slice(-props.cardsCount)}
     />
   );
 }
