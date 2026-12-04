@@ -32,43 +32,26 @@ const promoLabels = {
   both: { basicPromoLabel: 'Billed today', guruPromoLabel: 'Best for you' },
 } as const;
 
-/** Pairwise: usage × trustLine × secondaryCta × itemsCount × text; 9 rows cover every pair of values. */
-const listMatrix = [
-  { usage: false, trust: 'true', secondary: 'button', items: 8, text: 'long' },
-  { usage: true, trust: 'true', secondary: 'link', items: 1, text: 'short' },
-  { usage: false, trust: 'description', secondary: 'button', items: 4, text: 'short' },
-  { usage: true, trust: 'none', secondary: 'link', items: 4, text: 'long' },
-  { usage: false, trust: 'none', secondary: 'button', items: 1, text: 'long' },
-  { usage: true, trust: 'description', secondary: 'link', items: 8, text: 'short' },
-  { usage: true, trust: 'description', secondary: 'button', items: 1, text: 'long' },
-  { usage: false, trust: 'none', secondary: 'link', items: 8, text: 'short' },
-  { usage: false, trust: 'true', secondary: 'button', items: 4, text: 'long' },
+/**
+ * Values are combined only inside an area where they affect each other; the Figma variants above cover the rest.
+ * List: 1 and 8 items (4 is in the Figma variants), the long title and description once,
+ * and the only footer pair missing from the Figma variants (no trust line + link).
+ */
+const listRows = [
+  { name: 'list-items-1-trust-none-link', props: { itemsCount: 1, ...trustLines.none, secondaryCtaView: 'link' } },
+  { name: 'list-items-8-long-texts', props: { itemsCount: 8, ...texts.long } },
 ] as const;
 
-/** Pairwise: cardsCount × trustLine × secondaryCta × promo × text; 9 rows. */
-const infoCardsMatrix = [
-  { cards: 1, trust: 'true', secondary: 'button', promo: 'both', text: 'long' },
-  { cards: 2, trust: 'true', secondary: 'link', promo: 'none', text: 'short' },
-  { cards: 1, trust: 'description', secondary: 'button', promo: 'one', text: 'short' },
-  { cards: 2, trust: 'none', secondary: 'link', promo: 'one', text: 'long' },
-  { cards: 1, trust: 'none', secondary: 'button', promo: 'none', text: 'long' },
-  { cards: 2, trust: 'description', secondary: 'link', promo: 'both', text: 'short' },
-  { cards: 2, trust: 'description', secondary: 'button', promo: 'none', text: 'long' },
-  { cards: 1, trust: 'none', secondary: 'link', promo: 'both', text: 'short' },
-  { cards: 1, trust: 'true', secondary: 'button', promo: 'one', text: 'long' },
-] as const;
-
-/** Pairwise: cardsCount × promo × itemsCount × text; 9 rows. */
-const actionCardsMatrix = [
-  { cards: 1, promo: 'both', items: 8, text: 'long' },
-  { cards: 1, promo: 'none', items: 1, text: 'short' },
-  { cards: 2, promo: 'one', items: 1, text: 'long' },
-  { cards: 2, promo: 'both', items: 4, text: 'short' },
-  { cards: 2, promo: 'one', items: 8, text: 'short' },
-  { cards: 2, promo: 'none', items: 4, text: 'long' },
-  { cards: 1, promo: 'one', items: 4, text: 'long' },
-  { cards: 1, promo: 'both', items: 1, text: 'long' },
-  { cards: 2, promo: 'none', items: 8, text: 'short' },
+/**
+ * Cards: pairs that affect the layout — cards count × promo labels, cards count × items, cards count × footer, footer × items.
+ * With the Figma variant (2 cards, footer, both labels, 4 items) these 5 rows cover all of them.
+ */
+const cardRows = [
+  { cards: 1, footer: true, promo: 'none', items: 1 },
+  { cards: 1, footer: true, promo: 'one', items: 8 },
+  { cards: 1, footer: false, promo: 'both', items: 4 },
+  { cards: 2, footer: false, promo: 'none', items: 1 },
+  { cards: 2, footer: false, promo: 'one', items: 8 },
 ] as const;
 
 const locators = {
@@ -111,61 +94,49 @@ const getOverflow = (locator: Locator) => locator.evaluate((element) => element.
 Visual states, hover and focus styles, paddings, margins, and snapshots.
 ===================================================== */
 test.describe(`${TAG.VISUAL}`, () => {
+  test.describe('Figma variants', () => {
+    /** Positive cases from the Figma frames "layout", "mandatory" and "all", wide screen. Cards without footer are in the cards rows below. */
+    [
+      { name: 'figma-list', story: LIST, props: { secondaryCtaView: 'link', ...trustLines.true } },
+      { name: 'figma-list-usage', story: LIST, props: { showUsage: true, secondaryCtaView: 'link', ...trustLines.description } },
+      { name: 'figma-cards-footer', story: INFO_CARDS, props: { ...promoLabels.both, ...trustLines.true } },
+      { name: 'figma-cards-footer-mandatory', story: INFO_CARDS, props: { ...promoLabels.both, ...trustLines.none } },
+      { name: 'figma-cards-footer-trust-details', story: INFO_CARDS, props: { ...promoLabels.both, ...trustLines.description } },
+    ].forEach(({ name, story, props }) => {
+      test(`Verify ${name.replaceAll('-', ' ')}`, {
+        tag: [TAG.PRIORITY_HIGH, ...OVERLAY_TAGS],
+      }, async ({ page }) => {
+        await loadPage(page, story, 'en', { w: FIGMA_WIDTH, ...props });
+
+        await expect(locators.overlay(page)).toHaveScreenshot(`${name}.png`);
+      });
+    });
+  });
+
   test.describe('List', () => {
-    listMatrix.forEach(({ usage, trust, secondary, items, text }) => {
-      const name = `list-usage-${usage}-trust-${trust}-${secondary}-items-${items}-${text}`;
-
+    listRows.forEach(({ name, props }) => {
       test(`Verify overlay ${name.replaceAll('-', ' ')}`, {
         tag: [TAG.PRIORITY_HIGH, ...OVERLAY_TAGS],
       }, async ({ page }) => {
-        await loadPage(page, LIST, 'en', {
-          w: FIGMA_WIDTH,
-          showUsage: usage,
-          ...trustLines[trust],
-          secondaryCtaView: secondary,
-          itemsCount: items,
-          ...texts[text],
-        });
+        await loadPage(page, LIST, 'en', { w: FIGMA_WIDTH, ...props });
 
         await expect(locators.overlay(page)).toHaveScreenshot(`${name}.png`);
       });
     });
   });
 
-  test.describe('Info cards', () => {
-    infoCardsMatrix.forEach(({ cards, trust, secondary, promo, text }) => {
-      const name = `info-cards-${cards}-trust-${trust}-${secondary}-promo-${promo}-${text}`;
+  test.describe('Cards', () => {
+    cardRows.forEach(({ cards, footer, promo, items }) => {
+      const name = `cards-${cards}-footer-${footer}-promo-${promo}-items-${items}`;
 
       test(`Verify overlay ${name.replaceAll('-', ' ')}`, {
         tag: [TAG.PRIORITY_HIGH, ...OVERLAY_TAGS],
       }, async ({ page }) => {
-        await loadPage(page, INFO_CARDS, 'en', {
-          w: FIGMA_WIDTH,
-          cardsCount: cards,
-          ...trustLines[trust],
-          secondaryCtaView: secondary,
-          ...promoLabels[promo],
-          ...texts[text],
-        });
-
-        await expect(locators.overlay(page)).toHaveScreenshot(`${name}.png`);
-      });
-    });
-  });
-
-  test.describe('Action cards', () => {
-    actionCardsMatrix.forEach(({ cards, promo, items, text }) => {
-      const name = `action-cards-${cards}-promo-${promo}-items-${items}-${text}`;
-
-      test(`Verify overlay ${name.replaceAll('-', ' ')}`, {
-        tag: [TAG.PRIORITY_HIGH, ...OVERLAY_TAGS],
-      }, async ({ page }) => {
-        await loadPage(page, ACTION_CARDS, 'en', {
+        await loadPage(page, footer ? INFO_CARDS : ACTION_CARDS, 'en', {
           w: FIGMA_WIDTH,
           cardsCount: cards,
           ...promoLabels[promo],
           itemsCount: items,
-          ...texts[text],
         });
 
         await expect(locators.overlay(page)).toHaveScreenshot(`${name}.png`);
@@ -380,9 +351,8 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
       await expect(locators.overlay(page)).toHaveCSS('background-color', expected);
     });
 
-    test.fixme('Verify footer actions and the list are centered', {
+    test('Verify footer actions and the list are centered', {
       tag: [TAG.PRIORITY_HIGH, ...OVERLAY_TAGS],
-      annotation: { type: 'issue', description: 'The inner content is not centered after the overlay got a wrapper: actions and list stretch to the content width and their items stick to the left' },
     }, async ({ page }) => {
       const center = (box: { x: number; width: number }) => box.x + box.width / 2;
 
