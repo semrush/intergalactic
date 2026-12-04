@@ -9,7 +9,7 @@ SCardContainer {
 
 SCard {
   position: relative;
-  border: 1px solid var(--intergalactic-border-secondary, oklch(0.277 0.066 242.6 / 0.18));
+  border: 1px solid var(--intergalactic-border-secondary, oklch(0.324 0.077 242.1 / 0.079));
   border-radius: var(--intergalactic-surface-rounded, 8px);
 
   STierPrice {
