@@ -90,7 +90,7 @@ SValue[state='invalid']::before {
 
 SControl {
   position: absolute;
-  clip-path: inset(1px);
+  clip-path: rect(0 0 0 0 round 0%);
 }
 
 SControl:checked~SValue[size='m']::after {
