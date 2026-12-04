@@ -5,7 +5,7 @@ SOverlay {
   align-items: center;
   justify-content: center;
   text-align: center;
-  backdrop-filter: blur(3px);
+  backdrop-filter: blur(10px);
 }
 
 SContent {
