@@ -18,7 +18,6 @@ SCard {
     border-radius: var(--intergalactic-tag-rounded, 24px);
     background: var(--intergalactic-limits-card-label-light, oklch(0.93 0.007 233.2));
     color: var(--intergalactic-text-primary, oklch(0.23 0.009 245));
-    line-height: normal;
   }
 
   &[accent] {
