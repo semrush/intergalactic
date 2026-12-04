@@ -537,7 +537,7 @@ test.describe(`${TAG.KEYBOARD}`, () => {
       await page.getByRole('button', { name: 'Start free 7-day trial' }).focus();
       await page.keyboard.press('Tab');
       if (spnState === 'default') {
-        await expect(page.getByRole('button', { name: 'Show more details' })).toBeFocused();
+        await expect(page.getByRole('button', { name: 'How today’s charge is calculated' })).toBeFocused();
       } else {
         await expect(locators.purchase(page).locator(':focus')).toHaveCount(0);
       }

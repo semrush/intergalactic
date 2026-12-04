@@ -71,7 +71,7 @@ describe('SeamlessPurchaseNotice', () => {
       );
 
       expect(queryByText(PRICE_TITLE) !== null).toBe(priceTitle);
-      expect(queryByRole('button', { name: 'Show more details' }) !== null).toBe(infoButton);
+      expect(queryByRole('button', { name: 'How today’s charge is calculated' }) !== null).toBe(infoButton);
       expect(queryByText(PROCESSING_TITLE) !== null).toBe(state === 'processing');
       expect(queryByText(DESCRIPTION) !== null).toBe(state === 'default');
     });

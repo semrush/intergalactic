@@ -37,8 +37,8 @@ const locators = {
     const base = locators.root(page).locator(':scope > p');
     return typeof index === 'number' ? base.nth(index) : base;
   },
-  infoButton: (page: Page) => page.getByRole('button', { name: 'Show more details' }),
-  tooltip: (page: Page) => page.getByRole('dialog', { name: 'Show more details' }),
+  infoButton: (page: Page) => page.getByRole('button', { name: 'How today’s charge is calculated' }),
+  tooltip: (page: Page) => page.getByRole('dialog', { name: 'How today’s charge is calculated' }),
   openButton: (page: Page) => page.getByRole('button', { name: 'Open modal' }),
   modal: (page: Page) => page.locator('[data-ui-name="Limits.SeamlessPurchaseNoticeResultModal"]'),
   modalButton: (page: Page, name: string) =>
@@ -413,7 +413,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     await expect(locators.root(page)).toMatchAriaSnapshot(`
       - paragraph:
         - text: "Today’s charge: $100 (incl. tax)"
-        - button "Show more details"
+        - button "How today’s charge is calculated"
       - paragraph: By clicking the button, you agree to add SuperApp to your subscription for $100.
     `);
   });
