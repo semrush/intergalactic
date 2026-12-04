@@ -64,6 +64,7 @@ const locators = {
   fill: (page: Page) => locators.meter(page).locator(':scope > *'),
   closeButton: (page: Page) => page.getByRole('button', { name: 'Close notification' }),
   infoButton: (page: Page) => page.getByRole('button', { name: 'Cancellation details' }),
+  purchase: (page: Page) => page.locator('[data-ui-name="Limits.SeamlessPurchaseNotice"]'),
 };
 
 /**
@@ -148,6 +149,47 @@ const countHandlerCalls = (page: Page) => {
   return calls;
 };
 
+/** Seamless purchase message is checked in both states: processing has its own markup with a spinner. */
+const purchaseStates = [
+  { spnState: 'default', tags: ['@tooltip', '@description-tooltip'] },
+  { spnState: 'processing', tags: ['@spin'] },
+] as const;
+
+const purchaseInNotice = (spnState: string, props: Record<string, unknown> = {}) => ({
+  ...noticeProps,
+  secondaryCta: 'none',
+  showTrustLine: false,
+  closable: false,
+  spnPrice: '$100',
+  spnName: 'SuperApp',
+  spnState,
+  w: FIGMA_WIDTH,
+  ...props,
+});
+
+const resolveTokenBackground = (page: Page, token: string) =>
+  page.evaluate((name) => {
+    const probe = document.createElement('div');
+    probe.style.backgroundColor = `var(${name})`;
+    document.body.appendChild(probe);
+    const color = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+
+    return color;
+  }, token);
+
+/** Stops the Spin animation at a fixed frame so processing snapshots are stable, as in spin.browser-test. */
+const pauseSpinner = (page: Page) =>
+  page.addStyleTag({
+    content: `
+      [data-ui-name="Spin"],
+      [data-ui-name="Spin"] circle {
+        animation-delay: -1s !important;
+        animation-play-state: paused !important;
+      }
+    `,
+  });
+
 /* =====================================================
 @visual
 Visual states, hover and focus styles, paddings, margins, and snapshots.
@@ -175,6 +217,20 @@ test.describe(`${TAG.VISUAL}`, () => {
       }, async ({ page }) => {
         await loadPage(page, NOTICE, 'en', { ...noticeProps, ...item, ...trustLineProps(trustLine) });
         await expect(locators.stand(page)).toHaveScreenshot(`${name}.png`);
+      });
+    });
+  });
+
+  test.describe('Seamless purchase in the notice', () => {
+    (['default', 'accent'] as const).forEach((theme) => {
+      purchaseStates.forEach(({ spnState, tags }) => {
+        test(`Verify notice theme=${theme} with seamless purchase state=${spnState}`, {
+          tag: [TAG.PRIORITY_HIGH, ...NOTICE_TAGS, ...tags],
+        }, async ({ page }) => {
+          await loadPage(page, NOTICE, 'en', purchaseInNotice(spnState, { theme }));
+          await pauseSpinner(page);
+          await expect(locators.stand(page)).toHaveScreenshot(`notice-${theme}-purchase-${spnState}.png`);
+        });
       });
     });
   });
@@ -357,6 +413,52 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     });
   });
 
+  test.describe('Seamless purchase in the notice', () => {
+    purchaseStates.forEach(({ spnState, tags }) => {
+      test(`Verify seamless purchase state=${spnState} sits under the actions with Figma paddings and the actions background`, {
+        tag: [TAG.PRIORITY_HIGH, ...NOTICE_TAGS, ...tags],
+      }, async ({ page }) => {
+        await loadPage(page, NOTICE, 'en', purchaseInNotice(spnState));
+        const region = await getBox(locators.region(page));
+        const block = await getBox(locators.purchase(page));
+        const cta = await getBox(page.getByRole('button', { name: 'Start free 7-day trial' }));
+        const firstLine = await getBox(locators.purchase(page).locator(':scope > p').first());
+
+        await test.step('Verify 16px between the CTA and the first line', async () => {
+          expect(firstLine.y - (cta.y + cta.height)).toBe(16);
+        });
+
+        await test.step('Verify 20px on the sides, 16px at the bottom, the block closes the notice', async () => {
+          await expect(locators.purchase(page)).toHaveCSS('padding', '0px 20px 16px');
+          expect(firstLine.x - region.x).toBe(20);
+          expect(region.y + region.height - (block.y + block.height)).toBe(0);
+        });
+
+        await test.step('Verify the block has the actions background', async () => {
+          await expect(locators.purchase(page)).toHaveCSS('background-color', await resolveTokenBackground(page, '--intergalactic-limits-bg-accent'));
+        });
+      });
+
+      test(`Verify seamless purchase state=${spnState} has no own background in the accent theme`, {
+        tag: [TAG.PRIORITY_MEDIUM, ...NOTICE_TAGS, ...tags],
+      }, async ({ page }) => {
+        await loadPage(page, NOTICE, 'en', purchaseInNotice(spnState, { theme: 'accent' }));
+
+        await expect(locators.purchase(page)).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+      });
+
+      test(`Verify seamless purchase state=${spnState} wraps inside a 280px notice`, {
+        tag: [TAG.PRIORITY_MEDIUM, ...NOTICE_TAGS, ...tags],
+      }, async ({ page }) => {
+        await loadPage(page, NOTICE, 'en', purchaseInNotice(spnState, { w: 280 }));
+        const description = locators.purchase(page).locator(':scope > p').last();
+
+        expect(await getOverflow(locators.purchase(page))).toBe(0);
+        expect(await countTextLines(description)).toBeGreaterThan(1);
+      });
+    });
+  });
+
   test('Verify tab order in the notice and closing it with Enter and Space', {
     tag: [TAG.PRIORITY_HIGH, TAG.KEYBOARD, ...NOTICE_TAGS],
   }, async ({ page }) => {
@@ -409,6 +511,22 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     const popper = await getBox(page.getByRole('dialog', { name: 'Cancellation details' }));
 
     expect(popper.x).toBeGreaterThanOrEqual(trigger.x + trigger.width);
+  });
+
+  purchaseStates.forEach(({ spnState, tags }) => {
+    test(`Verify Tab after the CTA with seamless purchase state=${spnState}`, {
+      tag: [TAG.PRIORITY_HIGH, TAG.KEYBOARD, ...NOTICE_TAGS, ...tags],
+    }, async ({ page }) => {
+      await loadPage(page, NOTICE, 'en', purchaseInNotice(spnState));
+
+      await page.getByRole('button', { name: 'Start free 7-day trial' }).focus();
+      await page.keyboard.press('Tab');
+      if (spnState === 'default') {
+        await expect(page.getByRole('button', { name: 'How today’s charge is calculated' })).toBeFocused();
+      } else {
+        await expect(locators.purchase(page).locator(':focus')).toHaveCount(0);
+      }
+    });
   });
 
   test('Verify screen readers get only the meter, not the visible header text', {

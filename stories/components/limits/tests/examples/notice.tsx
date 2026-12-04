@@ -1,13 +1,16 @@
 import type { NSLimits } from '@semcore/limits';
-import { LimitsNotice } from '@semcore/limits';
+import { SeamlessPurchaseNotice, LimitsNotice } from '@semcore/limits';
 import { Box } from '@semcore/ui/base-components';
 import Button from '@semcore/ui/button';
 import Link from '@semcore/ui/link';
 import React from 'react';
 
+import type { PrefixedLimitType } from '../limits.types';
+
 type UsageProps = NonNullable<NSLimits.Notice.Props['usage']>;
 
-type Props = Pick<NSLimits.Notice.Props, 'title' | 'text' | 'theme' | 'closable' | 'locale'> & {
+type Props = Pick<NSLimits.Notice.Props, 'title' | 'text' | 'theme' | 'closable' | 'locale'> & Omit<PrefixedLimitType<NSLimits.SeamlessPurchaseNotice.Props, 'spn'>, 'spnState'> & {
+  spnState: 'none' | NonNullable<NSLimits.SeamlessPurchaseNotice.Props['state']>;
   secondaryCta: 'none' | 'link' | 'button';
   showTrustLine: boolean;
   trustLineDescription: string;
@@ -41,7 +44,14 @@ const Demo = (props: Props) => {
     usageTheme,
     usageLocale,
     w,
+    spnPrice,
+    spnName,
+    spnHideDescriptionTooltip,
+    spnState,
+    spnProcessingDescription,
   } = props;
+
+  const [isVisible, setIsVisible] = React.useState(false);
 
   return (
     <Box p={3}>
@@ -51,7 +61,7 @@ const Demo = (props: Props) => {
           text={text}
           theme={theme}
           locale={locale}
-          primaryCta={<Button use='primary'>Start free 7-day trial</Button>}
+          primaryCta={<Button use='primary' onClick={() => setIsVisible(true)}>Start free 7-day trial</Button>}
           secondaryCta={secondaryCta === 'button'
             ? <Button use='secondary'>View demo</Button>
             : secondaryCta === 'link' ? <Link>See plans</Link> : undefined}
@@ -69,6 +79,24 @@ const Demo = (props: Props) => {
             : undefined}
           closable={closable}
           onClose={console.log}
+          purchase={spnState === 'default' || spnState === 'processing'
+            ? {
+                price: spnPrice,
+                name: spnName,
+                hideDescriptionTooltip: spnHideDescriptionTooltip,
+                state: spnState,
+                processingDescription: spnProcessingDescription,
+              }
+            : undefined}
+        />
+
+        <SeamlessPurchaseNotice.ResultModal
+          state='success'
+          title='Some Title'
+          description='Some Description'
+          ctaAction={() => setIsVisible(false)}
+          visible={isVisible}
+          onClose={() => setIsVisible(false)}
         />
       </Box>
     </Box>
@@ -93,6 +121,9 @@ export const defaultProps: Props = {
   usageTheme: undefined,
   usageLocale: undefined,
   w: undefined,
+  spnPrice: '100$',
+  spnName: 'SuperApp',
+  spnState: 'none',
 };
 
 export default Demo;

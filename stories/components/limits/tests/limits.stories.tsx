@@ -4,6 +4,8 @@ import LimitsDemoReportNoticeExample, { defaultProps as defaultLimitsDemoReportN
 import LimitsDropdownContentExample, { defaultProps as defaultLimitsDropdownContentExampleProps } from './examples/dropdown-content';
 import LimitsDropdownNoticeExample, { defaultProps as defaultLimitsDropdownNoticeExampleProps } from './examples/dropdown-notice';
 import LimitsNoticeExample, { defaultProps as defaultLimitsNoticeExampleProps } from './examples/notice';
+import SeamlessPurchaseNoticeExample, { defaultProps as defaultSeamlessPurchaseNoticeExampleProps } from './examples/seamless-purchase-notice';
+import SeamlessPurchaseResultModalExample, { defaultProps as defaultSeamlessPurchaseResultModalExampleProps } from './examples/seamless-purchase-result-modal';
 
 const meta: Meta = {
   title: 'Components/Limits/Tests',
@@ -27,6 +29,32 @@ const sharedArgTypes = {
     options: locales,
     table: { category: 'Notice props' },
   },
+  spnState: {
+    control: { type: 'select' },
+    options: ['none', 'default', 'processing'],
+    description: 'none: the seamless purchase message is not rendered',
+    table: { category: 'Seamless Purchase Notice props' },
+  },
+  spnName: {
+    control: { type: 'text' },
+    if: { arg: 'spnState', eq: 'default' },
+    table: { category: 'Seamless Purchase Notice props' },
+  },
+  spnPrice: {
+    control: { type: 'text' },
+    if: { arg: 'spnState', eq: 'default' },
+    table: { category: 'Seamless Purchase Notice props' },
+  },
+  spnHideDescriptionTooltip: {
+    control: { type: 'boolean' },
+    if: { arg: 'spnState', eq: 'default' },
+    table: { category: 'Seamless Purchase Notice props' },
+  },
+  spnProcessingDescription: {
+    control: { type: 'text' },
+    if: { arg: 'spnState', eq: 'processing' },
+    table: { category: 'Seamless Purchase Notice props' },
+  },
   secondaryCta: {
     control: { type: 'select' },
     options: ['none', 'link', 'button'],
@@ -48,7 +76,7 @@ const sharedArgTypes = {
   },
 } as const;
 
-export const LimitsNotice: StoryObj<typeof defaultLimitsNoticeExampleProps> = {
+export const Notice: StoryObj<typeof defaultLimitsNoticeExampleProps> = {
   render: LimitsNoticeExample,
   argTypes: {
     ...sharedArgTypes,
@@ -107,7 +135,7 @@ export const LimitsNotice: StoryObj<typeof defaultLimitsNoticeExampleProps> = {
   args: defaultLimitsNoticeExampleProps,
 };
 
-export const LimitsDemoReportNotice: StoryObj<typeof defaultLimitsDemoReportNoticeExampleProps> = {
+export const DemoReportNotice: StoryObj<typeof defaultLimitsDemoReportNoticeExampleProps> = {
   render: LimitsDemoReportNoticeExample,
   argTypes: {
     ...sharedArgTypes,
@@ -121,6 +149,66 @@ export const LimitsDemoReportNotice: StoryObj<typeof defaultLimitsDemoReportNoti
     },
   },
   args: defaultLimitsDemoReportNoticeExampleProps,
+};
+
+export const SeamlessPurchaseNotice: StoryObj<typeof defaultSeamlessPurchaseNoticeExampleProps> = {
+  render: SeamlessPurchaseNoticeExample,
+  argTypes: {
+    state: {
+      control: { type: 'select' },
+      options: ['default', 'processing'],
+    },
+    name: {
+      control: { type: 'text' },
+      if: { arg: 'state', eq: 'default' },
+    },
+    price: {
+      control: { type: 'text' },
+      if: { arg: 'state', eq: 'default' },
+    },
+    hideDescriptionTooltip: {
+      control: { type: 'boolean' },
+      if: { arg: 'state', eq: 'default' },
+    },
+    processingDescription: {
+      control: { type: 'text' },
+      if: { arg: 'state', eq: 'processing' },
+    },
+    w: {
+      control: { type: 'number' },
+      description: 'Container width',
+      table: { category: 'Layout' },
+    },
+  },
+  args: defaultSeamlessPurchaseNoticeExampleProps,
+};
+
+export const SeamlessPurchaseResultModal: StoryObj<typeof defaultSeamlessPurchaseResultModalExampleProps> = {
+  render: SeamlessPurchaseResultModalExample,
+  argTypes: {
+    state: {
+      control: { type: 'select' },
+      options: ['success', 'error'],
+    },
+    title: {
+      control: { type: 'text' },
+      if: { arg: 'state', eq: 'success' },
+    },
+    description: {
+      control: { type: 'text' },
+      if: { arg: 'state', eq: 'success' },
+    },
+    supportLink: {
+      control: { type: 'text' },
+      description: 'Leave empty to use the default support page',
+      if: { arg: 'state', eq: 'error' },
+    },
+    visible: {
+      control: { type: 'boolean' },
+      description: 'Initial visibility; the "Open modal" button reopens the modal',
+    },
+  },
+  args: defaultSeamlessPurchaseResultModalExampleProps,
 };
 
 export const LimitsDropdownContent: StoryObj<typeof defaultLimitsDropdownContentExampleProps> = {

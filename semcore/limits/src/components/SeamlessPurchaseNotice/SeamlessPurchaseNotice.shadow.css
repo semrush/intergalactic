@@ -1,0 +1,13 @@
+STitle {
+  text-wrap-style: balance;
+  font-variant-numeric: lining-nums tabular-nums;
+  margin-bottom: var(--intergalactic-spacing-1x, 4px);
+}
+
+SDescription {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+SDescriptionTooltipTrigger {
+  margin-left: var(--intergalactic-spacing-05x, 2px);
+}

@@ -7,6 +7,7 @@ import React from 'react';
 
 import style from './NoticeBase.shadow.css';
 import type { NSLimitsNoticeBase } from './NoticeBase.type';
+import SeamlessPurchaseNotice from '../../components/SeamlessPurchaseNotice/SeamlessPurchaseNotice';
 import TrustLine from '../TrustLine/TrustLine';
 
 class NoticeBaseRoot extends Component<
@@ -26,6 +27,7 @@ class NoticeBaseRoot extends Component<
     const SNoticeTitle = SemcoreNotice.Title;
     const SNoticeText = SemcoreNotice.Text;
     const SNoticeActions = Flex;
+    const SSeamlessPurchaseNotice = SeamlessPurchaseNotice;
     const SNoticeCtas = Flex;
     const SNoticeAside = Box;
     const SNoticeDivider = Divider;
@@ -44,6 +46,7 @@ class NoticeBaseRoot extends Component<
       locale,
       uid,
       styles,
+      purchase,
     } = this.asProps;
 
     const titleId = `igc-${uid}-title`;
@@ -73,6 +76,9 @@ class NoticeBaseRoot extends Component<
             {secondaryCta && trustLine && <SNoticeDivider orientation='vertical' />}
             {trustLine && <TrustLine locale={locale} {...(typeof trustLine === 'object' ? trustLine : {})} />}
           </SNoticeActions>
+          {purchase && (
+            <SSeamlessPurchaseNotice locale={locale} {...purchase} />
+          )}
         </SNoticeContent>
         {hasAside && <SNoticeAside>{aside}</SNoticeAside>}
       </SNotice>,

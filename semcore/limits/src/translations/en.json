@@ -3,5 +3,18 @@
   "used": "used",
   "cancelAnytime": "Cancel anytime",
   "cancelAnytimeDetails": "Cancellation details",
-  "back": "Back"
+  "back": "Back",
+
+  "seamlessPurchaseNotice.title": "Today’s charge: {price} (incl. tax)",
+  "seamlessPurchaseNotice.description": "By clicking the button, you agree to add {name} to your subscription for {price}.",
+  "seamlessPurchaseNotice.showDetails:aria-labels": "How today’s charge is calculated",
+  "seamlessPurchaseNotice.descriptionDetails": "The cost is based on the period between the current date and your next billing date.",
+  "seamlessPurchaseNotice.descriptionDetailsAboutPrice": "All prices are in US dollars and include <a>tax</a>.",
+  "seamlessPurchaseNotice.processingState.title": "Your payment is being processed...",
+  "seamlessPurchaseNotice.processingState.description": "This process usually takes <b>15-45 seconds</b> to complete. Please do not close the window before.",
+  "seamlessPurchaseNotice.successModal.gotIdButton": "Got it",
+  "seamlessPurchaseNotice.errorModal.title": "Something went wrong",
+  "seamlessPurchaseNotice.errorModal.description": "Please try again later. If the problem persists contact us.",
+  "seamlessPurchaseNotice.errorModal.tryAgainButton": "Try again",
+  "seamlessPurchaseNotice.errorModal.contactSupportLink": "Contact support"
 }
