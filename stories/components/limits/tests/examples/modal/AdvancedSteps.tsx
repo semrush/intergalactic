@@ -2,10 +2,10 @@ import { LimitsModal } from '@semcore/limits';
 import { Box } from '@semcore/ui/base-components';
 import React from 'react';
 
-import type { steps } from './defaults';
+import type { additionalLink, steps } from './defaults';
 import type { actions, defaults, features } from '../../../__mocks__/defaults';
 
-type ListArgs = typeof defaults & typeof actions & typeof features & { steps: typeof steps };
+type ListArgs = typeof defaults & typeof actions & typeof features & { steps: typeof steps } & typeof additionalLink & typeof additionalLink;
 
 function Demo(args: ListArgs) {
   return (
@@ -19,6 +19,7 @@ function Demo(args: ListArgs) {
         primaryCta={args.primaryCta}
         secondaryCta={args.secondaryCta}
         features={args.features}
+        additionalLink={args.additionalLink}
         advancedSteps={args.steps && {
           title: args.steps.title,
           current: args.steps.current,

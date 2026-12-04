@@ -9,8 +9,26 @@ export const defaults = {
   title: 'Title',
   description: 'Description, refer to the UX Copy page for the guidelines',
   locale: 'en',
-  trustLine: true,
 };
+
+const trustLineOptions = {
+  none: undefined,
+  true: true,
+  withDescription: { description: 'trustLineDescription' },
+};
+
+export const trustLine = {
+  argType: {
+    trustLine: {
+      control: { type: 'select' },
+      options: Object.keys(trustLineOptions),
+      mapping: trustLineOptions,
+    },
+  },
+  args: {
+    trustLine: 'true',
+  },
+} as const;
 
 export const features = {
   features: [

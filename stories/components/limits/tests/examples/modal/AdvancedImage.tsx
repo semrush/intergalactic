@@ -2,10 +2,11 @@ import { LimitsModal } from '@semcore/limits';
 import { Box, Flex } from '@semcore/ui/base-components';
 import React from 'react';
 
+import type { additionalLink } from './defaults';
 import type { actions, defaults, features } from '../../../__mocks__/defaults';
 import type { defaults as usageDefaults } from '../usage/defaults';
 
-type ListArgs = typeof defaults & typeof actions & typeof features & { usage: typeof usageDefaults };
+type ListArgs = typeof defaults & typeof actions & typeof features & { usage: typeof usageDefaults } & typeof additionalLink;
 
 function Demo(args: ListArgs) {
   return (
@@ -20,6 +21,7 @@ function Demo(args: ListArgs) {
         secondaryCta={args.secondaryCta}
         features={args.features}
         usage={args.usage}
+        additionalLink={args.additionalLink}
         advancedImage={(
           <Flex w='400px' h='150px' alignItems='center' justifyContent='center'>
             Place for your custom image or message

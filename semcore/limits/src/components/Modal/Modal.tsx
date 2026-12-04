@@ -1,6 +1,8 @@
 import { Box, Flex } from '@semcore/base-components';
 import Button from '@semcore/button';
 import { Component, createComponent, Root, sstyled } from '@semcore/core';
+import Divider from '@semcore/divider';
+import Link from '@semcore/link';
 import UiKitModal from '@semcore/modal';
 import { Text } from '@semcore/typography';
 import React from 'react';
@@ -54,6 +56,7 @@ class ModalRoot extends Component<NSLimitsModal.Props> {
       locale,
       advancedSteps, advancedImage, advancedCustom,
       usage,
+      additionalLink,
     } = this.asProps;
 
     const hasCards = Boolean(cards?.length);
@@ -92,6 +95,8 @@ class ModalRoot extends Component<NSLimitsModal.Props> {
                     <Actions primaryCta={primaryCta} secondaryCta={secondaryCta} size='l' />
                   )}
                   {trustLine && <TrustLine locale={locale} {...(typeof trustLine === 'object' ? trustLine : {})} />}
+                  {trustLine && additionalLink && (<Divider orientation='vertical' hMin={0} />)}
+                  {additionalLink && <Link href={additionalLink.href} size={200}>{additionalLink.text}</Link>}
                 </SModalActions>
               )}
 

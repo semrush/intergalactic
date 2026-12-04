@@ -6,3 +6,7 @@ export const steps = {
   selected: ['Day 1–6', 'Experience Semrush'],
   normal: ['Day 7', 'Get charged for the full subscription'],
 } satisfies NSLimits.Modal.Props['advancedSteps'];
+
+export const additionalLink = {
+  additionalLink: { href: '#', text: 'Manage your subscription' },
+};

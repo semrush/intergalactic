@@ -2,9 +2,10 @@ import { LimitsModal } from '@semcore/limits';
 import { Box } from '@semcore/ui/base-components';
 import React from 'react';
 
+import type { additionalLink } from './defaults';
 import type { actions, defaults, cards, features } from '../../../__mocks__/defaults';
 
-type ListArgs = typeof defaults & typeof actions & typeof cards & typeof features;
+type ListArgs = typeof defaults & typeof actions & typeof cards & typeof features & typeof additionalLink;
 
 function Demo(args: ListArgs) {
   return (
@@ -17,6 +18,7 @@ function Demo(args: ListArgs) {
         trustLine={args.trustLine}
         primaryCta={args.primaryCta}
         secondaryCta={args.secondaryCta}
+        additionalLink={args.additionalLink}
         cards={[
           args.basicCard,
           args.guruCard,

@@ -5,6 +5,7 @@ import type { NSModal } from '@semcore/modal';
 import type { NSLimitsActions } from '../../inner-components/Actions/Actions.type';
 import type { NSLimitsSteps } from '../../inner-components/Steps/Steps.type';
 import type { NSLimitsTierCards } from '../../inner-components/TierCards/Cards.type';
+import type { NSLimitsTrustLine } from '../../inner-components/TrustLine/TrustLine.type';
 import type { NSLimitsUsageMeter } from '../../inner-components/UsageMeter/UsageMeter.type';
 import type { HeadingLevel } from '../../utils';
 
@@ -20,6 +21,8 @@ declare namespace NSLimitsModal {
      * @default false
      */
     trustLine?: boolean | NSLimitsTrustLine.Props;
+
+    additionalLink?: { href: string; text: string };
     cards?: never;
   } & (
     {
@@ -44,6 +47,7 @@ declare namespace NSLimitsModal {
      * @default false
      */
     trustLine?: boolean | NSLimitsTrustLine.Props;
+    additionalLink?: { href: string; text: string };
     usage?: never;
     features?: never;
     advancedSteps?: never;
@@ -54,6 +58,7 @@ declare namespace NSLimitsModal {
   type ActionCards = Partial<Record<keyof NSLimitsActions.Cta, never>> & {
     cards: NSLimitsTierCards.Card.ActionCard[];
     trustLine?: never;
+    additionalLink?: never;
     usage?: never;
     features?: never;
     advancedSteps?: never;
