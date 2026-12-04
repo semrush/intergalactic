@@ -63,7 +63,7 @@ class ContentRoot extends Component<
           </Flex>
         )}
         {primaryCta && (
-          <Actions primaryCta={primaryCta} secondaryCta={secondaryCta} />
+          <Actions primaryCta={primaryCta} secondaryCta={secondaryCta} size='l' />
         )}
         {trustLine && <TrustLine locale={locale} {...(typeof trustLine === 'object' ? trustLine : {})} />}
       </SContent>,
