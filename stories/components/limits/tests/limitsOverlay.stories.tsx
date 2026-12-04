@@ -4,7 +4,7 @@ import type { ArgTypes, Meta, StoryObj } from '@storybook/react-vite';
 import React from 'react';
 
 import ActionCardsExample from './examples/overlay/ActionCards';
-import { defaults, actions, features, cards, cardActions, cardsOptions, footerOptions } from './examples/overlay/defaults';
+import { defaults, actions, features, cards, cardActions, cardsOptions, footerOptions, layoutOptions } from './examples/overlay/defaults';
 import InfoCardsExample from './examples/overlay/InfoCards';
 import ListExample from './examples/overlay/List';
 import { usageOptions } from './examples/usage/defaults';
@@ -60,6 +60,11 @@ const footerArgTypes: ArgTypes = {
   },
 };
 
+const layoutArgTypes: ArgTypes = {
+  itemsCount: { control: { type: 'number', min: 1, max: 8 }, description: 'Number of list items (the 7th one has a long text)' },
+  w: { control: { type: 'number' }, description: 'Stand width, e.g. 800 or 360 as in Figma; empty fills the story' },
+};
+
 const cardsArgTypes: ArgTypes = {
   cardsCount: { control: { type: 'select' }, options: [1, 2], description: 'One or two tier cards' },
   basicPromoLabel: { control: { type: 'text' }, description: 'Promo label of the Basic card; empty means no label' },
@@ -76,14 +81,14 @@ const usageArgTypes: ArgTypes = {
 };
 
 export const List: StoryObj<Parameters<typeof ListExample>[0]> = {
-  args: { ...defaults, ...actions, ...features, ...footerOptions, ...usageOptions, showUsage: false },
-  argTypes: { ...usageArgTypes, ...footerArgTypes },
+  args: { ...defaults, ...actions, ...features, ...footerOptions, ...usageOptions, showUsage: false, ...layoutOptions },
+  argTypes: { ...usageArgTypes, ...footerArgTypes, ...layoutArgTypes },
   render: ListExample,
 };
 
 export const InfoCards: StoryObj<Parameters<typeof InfoCardsExample>[0]> = {
-  args: { ...defaults, ...actions, ...cards, ...cardsOptions, ...footerOptions },
-  argTypes: { ...cardsArgTypes, ...footerArgTypes },
+  args: { ...defaults, ...actions, ...cards, ...cardsOptions, ...footerOptions, ...layoutOptions },
+  argTypes: { ...cardsArgTypes, ...footerArgTypes, ...layoutArgTypes },
   render: InfoCardsExample,
 };
 
@@ -91,7 +96,7 @@ export const InfoCards: StoryObj<Parameters<typeof InfoCardsExample>[0]> = {
 const { trustLine: _trustLine, ...actionCardsDefaults } = defaults;
 
 export const ActionCards: StoryObj<Parameters<typeof ActionCardsExample>[0]> = {
-  args: { ...actionCardsDefaults, ...actions, ...cards, ...cardActions, ...cardsOptions },
-  argTypes: cardsArgTypes,
+  args: { ...actionCardsDefaults, ...actions, ...cards, ...cardActions, ...cardsOptions, ...layoutOptions },
+  argTypes: { ...cardsArgTypes, ...layoutArgTypes },
   render: ActionCardsExample,
 };
