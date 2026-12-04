@@ -33,7 +33,7 @@ To create a half-size chart, you need to specify the `halfsize` value and reduce
 
 ## Donut with "other value"
 
-- You should add custom color (use `chart-palette-order-other-data` token) by key in your data for "other value".
+- You should add custom color (use `--chart-data-other-value` token) by key in your data for "other value".
 
 ::: sandbox
 
