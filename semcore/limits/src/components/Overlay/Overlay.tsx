@@ -1,3 +1,4 @@
+import { Box } from '@semcore/base-components';
 import { Component, createComponent, Root, sstyled, type Intergalactic } from '@semcore/core';
 import React from 'react';
 
@@ -15,7 +16,7 @@ class OverlayRoot extends Component<Intergalactic.InternalTypings.InferComponent
     const { styles } = this.asProps;
 
     return sstyled(styles)(
-      <SOverlay render={Content} />,
+      <SOverlay render={Box}><Content {...this.asProps} /></SOverlay>,
     );
   }
 }
