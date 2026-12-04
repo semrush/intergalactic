@@ -3,6 +3,7 @@ SContent {
   flex-direction: column;
   gap: var(--intergalactic-spacing-4x, 16px);
   padding: var(--intergalactic-spacing-4x, 16px) 0;
+  align-items: center;
 }
 
 SContentHeader {
