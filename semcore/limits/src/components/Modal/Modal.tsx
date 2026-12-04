@@ -41,6 +41,7 @@ class ModalRoot extends Component<NSLimitsModal.Props> {
     const SModalContent = Box;
     const SModalAdvanced = Box;
     const SModalActions = Box;
+    const SModalFooter = Box;
     const SContentUsageMeter = UsageMeter;
     const {
       title,
@@ -80,16 +81,22 @@ class ModalRoot extends Component<NSLimitsModal.Props> {
               {Boolean(advanced) && (
                 <SModalAdvanced>
                   {this.renderAdvanced()}
+
+                  <SModalFooter />
                 </SModalAdvanced>
               )}
 
               {!hasActionCards && primaryCta && (
                 <SModalActions>
                   {primaryCta && (
-                    <Actions primaryCta={primaryCta} secondaryCta={secondaryCta} />
+                    <Actions primaryCta={primaryCta} secondaryCta={secondaryCta} size='l' />
                   )}
                   {trustLine && <TrustLine locale={locale} {...(typeof trustLine === 'object' ? trustLine : {})} />}
                 </SModalActions>
+              )}
+
+              {!advanced && (
+                <SModalFooter />
               )}
 
             </SModalGrid>
