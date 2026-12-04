@@ -7,7 +7,7 @@
 
   "seamlessPurchaseNotice.title": "Today’s charge: {price} (incl. tax)",
   "seamlessPurchaseNotice.description": "By clicking the button, you agree to add {name} to your subscription for {price}.",
-  "seamlessPurchaseNotice.showDetails:aria-labels": "Show more details",
+  "seamlessPurchaseNotice.showDetails:aria-labels": "How today’s charge is calculated",
   "seamlessPurchaseNotice.descriptionDetails": "The cost is based on the period between the current date and your next billing date.",
   "seamlessPurchaseNotice.descriptionDetailsAboutPrice": "All prices are in US dollars and include <a>tax</a>.",
   "seamlessPurchaseNotice.processingState.title": "Your payment is being processed...",
