@@ -28,7 +28,7 @@ SCard {
     right: var(--intergalactic-spacing-2x, 8px);
     transform: translateY(-11px);
     display: flex;
-    padding: var(--intergalactic-spacing-2x, 8px) var(--intergalactic-spacing-3x, 12px);
+    padding: var(--intergalactic-spacing-1-5x, 6px) var(--intergalactic-spacing-3x, 12px);
     border-radius: var(--intergalactic-tag-rounded, 24px);
     background: var(--intergalactic-limits-card-label-light, oklch(0.93 0.007 233.2));
     color: var(--intergalactic-text-primary, oklch(0.23 0.009 245));
