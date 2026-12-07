@@ -13,10 +13,10 @@ function ActionRoot(
 
   return href !== undefined
     ? (viewType === 'button'
-        ? <Button tag='a' href={href} use={use} size={size}>{text}</Button>
-        : <Link href={href} size={size === 'l' ? 300 : 200}>{text}</Link>
+        ? <Button tag='a' href={href} use={use} size={size} mt='auto' w='fit-content'>{text}</Button>
+        : <Link href={href} size={size === 'l' ? 300 : 200} mt='auto' w='fit-content'>{text}</Link>
       )
-    : <Button onClick={action} use={use} size={size}>{text}</Button>
+    : <Button onClick={action} use={use} size={size} mt='auto'>{text}</Button>
   ;
 }
 

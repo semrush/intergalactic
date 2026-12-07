@@ -159,7 +159,7 @@ SToggle[active] SSlider {
 
 SInput {
   position: absolute;
-  clip: rect(1px, 1px, 1px, 1px);
+  clip-path: rect(0 0 0 0 round 0%);
 }
 
 SAddon {

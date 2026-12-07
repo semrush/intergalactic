@@ -3,3 +3,8 @@ SContainer {
   align-items: center;
   flex-wrap: wrap;
 }
+
+SLink, SButton {
+  margin-top: auto;
+  width: fit-content;
+}

@@ -59,71 +59,76 @@ exports[`LimitsOverlay > Verify data-ui-name 1`] = `
                     {
                       "children": [
                         {
-                          "children": [],
-                          "uiName": null,
+                          "children": [
+                            {
+                              "children": [],
+                              "uiName": null,
+                            },
+                          ],
+                          "uiName": "Check",
+                        },
+                        {
+                          "children": [
+                            {
+                              "children": [],
+                              "uiName": null,
+                            },
+                            {
+                              "children": [],
+                              "uiName": null,
+                            },
+                          ],
+                          "uiName": "Text",
                         },
                       ],
-                      "uiName": "Check",
+                      "uiName": "Flex",
                     },
                     {
                       "children": [
                         {
-                          "children": [],
-                          "uiName": null,
+                          "children": [
+                            {
+                              "children": [],
+                              "uiName": null,
+                            },
+                          ],
+                          "uiName": "Check",
+                        },
+                        {
+                          "children": [
+                            {
+                              "children": [],
+                              "uiName": null,
+                            },
+                          ],
+                          "uiName": "Text",
+                        },
+                      ],
+                      "uiName": "Flex",
+                    },
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "children": [],
+                              "uiName": null,
+                            },
+                          ],
+                          "uiName": "Check",
                         },
                         {
                           "children": [],
-                          "uiName": null,
+                          "uiName": "Text",
                         },
                       ],
-                      "uiName": "Text",
+                      "uiName": "Flex",
                     },
                   ],
-                  "uiName": "Flex",
-                },
-                {
-                  "children": [
-                    {
-                      "children": [
-                        {
-                          "children": [],
-                          "uiName": null,
-                        },
-                      ],
-                      "uiName": "Check",
-                    },
-                    {
-                      "children": [
-                        {
-                          "children": [],
-                          "uiName": null,
-                        },
-                      ],
-                      "uiName": "Text",
-                    },
-                  ],
-                  "uiName": "Flex",
-                },
-                {
-                  "children": [
-                    {
-                      "children": [
-                        {
-                          "children": [],
-                          "uiName": null,
-                        },
-                      ],
-                      "uiName": "Check",
-                    },
-                    {
-                      "children": [],
-                      "uiName": "Text",
-                    },
-                  ],
-                  "uiName": "Flex",
+                  "uiName": "Limits.TierCard.List",
                 },
               ],
-              "uiName": "Limits.TierCard.List",
+              "uiName": "Box",
             },
             {
               "children": [
@@ -195,7 +200,7 @@ exports[`LimitsOverlay > Verify data-ui-name 1`] = `
           "uiName": "Limits.Overlay",
         },
       ],
-      "uiName": "Limits.Overlay",
+      "uiName": "Box",
     },
   ],
   "uiName": null,

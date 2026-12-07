@@ -60,11 +60,11 @@ In the case where you use other colors to color the tag, make sure to [check the
 
 Use Tag with `additional` theme and `interactive` property, to create such an element.
 
-| State  | Appearance example     | Styles                                                                                                                      |
-| ------ | ---------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Normal | ![](static/normal.png) | `color: var(--text-secondary)`, `background-color: var(--tag-secondary-normal)`, `border: 1px dotted var(--border-primary)` |
-| Hover  | ![](static/hover.png)  | `background-color: var(--tag-secondary-hover-active)`                                                                       |
-| Active | ![](static/active.png) | `background-color: var(--tag-secondary-hover-active)`                                                                       |
+| State  | Appearance example     |
+| ------ | ---------------------- |
+| Normal | ![](static/normal.png) |
+| Hover  | ![](static/hover.png)  |
+| Active | ![](static/active.png) |
 
 This tag opens [InlineInput](/components/inline-input/inline-input).
 

@@ -28,8 +28,10 @@
     "@semcore/button": "^18.0.0",
     "@semcore/notice": "^18.0.1",
     "@semcore/modal": "^18.0.2",
+    "@semcore/illustration": "^18.0.0",
     "@semcore/link": "^18.0.1",
-    "@semcore/divider": "^18.0.0"
+    "@semcore/divider": "^18.0.0",
+    "@semcore/spin": "^18.0.0"
   },
   "devDependencies": {
     "@semcore/core": "workspace:*",

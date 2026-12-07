@@ -4,7 +4,7 @@ import { type LocaleKeys, useI18n } from './WithI18n';
 
 export type WithI18nEnhanceProps = {
   /* Function for getting the required field from the translation dictionary */
-  getI18nText?: (key?: string, variables?: {}) => any;
+  getI18nText?: (key?: string, variables?: {}) => string;
   /* Object with translations */
   i18n?: {
     [locale: string]: {

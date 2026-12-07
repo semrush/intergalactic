@@ -21,7 +21,7 @@ const Demo = (props: LimitedModeExampleProps) => {
       limit={{
         fromRow: rowsLimit,
         fromColumn: columnsLimit,
-        renderOverlay: (
+        renderOverlay: () => (
           <LimitsOverlay
             title={'You\'ve reached your report limit for today'}
             description='To increase your daily report limit,upgrade to a Guru plan.'

@@ -201,7 +201,7 @@ On hover, the chart shows the values of the variable for all data sets.
 
 Highlight the area on the axes with the `--chart-grid-bar-hover` color token. The hover area for a variable includes the area of the variable itself and half the distance to the next variables.
 
-Highlight the variable line with the `--chart-grid-y-accent-hover` color token.
+Highlight the variable line with the `--chart-grid-y-accent-hover-line` color token.
 
 Data points that lie on this variable are increased to 12px (plus 2px outer border).
 

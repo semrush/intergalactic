@@ -5,14 +5,14 @@ SOverlay {
   align-items: center;
   justify-content: center;
   text-align: center;
-  backdrop-filter: blur(3px);
+  backdrop-filter: blur(10px);
 }
 
 SContent {
   width: 100%;
   flex-direction: column;
   gap: var(--intergalactic-spacing-4x, 16px);
-  padding: var(--intergalactic-spacing-4x, 16px) 0;
+  padding: var(--intergalactic-spacing-5x, 20px);
   align-items: center;
 }
 

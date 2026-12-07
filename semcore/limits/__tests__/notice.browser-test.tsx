@@ -64,17 +64,19 @@ const locators = {
   fill: (page: Page) => locators.meter(page).locator(':scope > *'),
   closeButton: (page: Page) => page.getByRole('button', { name: 'Close notification' }),
   infoButton: (page: Page) => page.getByRole('button', { name: 'Cancellation details' }),
+  purchase: (page: Page) => page.locator('[data-ui-name="Limits.SeamlessPurchaseNotice"]'),
 };
 
 /**
- * Pairwise cover of state × fill level × feature length.
+ * Pairwise cover of state (2) × fill level (empty / partial / full) × feature length (2): 6 rows, the minimum for 3 × 2.
+ * The partial class is taken at its boundaries, 1 and 99, so no separate boundary snapshots are needed.
  * Theme invert is left out: both notice backgrounds are light, so the white text is not visible; its colors are checked in @functional.
  */
 const pairwiseMatrix = [
   { state: 'normal', value: 0, feature: 'Audit' },
-  { state: 'normal', value: 50, feature: LONG_FEATURE },
+  { state: 'normal', value: 1, feature: LONG_FEATURE },
   { state: 'normal', value: 100, feature: LONG_FEATURE },
-  { state: 'warning', value: 50, feature: 'Audit' },
+  { state: 'warning', value: 99, feature: 'Audit' },
   { state: 'warning', value: 100, feature: 'Audit' },
   { state: 'warning', value: 0, feature: LONG_FEATURE },
 ] as const;
@@ -87,19 +89,20 @@ const colorTable = [
   { state: 'warning', theme: 'invert', fill: '--intergalactic-limits-indicator-value-critical', text: '--intergalactic-text-primary-invert' },
 ] as const;
 
-/** Pairwise cover of theme × usage × closable × secondaryCta (none / link / button) × trustLine (none / true / with description). */
+/**
+ * Pairwise cover of secondaryCta (3) × trustLine (3) × theme (2) × usage (2) × closable (2):
+ * 9 rows, the minimum for the 3 × 3 pair, cover all 57 value pairs.
+ */
 const noticeMatrix = [
-  { theme: 'default', showUsage: true, closable: true, secondaryCta: 'link', trustLine: 'none' },
-  { theme: 'default', showUsage: false, closable: false, secondaryCta: 'button', trustLine: 'true' },
-  { theme: 'accent', showUsage: true, closable: false, secondaryCta: 'none', trustLine: 'description' },
-  { theme: 'accent', showUsage: false, closable: true, secondaryCta: 'link', trustLine: 'true' },
-  { theme: 'default', showUsage: false, closable: true, secondaryCta: 'none', trustLine: 'description' },
-  { theme: 'accent', showUsage: true, closable: true, secondaryCta: 'button', trustLine: 'none' },
-  { theme: 'default', showUsage: false, closable: false, secondaryCta: 'link', trustLine: 'none' },
+  { theme: 'default', showUsage: false, closable: false, secondaryCta: 'none', trustLine: 'none' },
   { theme: 'default', showUsage: true, closable: true, secondaryCta: 'none', trustLine: 'true' },
+  { theme: 'accent', showUsage: true, closable: false, secondaryCta: 'none', trustLine: 'description' },
+  { theme: 'default', showUsage: false, closable: false, secondaryCta: 'link', trustLine: 'none' },
+  { theme: 'accent', showUsage: false, closable: true, secondaryCta: 'link', trustLine: 'true' },
   { theme: 'default', showUsage: true, closable: true, secondaryCta: 'link', trustLine: 'description' },
-  { theme: 'default', showUsage: true, closable: true, secondaryCta: 'button', trustLine: 'description' },
-  { theme: 'default', showUsage: true, closable: true, secondaryCta: 'none', trustLine: 'none' },
+  { theme: 'accent', showUsage: true, closable: true, secondaryCta: 'button', trustLine: 'none' },
+  { theme: 'default', showUsage: false, closable: false, secondaryCta: 'button', trustLine: 'true' },
+  { theme: 'default', showUsage: false, closable: false, secondaryCta: 'button', trustLine: 'description' },
 ] as const;
 
 const trustLineProps = (trustLine: 'none' | 'true' | 'description') => ({
@@ -146,6 +149,47 @@ const countHandlerCalls = (page: Page) => {
   return calls;
 };
 
+/** Seamless purchase message is checked in both states: processing has its own markup with a spinner. */
+const purchaseStates = [
+  { spnState: 'default', tags: ['@tooltip', '@description-tooltip'] },
+  { spnState: 'processing', tags: ['@spin'] },
+] as const;
+
+const purchaseInNotice = (spnState: string, props: Record<string, unknown> = {}) => ({
+  ...noticeProps,
+  secondaryCta: 'none',
+  showTrustLine: false,
+  closable: false,
+  spnPrice: '$100',
+  spnName: 'SuperApp',
+  spnState,
+  w: FIGMA_WIDTH,
+  ...props,
+});
+
+const resolveTokenBackground = (page: Page, token: string) =>
+  page.evaluate((name) => {
+    const probe = document.createElement('div');
+    probe.style.backgroundColor = `var(${name})`;
+    document.body.appendChild(probe);
+    const color = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+
+    return color;
+  }, token);
+
+/** Stops the Spin animation at a fixed frame so processing snapshots are stable, as in spin.browser-test. */
+const pauseSpinner = (page: Page) =>
+  page.addStyleTag({
+    content: `
+      [data-ui-name="Spin"],
+      [data-ui-name="Spin"] circle {
+        animation-delay: -1s !important;
+        animation-play-state: paused !important;
+      }
+    `,
+  });
+
 /* =====================================================
 @visual
 Visual states, hover and focus styles, paddings, margins, and snapshots.
@@ -162,15 +206,6 @@ test.describe(`${TAG.VISUAL}`, () => {
         await expect(locators.root(page)).toHaveScreenshot(`${name}.png`);
       });
     });
-
-    [1, 99].forEach((value) => {
-      test(`Verify usage meter fill at the boundary value=${value}`, {
-        tag: [TAG.PRIORITY_MEDIUM, ...METER_TAGS],
-      }, async ({ page }) => {
-        await loadPage(page, NOTICE, 'en', meterInNotice({ value, feature: 'Audit' }));
-        await expect(locators.root(page)).toHaveScreenshot(`boundary-${value}.png`);
-      });
-    });
   });
 
   test.describe('Notice', () => {
@@ -185,11 +220,26 @@ test.describe(`${TAG.VISUAL}`, () => {
       });
     });
   });
+
+  test.describe('Seamless purchase in the notice', () => {
+    (['default', 'accent'] as const).forEach((theme) => {
+      purchaseStates.forEach(({ spnState, tags }) => {
+        test(`Verify notice theme=${theme} with seamless purchase state=${spnState}`, {
+          tag: [TAG.PRIORITY_HIGH, ...NOTICE_TAGS, ...tags],
+        }, async ({ page }) => {
+          await loadPage(page, NOTICE, 'en', purchaseInNotice(spnState, { theme }));
+          await pauseSpinner(page);
+          await expect(locators.stand(page)).toHaveScreenshot(`notice-${theme}-purchase-${spnState}.png`);
+        });
+      });
+    });
+  });
 });
 
 /* =====================================================
 @functional
-Functional behavior, interactions, and states.
+Keyboard and mouse interactions - no snapshots here.
+We verify states, visibility, and attributes.
 ===================================================== */
 test.describe(`${TAG.FUNCTIONAL}`, () => {
   test.describe('Usage meter', () => {
@@ -244,24 +294,21 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
         expect(await countTextLines(locators.counter(page))).toBe(1);
       });
 
-      test('Verify at least 4px gap between title and counter', {
+      test('Verify a long word in the title keeps 4px to the counter and does not overflow the container', {
         tag: [TAG.PRIORITY_MEDIUM, ...METER_TAGS],
       }, async ({ page }) => {
         await loadPage(page, NOTICE, 'de', meterInNotice({ ...figmaCase, feature: 'Seitenzugriffsberechtigungsverwaltung' }));
-
+        const root = await getBox(locators.root(page));
         const title = await getBox(locators.title(page));
         const counter = await getBox(locators.counter(page));
-        expect(counter.x - (title.x + title.width)).toBeGreaterThanOrEqual(4);
-      });
 
-      test('Verify long word in the title does not overflow the container', {
-        tag: [TAG.PRIORITY_MEDIUM, ...METER_TAGS],
-      }, async ({ page }) => {
-        await loadPage(page, NOTICE, 'de', meterInNotice({ ...figmaCase, feature: 'Seitenzugriffsberechtigungsverwaltung' }));
+        await test.step('Verify at least 4px gap between title and counter', async () => {
+          expect(counter.x - (title.x + title.width)).toBeGreaterThanOrEqual(4);
+        });
 
-        const root = await getBox(locators.root(page));
-        const counter = await getBox(locators.counter(page));
-        expect(counter.x + counter.width).toBeLessThanOrEqual(root.x + root.width);
+        await test.step('Verify the counter stays inside the container', async () => {
+          expect(counter.x + counter.width).toBeLessThanOrEqual(root.x + root.width);
+        });
       });
     });
   });
@@ -365,15 +412,55 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
       expect(description.width).toBeLessThanOrEqual(700);
     });
   });
-});
 
-/* =====================================================
-@keyboard
-Keyboard navigation and focus management.
-===================================================== */
-test.describe(`${TAG.KEYBOARD}`, () => {
+  test.describe('Seamless purchase in the notice', () => {
+    purchaseStates.forEach(({ spnState, tags }) => {
+      test(`Verify seamless purchase state=${spnState} sits under the actions with Figma paddings and the actions background`, {
+        tag: [TAG.PRIORITY_HIGH, ...NOTICE_TAGS, ...tags],
+      }, async ({ page }) => {
+        await loadPage(page, NOTICE, 'en', purchaseInNotice(spnState));
+        const region = await getBox(locators.region(page));
+        const block = await getBox(locators.purchase(page));
+        const cta = await getBox(page.getByRole('button', { name: 'Start free 7-day trial' }));
+        const firstLine = await getBox(locators.purchase(page).locator(':scope > p').first());
+
+        await test.step('Verify 16px between the CTA and the first line', async () => {
+          expect(firstLine.y - (cta.y + cta.height)).toBe(16);
+        });
+
+        await test.step('Verify 20px on the sides, 16px at the bottom, the block closes the notice', async () => {
+          await expect(locators.purchase(page)).toHaveCSS('padding', '0px 20px 16px');
+          expect(firstLine.x - region.x).toBe(20);
+          expect(region.y + region.height - (block.y + block.height)).toBe(0);
+        });
+
+        await test.step('Verify the block has the actions background', async () => {
+          await expect(locators.purchase(page)).toHaveCSS('background-color', await resolveTokenBackground(page, '--intergalactic-limits-bg-accent'));
+        });
+      });
+
+      test(`Verify seamless purchase state=${spnState} has no own background in the accent theme`, {
+        tag: [TAG.PRIORITY_MEDIUM, ...NOTICE_TAGS, ...tags],
+      }, async ({ page }) => {
+        await loadPage(page, NOTICE, 'en', purchaseInNotice(spnState, { theme: 'accent' }));
+
+        await expect(locators.purchase(page)).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+      });
+
+      test(`Verify seamless purchase state=${spnState} wraps inside a 280px notice`, {
+        tag: [TAG.PRIORITY_MEDIUM, ...NOTICE_TAGS, ...tags],
+      }, async ({ page }) => {
+        await loadPage(page, NOTICE, 'en', purchaseInNotice(spnState, { w: 280 }));
+        const description = locators.purchase(page).locator(':scope > p').last();
+
+        expect(await getOverflow(locators.purchase(page))).toBe(0);
+        expect(await countTextLines(description)).toBeGreaterThan(1);
+      });
+    });
+  });
+
   test('Verify tab order in the notice and closing it with Enter and Space', {
-    tag: [TAG.PRIORITY_HIGH, ...NOTICE_TAGS],
+    tag: [TAG.PRIORITY_HIGH, TAG.KEYBOARD, ...NOTICE_TAGS],
   }, async ({ page }) => {
     await loadPage(page, NOTICE, 'en', { ...noticeProps, ...trustLineProps('description') });
     const calls = countHandlerCalls(page);
@@ -398,7 +485,7 @@ test.describe(`${TAG.KEYBOARD}`, () => {
   });
 
   test('Verify cancellation details open with Enter and close with Escape', {
-    tag: [TAG.PRIORITY_HIGH, ...NOTICE_TAGS],
+    tag: [TAG.PRIORITY_HIGH, TAG.KEYBOARD, ...NOTICE_TAGS],
   }, async ({ page }) => {
     await loadPage(page, NOTICE, 'en', { ...noticeProps, ...trustLineProps('description') });
     const dialog = page.getByRole('dialog', { name: 'Cancellation details' });
@@ -414,7 +501,7 @@ test.describe(`${TAG.KEYBOARD}`, () => {
   });
 
   test('Verify cancellation details open to the right of the trigger', {
-    tag: [TAG.PRIORITY_LOW, ...NOTICE_TAGS],
+    tag: [TAG.PRIORITY_LOW, TAG.KEYBOARD, ...NOTICE_TAGS],
   }, async ({ page }) => {
     await loadPage(page, NOTICE, 'en', { ...noticeProps, ...trustLineProps('description'), w: FIGMA_WIDTH });
 
@@ -425,15 +512,25 @@ test.describe(`${TAG.KEYBOARD}`, () => {
 
     expect(popper.x).toBeGreaterThanOrEqual(trigger.x + trigger.width);
   });
-});
 
-/* =====================================================
-@accessibility
-Roles, names and ARIA attributes.
-===================================================== */
-test.describe(`${TAG.ACCESSIBILITY}`, () => {
+  purchaseStates.forEach(({ spnState, tags }) => {
+    test(`Verify Tab after the CTA with seamless purchase state=${spnState}`, {
+      tag: [TAG.PRIORITY_HIGH, TAG.KEYBOARD, ...NOTICE_TAGS, ...tags],
+    }, async ({ page }) => {
+      await loadPage(page, NOTICE, 'en', purchaseInNotice(spnState));
+
+      await page.getByRole('button', { name: 'Start free 7-day trial' }).focus();
+      await page.keyboard.press('Tab');
+      if (spnState === 'default') {
+        await expect(page.getByRole('button', { name: 'How today’s charge is calculated' })).toBeFocused();
+      } else {
+        await expect(locators.purchase(page).locator(':focus')).toHaveCount(0);
+      }
+    });
+  });
+
   test('Verify screen readers get only the meter, not the visible header text', {
-    tag: [TAG.PRIORITY_HIGH, ...METER_TAGS],
+    tag: [TAG.PRIORITY_HIGH, TAG.ACCESSIBILITY, ...METER_TAGS],
   }, async ({ page }) => {
     await loadPage(page, NOTICE, 'en', meterInNotice({ max: 1000, value: 732, feature: 'Audit' }));
 
@@ -441,7 +538,7 @@ test.describe(`${TAG.ACCESSIBILITY}`, () => {
   });
 
   test('Verify notice region, its name and controls', {
-    tag: [TAG.PRIORITY_HIGH, ...NOTICE_TAGS],
+    tag: [TAG.PRIORITY_HIGH, TAG.ACCESSIBILITY, ...NOTICE_TAGS],
   }, async ({ page }) => {
     await loadPage(page, NOTICE, 'en', { ...noticeProps, ...trustLineProps('description') });
 

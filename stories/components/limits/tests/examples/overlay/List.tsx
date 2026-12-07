@@ -1,19 +1,19 @@
 import { LimitsOverlay } from '@semcore/limits';
 import React from 'react';
 
-import { actions, defaults, features, footerOptions, getSecondaryCta, getTrustLine, layoutOptions } from './defaults';
-import type { overlayExtended } from './defaults';
-import { usageOptions } from '../usage/defaults';
-// import type { defaults, actions, features } from '../../../__mocks__/defaults';
+import type { defaults } from './defaults';
+import { actions } from '../../../__mocks__/actions';
+import { features } from '../../../__mocks__/features';
+import { trustLine } from '../../../__mocks__/trustLine';
+import { usage } from '../../../__mocks__/usage';
 
-type Args = typeof defaults & typeof actions & typeof features & typeof footerOptions & typeof usageOptions & typeof layoutOptions;
-// type Args = typeof defaults & typeof actions & typeof features & typeof overlayExtended;
+type Args = typeof defaults & ReturnType<typeof actions.getArgs> & ReturnType<typeof features.getArgs> & ReturnType<typeof usage.getArgs> & ReturnType<typeof trustLine.getArgs>;
 
 function Demo(props: Args) {
-  const features = props.features.slice(0, props.itemsCount);
-  const usage = props.showUsage
-    ? { feature: props.usageFeature, value: props.usageValue, min: props.usageMin, max: props.usageMax, state: props.usageState }
-    : undefined;
+  const usageProps = usage.getProps(props);
+  const trustLineProps = trustLine.getProps(props);
+  const featuresProps = features.getProps(props) ?? [];
+  const cta = actions.getProps(props);
 
   return (
     <LimitsOverlay
@@ -21,15 +21,13 @@ function Demo(props: Args) {
       description={props.description}
       headingLevel={props.headingLevel}
       locale={props.locale}
-      trustLine={getTrustLine(props.trustLine, props.trustLineDescription)}
-      features={features}
-      primaryCta={props.primaryCta}
-      secondaryCta={getSecondaryCta(props.secondaryCtaView, props.secondaryCta)}
-      usage={usage}
+      trustLine={trustLineProps}
+      features={featuresProps}
+      primaryCta={cta.primaryCta}
+      secondaryCta={cta.secondaryCta}
+      usage={usageProps}
     />
   );
 }
-
-Demo.defaultProps = { ...defaults, ...actions, ...features, ...footerOptions, ...usageOptions, showUsage: false, ...layoutOptions };
 
 export default Demo;

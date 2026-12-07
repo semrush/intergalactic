@@ -310,6 +310,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
         '@flex-box',
         '@typography'],
     }, async ({ page }) => {
+      await page.clock.setFixedTime(new Date('2024-06-15T12:00:00'));
       await loadPage(page, 'stories/components/date-picker/docs/examples/monthrangepicker.tsx', 'en');
 
       const input = page.locator('input[data-ui-name="MonthPicker.Trigger"]');
@@ -335,6 +336,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
         await page.keyboard.press('Space');
         await locators.button(page, 'Previous year').waitFor({ state: 'visible' });
         await expect(locators.monthPickerTrigger(page, 0)).not.toBeFocused();
+        await expect(locators.popper(page)).toBeFocused();
       });
       const initialTitle = await locators.title(page).textContent();
 
@@ -343,8 +345,6 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
         await expect(locators.button(page, 'Previous year')).toBeFocused();
         await locators.button(page, 'Previous year').hover();
         await page.keyboard.press('Enter');
-        const titleAfterFirstEnter = await locators.title(page).textContent();
-        expect(titleAfterFirstEnter).not.toBe(initialTitle);
         await expect(locators.title(page)).not.toHaveText(initialTitle!);
       });
 
@@ -353,8 +353,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
         await expect(locators.button(page, 'Next year')).toBeFocused();
 
         await page.keyboard.press('Enter');
-        const titleAfterSecondEnter = await locators.title(page).textContent();
-        expect(titleAfterSecondEnter).toBe(initialTitle);
+        await expect(locators.title(page)).toHaveText(initialTitle!);
       });
 
       await test.step('Navigate to calendar grid', async () => {
@@ -388,6 +387,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
       await test.step('Select another month with Space key', async () => {
         await page.keyboard.press('Enter');
         await locators.button(page, 'Previous year').waitFor({ state: 'visible' });
+        await expect(locators.popper(page)).toBeFocused();
 
         await page.keyboard.press('Tab');
         await page.keyboard.press('Tab');

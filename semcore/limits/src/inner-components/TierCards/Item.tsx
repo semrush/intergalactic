@@ -1,9 +1,10 @@
 import { Flex } from '@semcore/base-components';
-import { createBaseComponent, type Intergalactic, Root } from '@semcore/core';
+import { createBaseComponent, type Intergalactic, Root, sstyled } from '@semcore/core';
 import CheckM from '@semcore/icon/Check/m';
 import { Text } from '@semcore/typography';
 import React from 'react';
 
+import styles from './card.shadow.css';
 import type { NSLimitsTierCards } from './Cards.type';
 
 function Item(
@@ -13,8 +14,8 @@ function Item(
   const { description, changes, count } = props;
   const SItem = Root;
 
-  return (
-    <SItem render={Flex} tag='li' gap={2} alignItems='center'>
+  return sstyled(styles)(
+    <SItem render={Flex} tag='li'>
       <CheckM aria-hidden='true' />
       <Text size={200}>
         {changes && (
@@ -33,7 +34,7 @@ function Item(
         )}
         {description}
       </Text>
-    </SItem>
+    </SItem>,
   );
 }
 

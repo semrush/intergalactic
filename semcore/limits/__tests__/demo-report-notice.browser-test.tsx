@@ -21,6 +21,7 @@ const locators = {
   region: (page: Page) => page.getByRole('region'),
   closeButton: (page: Page) => page.getByRole('button', { name: 'Close notification' }),
   infoButton: (page: Page) => page.getByRole('button', { name: 'Cancellation details' }),
+  purchase: (page: Page) => page.locator('[data-ui-name="Limits.SeamlessPurchaseNotice"]'),
 };
 
 const getOverflow = (locator: ReturnType<Page['locator']>) =>
@@ -43,6 +44,26 @@ const countHandlerCalls = (page: Page) => {
   return calls;
 };
 
+/** Seamless purchase message is checked in both states: processing has its own markup with a spinner. */
+const purchaseStates = [
+  { spnState: 'default', tags: ['@tooltip', '@description-tooltip'] },
+  { spnState: 'processing', tags: ['@spin'] },
+] as const;
+
+const purchaseInDemoReport = (spnState: string) => ({ ...demoReportProps, spnPrice: '$100', spnName: 'SuperApp', spnState });
+
+/** Stops the Spin animation at a fixed frame so processing snapshots are stable, as in spin.browser-test. */
+const pauseSpinner = (page: Page) =>
+  page.addStyleTag({
+    content: `
+      [data-ui-name="Spin"],
+      [data-ui-name="Spin"] circle {
+        animation-delay: -1s !important;
+        animation-play-state: paused !important;
+      }
+    `,
+  });
+
 /* =====================================================
 @visual
 Visual states, hover and focus styles, paddings, margins, and snapshots.
@@ -62,11 +83,24 @@ test.describe(`${TAG.VISUAL}`, () => {
       });
     });
   });
+
+  test.describe('Seamless purchase in the demo report notice', () => {
+    purchaseStates.forEach(({ spnState, tags }) => {
+      test(`Verify demo report notice with seamless purchase state=${spnState}`, {
+        tag: [TAG.PRIORITY_HIGH, ...DEMO_REPORT_TAGS, ...tags],
+      }, async ({ page }) => {
+        await loadPage(page, DEMO_REPORT_NOTICE, 'en', purchaseInDemoReport(spnState));
+        await pauseSpinner(page);
+        await expect(locators.stand(page)).toHaveScreenshot(`demo-report-purchase-${spnState}.png`);
+      });
+    });
+  });
 });
 
 /* =====================================================
 @functional
-Functional behavior, interactions, and states.
+Keyboard and mouse interactions - no snapshots here.
+We verify states, visibility, and attributes.
 ===================================================== */
 test.describe(`${TAG.FUNCTIONAL}`, () => {
   test.describe('Demo report notice', () => {
@@ -127,15 +161,33 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
       expect(description.width).toBeLessThanOrEqual(700);
     });
   });
-});
 
-/* =====================================================
-@keyboard
-Keyboard navigation and focus management.
-===================================================== */
-test.describe(`${TAG.KEYBOARD}`, () => {
+  test.describe('Seamless purchase in the demo report notice', () => {
+    purchaseStates.forEach(({ spnState, tags }) => {
+      test(`Verify seamless purchase state=${spnState}: 16px under the actions, no own paddings`, {
+        tag: [TAG.PRIORITY_HIGH, ...DEMO_REPORT_TAGS, ...tags],
+      }, async ({ page }) => {
+        await loadPage(page, DEMO_REPORT_NOTICE, 'en', purchaseInDemoReport(spnState));
+        const region = await getBox(locators.region(page));
+        const block = await getBox(locators.purchase(page));
+        const cta = await getBox(page.getByRole('button', { name: 'Start free 7-day trial' }));
+        const firstLine = await getBox(locators.purchase(page).locator(':scope > p').first());
+
+        await test.step('Verify 16px between the CTA and the first line, aligned with the CTA', async () => {
+          expect(firstLine.y - (cta.y + cta.height)).toBe(16);
+          expect(firstLine.x).toBe(cta.x);
+        });
+
+        await test.step('Verify no own paddings, 16px to the bottom of the notice', async () => {
+          await expect(locators.purchase(page)).toHaveCSS('padding', '0px');
+          expect(region.y + region.height - (block.y + block.height)).toBe(16);
+        });
+      });
+    });
+  });
+
   test('Verify cancellation details open to the right of the trigger', {
-    tag: [TAG.PRIORITY_LOW, ...DEMO_REPORT_TAGS],
+    tag: [TAG.PRIORITY_LOW, TAG.KEYBOARD, ...DEMO_REPORT_TAGS],
   }, async ({ page }) => {
     await loadPage(page, DEMO_REPORT_NOTICE, 'en', {
       ...demoReportProps,
@@ -153,7 +205,7 @@ test.describe(`${TAG.KEYBOARD}`, () => {
   });
 
   test('Verify back button shows its label as a hint on hover and focus', {
-    tag: [TAG.PRIORITY_MEDIUM, ...DEMO_REPORT_TAGS],
+    tag: [TAG.PRIORITY_MEDIUM, TAG.KEYBOARD, TAG.MOUSE, ...DEMO_REPORT_TAGS],
   }, async ({ page }) => {
     await loadPage(page, DEMO_REPORT_NOTICE, 'en', { ...demoReportProps, backLabel: 'Go back to Projects' });
     const back = page.getByRole('button', { name: 'Go back to Projects' });
@@ -175,7 +227,7 @@ test.describe(`${TAG.KEYBOARD}`, () => {
   });
 
   test('Verify back button is first in tab order and works with Enter', {
-    tag: [TAG.PRIORITY_HIGH, ...DEMO_REPORT_TAGS],
+    tag: [TAG.PRIORITY_HIGH, TAG.KEYBOARD, ...DEMO_REPORT_TAGS],
   }, async ({ page }) => {
     await loadPage(page, DEMO_REPORT_NOTICE, 'en', { ...demoReportProps, showBeforeActions: true });
     const calls = countHandlerCalls(page);
@@ -190,15 +242,9 @@ test.describe(`${TAG.KEYBOARD}`, () => {
     await page.keyboard.press('Enter');
     await expect.poll(() => calls.count).toBe(1);
   });
-});
 
-/* =====================================================
-@accessibility
-Roles, names and ARIA attributes.
-===================================================== */
-test.describe(`${TAG.ACCESSIBILITY}`, () => {
   test('Verify demo report notice region, its name and back button', {
-    tag: [TAG.PRIORITY_HIGH, ...DEMO_REPORT_TAGS],
+    tag: [TAG.PRIORITY_HIGH, TAG.ACCESSIBILITY, ...DEMO_REPORT_TAGS],
   }, async ({ page }) => {
     await loadPage(page, DEMO_REPORT_NOTICE, 'en', demoReportProps);
 
@@ -210,7 +256,7 @@ test.describe(`${TAG.ACCESSIBILITY}`, () => {
   });
 
   test('Verify demo report notice has no live region and no close button', {
-    tag: [TAG.PRIORITY_MEDIUM, ...DEMO_REPORT_TAGS],
+    tag: [TAG.PRIORITY_MEDIUM, TAG.ACCESSIBILITY, ...DEMO_REPORT_TAGS],
   }, async ({ page }) => {
     await loadPage(page, DEMO_REPORT_NOTICE, 'en', { ...demoReportProps, secondaryCta: 'link', showTrustLine: true });
 
