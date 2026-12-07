@@ -6,3 +6,4 @@ export type { NSLimitsDropdownNotice as DropdownNotice } from './components/Drop
 export type { NSLimitsOverlay as Overlay } from './components/Overlay/Overlay.type';
 
 export type { NSLimitsTierCards as TierCards } from './inner-components/TierCards/Cards.type';
+export type { NSLimitsActions as Actions } from './inner-components/Actions/Actions.type';

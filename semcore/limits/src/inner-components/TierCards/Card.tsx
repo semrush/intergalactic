@@ -35,6 +35,7 @@ class CardRoot extends Component<
         accent={theme === 'accent'}
         role='group'
         aria-labelledby={nameId}
+        __excludeProps={['title']}
       >
         {promoLabel && (<SPromoLabel size={100} medium>{promoLabel}</SPromoLabel>)}
         <Flex alignItems='baseline' gap={2} flexWrap>

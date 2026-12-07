@@ -10,11 +10,11 @@ type InfoCardsType = {
 
   basicTitle: string;
   basicPrice: NSLimits.TierCards.Card.BaseProps['price'];
-  basicPromoLabel?: NSLimits.TierCards.Card.BaseProps['promoLabel'];
+  basicPromoLabel: NSLimits.TierCards.Card.BaseProps['promoLabel'];
 
   guruTitle: string;
   guruPrice: NSLimits.TierCards.Card.BaseProps['price'];
-  guruPromoLabel?: NSLimits.TierCards.Card.BaseProps['promoLabel'];
+  guruPromoLabel: NSLimits.TierCards.Card.BaseProps['promoLabel'];
 
   basicFeaturesCount: number;
   guruFeaturesCount: number;
@@ -26,6 +26,7 @@ type ActionCardsType = InfoCardsType & ActionsProps;
 const defaultsInfo: InfoCardsType = {
   basicTitle: 'Basic',
   basicPrice: { value: '$99', period: 'mo' },
+  basicPromoLabel: 'Billed today',
   guruTitle: 'Guru',
   guruPrice: { value: '$200', period: 'mo' },
   guruPromoLabel: 'Best for you',
@@ -38,6 +39,7 @@ const defaultsInfo: InfoCardsType = {
 const defaultActions: ActionCardsType = {
   ...defaultsInfo,
   primaryCtaText: 'Start free 7-day trial',
+  primaryViewType: 'button',
   secondaryCtaText: 'Get Basic',
   secondaryViewType: 'button',
 };
@@ -89,6 +91,20 @@ class ActionCards extends ArgsHelper<'cards', ActionCardsType, NSLimits.TierCard
   public override readonly defaultShow = true;
 
   public override getProps(args: Args<ActionCardsType, 'cards'>): NSLimits.TierCards.Card.ActionCard[] | undefined {
+    let primaryCta: NSLimits.Actions.BaseCta = { text: args.cards_primaryCtaText, action: fn() };
+
+    if (args.cards_primaryViewType === 'buttonLink') {
+      primaryCta = { text: args.cards_primaryCtaText, viewType: 'button', href: '#' };
+    }
+
+    let secondaryCta: NSLimits.Actions.BaseCta = { text: args.cards_secondaryCtaText, action: fn() };
+
+    if (args.cards_secondaryViewType === 'link') {
+      secondaryCta = { text: args.cards_secondaryCtaText, viewType: 'link', href: '#' };
+    } else if (args.cards_secondaryViewType === 'buttonLink') {
+      secondaryCta = { text: args.cards_secondaryCtaText, viewType: 'button', href: '#' };
+    }
+
     const basicCard: NSLimits.TierCards.Card.ActionCard = {
       title: args.cards_basicTitle,
       price: args.cards_basicPrice,
@@ -96,7 +112,7 @@ class ActionCards extends ArgsHelper<'cards', ActionCardsType, NSLimits.TierCard
       items: featureDefaults.features.map((fItem) => {
         return { count: fItem.changes![0], description: fItem.description };
       }).slice(0, args.cards_basicFeaturesCount),
-      cta: { text: args.cards_secondaryCtaText, action: fn() },
+      cta: secondaryCta,
     };
 
     const guruCard: NSLimits.TierCards.Card.ActionCard = {
@@ -107,7 +123,7 @@ class ActionCards extends ArgsHelper<'cards', ActionCardsType, NSLimits.TierCard
       items: featureDefaults.features.map((fItem) => {
         return { count: fItem.changes![1], description: fItem.description };
       }).slice(0, args.cards_guruFeaturesCount),
-      cta: { text: args.cards_primaryCtaText, action: fn() },
+      cta: primaryCta,
     };
 
     if (args.cards_cardsViewType === 'both') {
@@ -126,6 +142,14 @@ class ActionCards extends ArgsHelper<'cards', ActionCardsType, NSLimits.TierCard
       cards_cardsViewType: { control: { type: 'select' }, options: ['both', 'guru', 'base'] },
       cards_basicFeaturesCount: { control: { type: 'number', min: 1, max: 8 } },
       cards_guruFeaturesCount: { control: { type: 'number', min: 1, max: 8 } },
+      cards_secondaryViewType: {
+        control: { type: 'select' },
+        options: ['button', 'buttonLink'],
+      },
+      cards_primaryViewType: {
+        control: { type: 'select' },
+        options: ['button', 'buttonLink'],
+      },
     };
   }
 }

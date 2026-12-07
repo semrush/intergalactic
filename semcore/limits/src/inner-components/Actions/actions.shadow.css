@@ -2,3 +2,8 @@ SContainer {
   gap: var(--intergalactic-spacing-4x, 16px);
   align-items: center;
 }
+
+SLink, SButton {
+  margin-top: auto;
+  width: fit-content;
+}
