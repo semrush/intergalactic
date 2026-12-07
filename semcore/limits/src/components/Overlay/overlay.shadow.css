@@ -1,23 +1,25 @@
 SOverlay {
-  width: 100%;
-  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
   backdrop-filter: blur(10px);
+  padding: var(--intergalactic-spacing-5x, 20px);
 }
 
 SContent {
   width: 100%;
   flex-direction: column;
   gap: var(--intergalactic-spacing-4x, 16px);
-  padding: var(--intergalactic-spacing-5x, 20px);
+  max-width: 620px;
   align-items: center;
 }
 
 SContentHeader {
-  max-width: 620px;
   flex-direction: column;
   gap: var(--intergalactic-spacing-3x, 12px);
 }

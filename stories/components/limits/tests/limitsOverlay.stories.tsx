@@ -21,7 +21,7 @@ const dataArea = AreaMockData.Default;
 const dataLine = LineMockData.Default;
 
 const BoxOverlay = (Story: any) => (
-  <Box position='relative' w='100%'>
+  <Box position='relative' p={5}>
     <Chart.Area
       groupKey='time'
       data={dataArea}
@@ -39,9 +39,7 @@ const BoxOverlay = (Story: any) => (
       yTicksCount={4}
       aria-label='Area chart'
     />
-    <Box position='absolute' inset='-20px'>
-      <Story />
-    </Box>
+    <Story />
   </Box>
 );
 
