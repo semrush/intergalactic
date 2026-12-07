@@ -12,8 +12,7 @@ type Args = typeof defaults & ReturnType<typeof actions.getArgs> & ReturnType<ty
 
 export const defaultListProps: Args = { ...defaults, ...ArgsHelper.argsFor([actions, features, usage, trustLine]) };
 
-function Demo(args: Partial<Args>) {
-  const props: Args = { ...defaultListProps, ...args };
+function Demo(props: Args) {
   const usageProps = usage.getProps(props);
   const trustLineProps = trustLine.getProps(props);
   const featuresProps = features.getProps(props) ?? [];
@@ -33,5 +32,7 @@ function Demo(args: Partial<Args>) {
     />
   );
 }
+
+Demo.defaultProps = defaultListProps;
 
 export default Demo;

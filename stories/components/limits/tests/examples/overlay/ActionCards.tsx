@@ -9,8 +9,7 @@ type Args = typeof defaults & ReturnType<typeof actionCards.getArgs>;
 
 export const defaultActionCardsProps: Args = { ...defaults, ...ArgsHelper.argsFor([actionCards]) };
 
-function Demo(args: Partial<Args>) {
-  const props: Args = { ...defaultActionCardsProps, ...args };
+function Demo(props: Args) {
   const cardsProps = actionCards.getProps(props) ?? [];
 
   return (
@@ -23,5 +22,7 @@ function Demo(args: Partial<Args>) {
     />
   );
 }
+
+Demo.defaultProps = defaultActionCardsProps;
 
 export default Demo;

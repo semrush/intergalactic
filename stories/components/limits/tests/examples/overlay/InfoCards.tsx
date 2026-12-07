@@ -11,8 +11,7 @@ type Args = typeof defaults & ReturnType<typeof actions.getArgs> & ReturnType<ty
 
 export const defaultInfoCardsProps: Args = { ...defaults, ...ArgsHelper.argsFor([infoCards, actions, trustLine]) };
 
-function Demo(args: Partial<Args>) {
-  const props: Args = { ...defaultInfoCardsProps, ...args };
+function Demo(props: Args) {
   const trustLineProps = trustLine.getProps(props);
   const cardsProps = infoCards.getProps(props) ?? [];
   const cta = actions.getProps(props);
@@ -30,5 +29,7 @@ function Demo(args: Partial<Args>) {
     />
   );
 }
+
+Demo.defaultProps = defaultInfoCardsProps;
 
 export default Demo;
