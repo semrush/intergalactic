@@ -64,49 +64,45 @@ class ModalRoot extends Component<NSLimitsModal.Props> {
     const advanced = hasCards ? null : advancedSteps ?? advancedImage ?? advancedCustom;
 
     return sstyled(styles)(
-      <SModal render={UiKitModal}>
-        <UiKitModal.Overlay>
-          <UiKitModal.Window p={0}>
-            <SModalGrid sh:withAdvanced={Boolean(advanced)}>
-              <SModalContent pb={6}>
-                {usage && <SContentUsageMeter locale={locale} {...usage} withMeterIndicator={true} />}
-                <UiKitModal.Title mb={4} mr={0}>{title}</UiKitModal.Title>
-                <Text size={300}>{description}</Text>
+      <SModal render={UiKitModal} p={0}>
+        <SModalGrid sh:withAdvanced={Boolean(advanced)}>
+          <SModalContent pb={6}>
+            {usage && <SContentUsageMeter locale={locale} {...usage} withMeterIndicator={true} />}
+            <UiKitModal.Title mb={4} mr={0}>{title}</UiKitModal.Title>
+            <Text size={300}>{description}</Text>
 
-                {hasCards
-                  ? (
-                      <Flex gap={3} mt={4}>
-                        {cards?.map((card) => <Card key={card.title} flex='1 1 200px' {...card} />)}
-                      </Flex>
-                    )
-                  : features?.length ? <Card.List items={features} mt={4} /> : null}
-              </SModalContent>
-              {Boolean(advanced) && (
-                <SModalAdvanced>
-                  {this.renderAdvanced()}
+            {hasCards
+              ? (
+                  <Flex gap={3} mt={4}>
+                    {cards?.map((card) => <Card key={card.title} flex='1 1 200px' {...card} />)}
+                  </Flex>
+                )
+              : features?.length ? <Card.List items={features} mt={4} /> : null}
+          </SModalContent>
+          {Boolean(advanced) && (
+            <SModalAdvanced>
+              {this.renderAdvanced()}
 
-                  <SModalFooter />
-                </SModalAdvanced>
+              <SModalFooter />
+            </SModalAdvanced>
+          )}
+
+          {!hasActionCards && primaryCta && (
+            <SModalActions>
+              {primaryCta && (
+                <Actions primaryCta={primaryCta} secondaryCta={secondaryCta} size='l' />
               )}
+              {trustLine && <TrustLine locale={locale} {...(typeof trustLine === 'object' ? trustLine : {})} />}
+              {trustLine && additionalLink && (<Divider orientation='vertical' hMin={0} />)}
+              {additionalLink && <Link href={additionalLink.href} size={200}>{additionalLink.text}</Link>}
+            </SModalActions>
+          )}
 
-              {!hasActionCards && primaryCta && (
-                <SModalActions>
-                  {primaryCta && (
-                    <Actions primaryCta={primaryCta} secondaryCta={secondaryCta} size='l' />
-                  )}
-                  {trustLine && <TrustLine locale={locale} {...(typeof trustLine === 'object' ? trustLine : {})} />}
-                  {trustLine && additionalLink && (<Divider orientation='vertical' hMin={0} />)}
-                  {additionalLink && <Link href={additionalLink.href} size={200}>{additionalLink.text}</Link>}
-                </SModalActions>
-              )}
+          {!advanced && (
+            <SModalFooter />
+          )}
 
-              {!advanced && (
-                <SModalFooter />
-              )}
-
-            </SModalGrid>
-          </UiKitModal.Window>
-        </UiKitModal.Overlay>
+        </SModalGrid>
       </SModal>,
     );
   }

@@ -1,6 +1,7 @@
 import { Flex, Box } from '@semcore/base-components';
 import type { Intergalactic } from '@semcore/core';
 import { sstyled, createBaseComponent } from '@semcore/core';
+import { useUID } from '@semcore/core/lib/utils/uniqueID';
 import { Text } from '@semcore/typography';
 import React from 'react';
 
@@ -36,14 +37,20 @@ function Item(props: NSLimitsSteps.Item.Props) {
 
 function Steps(
   props: Intergalactic.InternalTypings.InferComponentProps<NSLimitsSteps.Component>,
-  ref: React.Ref<HTMLDivElement>,
 ) {
   const { title, normal, current, selected } = props;
   const SWrap = Flex;
+  const stepsId = useUID();
 
   return (
-    <SWrap direction='column' gap={6}>
-      <Text size={400} semibold={true}>
+    <SWrap
+      tag='section'
+      direction='column'
+      gap={6}
+      data-ui-name='Limits.Steps'
+      aria-labelledby={stepsId}
+    >
+      <Text size={400} semibold={true} id={stepsId}>
         {title}
       </Text>
       <Flex tag='ol' direction='column' gap={3} wMax='100%' p={0} m={0}>
@@ -65,6 +72,5 @@ function Steps(
     </SWrap>
   );
 }
-Steps.displyaName = 'Limits.Steps';
 
 export default createBaseComponent<NSLimitsSteps.Component>(Steps);
