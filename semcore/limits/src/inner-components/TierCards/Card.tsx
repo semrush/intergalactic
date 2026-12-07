@@ -49,7 +49,7 @@ class CardRoot extends Component<
         </Flex>
         <Card.List items={items} />
 
-        {cta && (<Action {...cta} use={use} size='l' />)}
+        {cta && (<Action {...cta} use={use} size='l' mt='auto' />)}
 
         {includeSPN && (
           <Flex direction='column' alignItems='flex-start' gap={3} mt='auto' pt={2}>
