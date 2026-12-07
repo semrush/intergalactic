@@ -134,11 +134,13 @@ export abstract class Component<
 
 // eslint-disable-next-line @typescript-eslint/no-namespace
 export namespace Intergalactic {
-  type ReactFCProps<C extends React.FC> = C extends React.FC<infer Props> ? Omit<Props, 'tag'> : {};
+  type ReactFCProps<C extends React.FC> = C extends React.FC<infer Props>
+    ? InternalTypings.EfficientOmit<Props, 'tag' | ShadowModifierKey>
+    : {};
   type ReactComponentProps<C extends React.ComponentClass> = C extends React.ComponentClass<
     infer Props
   >
-    ? Omit<Props, 'tag'>
+    ? InternalTypings.EfficientOmit<Props, 'tag' | ShadowModifierKey>
     : never;
   type ReactFCLike = (props: any) => any;
   type ReactFCLikeProps<C extends ReactFCLike> = C extends (props: infer Props) => any ? Props : {};
@@ -211,7 +213,7 @@ export namespace Intergalactic {
 
     export type InferComponentProps<
       Component extends ReactFCLike,
-    > = Omit<IRootComponentProps & ReactFCLikeProps<Component>, 'tag'>;
+    > = IRootComponentProps & EfficientOmit<ReactFCLikeProps<Component>, 'tag' | ShadowModifierKey>;
 
     export type InferChildComponentProps<
       Component extends ReactFCLike,
@@ -303,6 +305,7 @@ export namespace Intergalactic {
         AdditionalContext
       >;
       inert?: '' | boolean;
+      [key: ShadowModifierKey]: string | number | boolean | undefined;
     } & ComponentBasicProps<Tag extends [ComponentTag, keyof JSX.IntrinsicElements] ? Tag[0] : Tag, Instance> &
     MergeProps<
       EfficientOmit<Props, 'tag' | 'children'>,

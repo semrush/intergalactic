@@ -3,6 +3,7 @@ import type { WithI18nEnhanceProps } from '@semcore/core/lib/utils/enhances/i18n
 
 import type { NSLimitsActions } from '../../inner-components/Actions/Actions.type';
 import type { NSLimitsTierCards } from '../../inner-components/TierCards/Cards.type';
+import type { NSLimitsTrustLine } from '../../inner-components/TrustLine/TrustLine.type';
 import type { NSLimitsUsageMeter } from '../../inner-components/UsageMeter/UsageMeter.type';
 import type { HeadingLevel } from '../../utils';
 
@@ -14,16 +15,27 @@ declare namespace NSLimitsOverlay {
      */
     usage?: NSLimitsUsageMeter.Props;
     cards?: never;
+    /**
+     * Shows the "Cancel anytime" line under the actions. Pass an object to customize it, e.g. add a tooltip description
+     * @default false
+     */
+    trustLine?: boolean | NSLimitsTrustLine.Props;
   };
   type InfoCards = NSLimitsActions.Cta & {
     cards: NSLimitsTierCards.Card.InfoCard[];
     usage?: never;
     features?: never;
+    /**
+     * Shows the "Cancel anytime" line under the actions. Pass an object to customize it, e.g. add a tooltip description
+     * @default false
+     */
+    trustLine?: boolean | NSLimitsTrustLine.Props;
   };
   type ActionCards = Partial<Record<keyof NSLimitsActions.Cta, never>> & {
     cards: NSLimitsTierCards.Card.ActionCard[];
     usage?: never;
     features?: never;
+    trustLine?: never;
   };
 
   type Props = WithI18nEnhanceProps & {
