@@ -4,7 +4,7 @@ import { fn } from 'storybook/test';
 import type { Args } from '../../../utils/ArgsHelper';
 import { ArgsHelper } from '../../../utils/ArgsHelper';
 
-type ActionsProps = {
+export type ActionsProps = {
   primaryCtaText: string;
   secondaryCtaText: string;
   secondaryViewType: 'buttonLink' | 'link' | 'button';

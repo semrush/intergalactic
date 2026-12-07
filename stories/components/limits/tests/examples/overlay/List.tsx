@@ -12,7 +12,7 @@ type Args = typeof defaults & ReturnType<typeof actions.getArgs> & ReturnType<ty
 function Demo(props: Args) {
   const usageProps = usage.getProps(props);
   const trustLineProps = trustLine.getProps(props);
-  const featuresProps = features.getProps(props);
+  const featuresProps = features.getProps(props) ?? [];
   const cta = actions.getProps(props);
 
   return (
