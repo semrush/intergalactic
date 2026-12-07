@@ -145,13 +145,6 @@ class Feedback extends React.PureComponent<FeedbackProps> {
         </Box>
         <FeedbackForm.Notice
           hidden={status === 'failed'}
-          text={(
-            <>
-              You can also send us an email to
-              {' '}
-              <Link>some.team@domain.com</Link>
-            </>
-          )}
         />
         <FeedbackForm.Notice hidden={status !== 'failed'} theme='danger' text='Your message has not been sent.' />
       </FeedbackForm>
