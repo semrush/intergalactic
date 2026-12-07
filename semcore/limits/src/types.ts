@@ -4,3 +4,5 @@ export type { NSSeamlessPurchaseNotice as SeamlessPurchaseNotice } from './compo
 export type { NSLimitsDropdownContent as DropdownContent } from './components/Dropdown/Content/DropdownContent.type';
 export type { NSLimitsDropdownNotice as DropdownNotice } from './components/Dropdown/Notice/DropdownNotice.type';
 export type { NSLimitsOverlay as Overlay } from './components/Overlay/Overlay.type';
+
+export type { NSLimitsTierCards as TierCards } from './inner-components/TierCards/Cards.type';

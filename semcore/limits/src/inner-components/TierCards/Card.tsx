@@ -32,13 +32,9 @@ class CardRoot extends Component<
     return sstyled(styles)(
       <SCard
         render={Flex}
-        direction='column'
-        gap={4}
-        p={4}
         accent={theme === 'accent'}
         role='group'
         aria-labelledby={nameId}
-        w={270}
       >
         {promoLabel && (<SPromoLabel size={100} medium>{promoLabel}</SPromoLabel>)}
         <Flex alignItems='baseline' gap={2} flexWrap>

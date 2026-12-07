@@ -2,8 +2,9 @@ SCardContainer {
   margin-top: var(--intergalactic-spacing-2x, 8px);
   gap: var(--intergalactic-spacing-4x, 16px);
   width: 100%;
-  flex-wrap: wrap;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 304px), 304px));
+  grid-auto-rows: 1fr;
   justify-content: center;
 }
 
@@ -11,6 +12,10 @@ SCard {
   position: relative;
   border: 1px solid var(--intergalactic-border-secondary, oklch(0.324 0.077 242.1 / 0.079));
   border-radius: var(--intergalactic-surface-rounded, 8px);
+
+  padding: var(--intergalactic-spacing-4x, 16px);
+  flex-direction: column;
+  gap: var(--intergalactic-spacing-4x, 16px);
 
   STierPrice {
     align-items: baseline;

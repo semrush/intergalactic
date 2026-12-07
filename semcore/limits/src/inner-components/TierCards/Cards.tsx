@@ -1,4 +1,4 @@
-import { Flex } from '@semcore/base-components';
+import { Box } from '@semcore/base-components';
 import { createComponent, Root, sstyled, Component } from '@semcore/core';
 import React from 'react';
 
@@ -12,12 +12,10 @@ class CardsRoot extends Component<NSLimitsTierCards.Cards.Props> {
 
   render() {
     const { cards, headingLevel } = this.asProps;
-    const SCardContainer = Root;
+    const SCardContainer = Box;
 
     return sstyled(styles)(
-      <SCardContainer
-        render={Flex}
-      >
+      <SCardContainer>
         {cards.map((card) => {
           return (<Card key={card.title} {...card} headingLevel={headingLevel} />);
         })}

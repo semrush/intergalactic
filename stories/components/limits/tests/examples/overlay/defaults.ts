@@ -9,16 +9,13 @@ export const actions = {
 export const defaults = {
   title: 'Title',
   description: 'Description, refer to the UX Copy page for the guidelines',
-  headingLevel: 3,
+  headingLevel: 3 as const,
   locale: 'en',
-  trustLine: true,
-  ...actions,
-} satisfies Omit<NSLimits.Overlay.Props, 'features' | 'cards'>;
+};
 
 /** Optional parts of the footer: the secondary CTA view and the tooltip of the trust line. */
 export const footerOptions = {
   secondaryCtaView: 'button' as 'button' | 'link',
-  trustLineDescription: '',
 };
 
 export const getSecondaryCta = (view: 'button' | 'link', cta: { text: string; action: (event: React.SyntheticEvent) => void }) =>

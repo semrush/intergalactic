@@ -1,23 +1,17 @@
 import { LimitsOverlay } from '@semcore/limits';
-import { Box } from '@semcore/ui/base-components';
 import React from 'react';
 
-import { actions, cards, cardsOptions, defaults, footerOptions, getSecondaryCta, getTrustLine, layoutOptions } from './defaults';
+import type { defaults } from './defaults';
+import { actions } from '../../../__mocks__/actions';
+import { cards } from '../../../__mocks__/cards';
+import { trustLine } from '../../../__mocks__/trustLine';
 
-type Args = typeof defaults & typeof actions & typeof cards & typeof cardsOptions & typeof footerOptions & typeof layoutOptions;
+type Args = typeof defaults & ReturnType<typeof actions.getArgs> & ReturnType<typeof cards.getArgs> & ReturnType<typeof trustLine.getArgs>;
 
 function Demo(props: Args) {
-  const basic = {
-    ...props.basicCard,
-    items: props.basicCard.items.slice(0, props.itemsCount),
-    promoLabel: props.basicPromoLabel || undefined,
-  };
-  const guru = {
-    ...props.guruCard,
-    items: props.guruCard.items.slice(0, props.itemsCount),
-    promoLabel: props.guruPromoLabel || undefined,
-  };
-  const cards = props.cardsCount === 1 ? [guru] : [basic, guru];
+  const trustLineProps = trustLine.getProps(props);
+  const cardsProps = cards.getProps(props);
+  const cta = actions.getProps(props);
 
   return (
     <LimitsOverlay
@@ -25,14 +19,12 @@ function Demo(props: Args) {
       description={props.description}
       headingLevel={props.headingLevel}
       locale={props.locale}
-      trustLine={getTrustLine(props.trustLine, props.trustLineDescription)}
-      cards={cards}
-      primaryCta={props.primaryCta}
-      secondaryCta={getSecondaryCta(props.secondaryCtaView, props.secondaryCta)}
+      trustLine={trustLineProps}
+      cards={cardsProps}
+      primaryCta={cta.primaryCta}
+      secondaryCta={cta.secondaryCta}
     />
   );
 }
-
-Demo.defaultProps = { ...defaults, ...actions, ...cards, ...cardsOptions, ...footerOptions, ...layoutOptions };
 
 export default Demo;
