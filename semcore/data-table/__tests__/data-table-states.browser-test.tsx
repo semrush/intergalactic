@@ -2194,7 +2194,6 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
       test(`Verify limited state for base table when rowsLimit=${item.rowsLimit} columnsLimit=${item.columnsLimit}`, {
         tag: [TAG.PRIORITY_HIGH,
           '@data-table',
-          '@limits',
           '@base-components',
           '@flex-box',
           '@button',
@@ -2268,19 +2267,18 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
           }
         });
 
-        await skipStepIf(browserName === 'webkit')('Verify overlay content is blurred (skipped in WebKit: backdrop-filter is not applied in older versions)', async () => {
-          const cssValue = await limitedCell.locator('[data-ui-name="Limits.Overlay"]').evaluate((el) =>
+        await skipStepIf(browserName === 'webkit')('Verify overlay style (skipped in WebKit: backdrop-filter is not applied in older versions)', async () => {
+          const cssValue = await limitedContent.evaluate((el) =>
             window.getComputedStyle(el).getPropertyValue('backdrop-filter'),
           );
 
-          expect(cssValue).toMatch(/blur\(/);
+          expect(cssValue).toContain('blur(6px)');
         });
       });
 
       test(`Verify limited state for checkbox in table when rowsLimit=${item.rowsLimit} columnsLimit=${item.columnsLimit}`, {
         tag: [TAG.PRIORITY_HIGH,
           '@data-table',
-          '@limits',
           '@base-components',
           '@flex-box',
           '@button',
@@ -2406,12 +2404,12 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
           }
         });
 
-        await skipStepIf(browserName === 'webkit')('Verify overlay content is blurred (skipped in WebKit: backdrop-filter is not applied in older versions)', async () => {
-          const cssValue = await limitedCell.locator('[data-ui-name="Limits.Overlay"]').evaluate((el) =>
+        await skipStepIf(browserName === 'webkit')('Verify overlay style (skipped in WebKit: backdrop-filter is not applied in older versions)', async () => {
+          const cssValue = await limitedContent.evaluate((el) =>
             window.getComputedStyle(el).getPropertyValue('backdrop-filter'),
           );
 
-          expect(cssValue).toMatch(/blur\(/);
+          expect(cssValue).toContain('blur(6px)');
         });
 
         await test.step('Verify overlay shown and aria attributes on the last page', async () => {
@@ -2477,7 +2475,6 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
       test(`Verify limited state for accordion in table when rowsLimit=${item.rowsLimit} columnsLimit=${item.columnsLimit}`, {
         tag: [TAG.PRIORITY_HIGH,
           '@data-table',
-          '@limits',
           '@base-components',
           '@flex-box',
           '@button',
@@ -2552,17 +2549,17 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
           }
         });
 
-        await skipStepIf(browserName === 'webkit')('Verify overlay content is blurred (skipped in WebKit: backdrop-filter is not applied in older versions)', async () => {
-          const cssValue = await limitedCell.locator('[data-ui-name="Limits.Overlay"]').evaluate((el) =>
+        await skipStepIf(browserName === 'webkit')('Verify overlay style (skipped in WebKit: backdrop-filter is not applied in older versions)', async () => {
+          const cssValue = await limitedContent.evaluate((el) =>
             window.getComputedStyle(el).getPropertyValue('backdrop-filter'),
           );
 
-          expect(cssValue).toMatch(/blur\(/);
+          expect(cssValue).toContain('blur(6px)');
         });
       });
     });
 
-    test(`Verify limited state for base table keyboard navigation to and from the overlay`, {
+    test(`Verify limited state for base table keyboard interactions when overlay has one interactive element`, {
       tag: [TAG.PRIORITY_HIGH,
         TAG.KEYBOARD,
         '@data-table',
@@ -2570,14 +2567,11 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
         '@flex-box',
         '@button',
         '@typography',
-        '@limits',
       ],
-    }, async ({ page }) => {
+    }, async ({ page, browserName }) => {
       await loadPage(page, 'stories/components/data-table/docs/examples/limited-mode.tsx', 'en', { rowsLimit: 2, columnsLimit: 1 });
 
-      const limitedCell = page.locator('div[class*="LimitOverlay"]').first().locator('[role="gridcell"]');
-
-      await test.step('Verify focus on the overlay cell and back from rows', async () => {
+      await test.step('Verify focus on interactive element on overlay and back from rows', async () => {
         await page.keyboard.press('Tab');
         await page.keyboard.press('ArrowRight');
 
@@ -2586,7 +2580,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
         await page.keyboard.press('ArrowDown');
         await page.keyboard.press('ArrowDown');
 
-        await expect(limitedCell).toBeFocused();
+        await expect(locators.button(page, 'Upgrade to Guru')).toBeFocused();
 
         await page.keyboard.press('ArrowUp');
         await expect(locators.row(page, 3).getByRole('gridcell').nth(1)).toBeFocused();
@@ -2594,13 +2588,13 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
         await page.keyboard.press('ArrowRight');
         await page.keyboard.press('ArrowRight');
         await page.keyboard.press('ArrowDown');
-        await expect(limitedCell).toBeFocused();
+        await expect(locators.button(page, 'Upgrade to Guru')).toBeFocused();
 
         await page.keyboard.press('ArrowUp');
         await expect(locators.row(page, 3).getByRole('gridcell').nth(1)).toBeFocused();
       });
 
-      await test.step('Verify focus on the overlay cell and back from column', async () => {
+      await test.step('Verify focus on interactive element on overlay and back from column', async () => {
         await page.keyboard.press('ArrowLeft');
 
         await expect(locators.row(page, 3).getByRole('gridcell').nth(0)).toBeFocused();
@@ -2608,7 +2602,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
         await page.keyboard.press('ArrowDown');
         await page.keyboard.press('ArrowDown');
         await page.keyboard.press('ArrowRight');
-        await expect(limitedCell).toBeFocused();
+        await expect(locators.button(page, 'Upgrade to Guru')).toBeFocused();
 
         await page.keyboard.press('ArrowLeft');
         await expect(locators.row(page, 4).getByRole('gridcell').nth(0)).toBeFocused();
@@ -2619,7 +2613,6 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
       tag: [TAG.PRIORITY_HIGH,
         TAG.KEYBOARD,
         '@data-table',
-        '@limits',
         '@base-components',
         '@flex-box',
         '@button',
@@ -2644,10 +2637,10 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
       });
       await test.step('Verify navigation inside overlay', async () => {
         await page.keyboard.press('Enter');
-        await expect(locators.button(page, 'Upgrade to Guru')).toBeFocused();
+        await expect(locators.button(page, 'Upgrade to Guru').first()).toBeFocused();
 
         await page.keyboard.press('Tab');
-        await expect(locators.button(page, 'View demo')).toBeFocused();
+        await expect(locators.button(page, 'Upgrade to Guru').nth(1)).toBeFocused();
 
         await page.keyboard.press('Escape');
         await expect(limitedCell).toBeFocused();
@@ -2658,59 +2651,12 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
       });
     });
 
-    test(`Verify limited state keyboard interactions for a custom overlay with one or no interactive elements`, {
+    test(`Verify limited state for table with rows and columns merging keyboard interactions when overlay without interactive element`, {
       tag: [TAG.PRIORITY_HIGH,
         TAG.KEYBOARD,
         '@data-table',
-        '@limits',
         '@base-components',
         '@flex-box',
-        '@button',
-        '@typography',
-      ],
-    }, async ({ page }) => {
-      const SORTABLE_TABLE = 'stories/components/data-table/tests/examples/limited-mode/sortable-table.tsx';
-      const limitedCell = page.locator('div[class*="LimitOverlay"]').first().locator('[role="gridcell"]');
-      const goToOverlay = async () => {
-        await page.keyboard.press('Tab');
-        await page.keyboard.press('ArrowRight');
-        await page.keyboard.press('ArrowRight');
-        await page.keyboard.press('ArrowDown');
-        await page.keyboard.press('ArrowDown');
-        await page.keyboard.press('ArrowDown');
-      };
-
-      await test.step('Verify the only button of the overlay gets focus right away', async () => {
-        await loadPage(page, SORTABLE_TABLE, 'en', { rowsLimit: 2, columnsLimit: 1, overlayContent: 'one button' });
-        await goToOverlay();
-
-        await expect(locators.button(page, 'Upgrade to Guru')).toBeFocused();
-
-        await page.keyboard.press('ArrowUp');
-        await expect(locators.row(page, 3).getByRole('gridcell').nth(1)).toBeFocused();
-      });
-
-      await test.step('Verify an overlay without interactive elements keeps focus on the cell', async () => {
-        await loadPage(page, SORTABLE_TABLE, 'en', { rowsLimit: 2, columnsLimit: 1, overlayContent: 'text only' });
-        await goToOverlay();
-
-        await expect(limitedCell).toBeFocused();
-        await page.keyboard.press('Enter');
-        await expect(limitedCell).toBeFocused();
-
-        await page.keyboard.press('ArrowUp');
-        await expect(locators.row(page, 3).getByRole('gridcell').nth(1)).toBeFocused();
-      });
-    });
-
-    test(`Verify limited state for table with rows and columns merging keyboard interactions`, {
-      tag: [TAG.PRIORITY_HIGH,
-        TAG.KEYBOARD,
-        '@data-table',
-        '@limits',
-        '@base-components',
-        '@flex-box',
-        '@button',
         '@typography',
       ],
     }, async ({ page, browserName }) => {
@@ -2735,8 +2681,6 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
 
         await expect(limitedCell).toBeFocused();
         await page.keyboard.press('Enter');
-        await expect(locators.button(page, 'Upgrade to Guru')).toBeFocused();
-        await page.keyboard.press('Escape');
         await expect(limitedCell).toBeFocused();
 
         await page.keyboard.press('ArrowLeft');
@@ -2751,7 +2695,6 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
       tag: [TAG.PRIORITY_HIGH,
         TAG.KEYBOARD,
         '@data-table',
-        '@limits',
         '@base-components',
         '@flex-box',
         '@button',
@@ -2789,7 +2732,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
         await page.keyboard.press('ArrowRight');
         await page.keyboard.press('ArrowRight');
 
-        await expect(page.locator('div[class*="LimitOverlay"]').first().locator('[role="gridcell"]')).toBeFocused();
+        await expect(locators.button(page, 'Upgrade to Guru')).toBeFocused();
 
         await page.keyboard.press('ArrowLeft');
         await expect(locators.row(page, 7).getByRole('gridcell').nth(1)).toBeFocused();

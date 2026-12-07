@@ -37,10 +37,7 @@ export const features = {
   ],
 } satisfies Pick<NSLimits.Overlay.Props, 'features'>;
 
-/**
- * Number of list items (1–8; the 7th item has a long text) and the stand width.
- * Without `w` the overlay fills the story decorator; with `w` it is rendered in a stand of that width, as in Figma (800 or 360).
- */
+/** Number of list items (1–8; the 7th item has a long text). */
 export const layoutOptions = {
   itemsCount: 4,
 };
