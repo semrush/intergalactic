@@ -1,12 +1,16 @@
 import { LimitsOverlay } from '@semcore/limits';
 import React from 'react';
 
-import type { defaults } from './defaults';
+import { defaults } from './defaults';
+import { ArgsHelper } from '../../../../../utils/ArgsHelper';
 import { actionCards } from '../../../__mocks__/cards';
 
 type Args = typeof defaults & ReturnType<typeof actionCards.getArgs>;
 
-function Demo(props: Args) {
+export const defaultActionCardsProps: Args = { ...defaults, ...ArgsHelper.argsFor([actionCards]) };
+
+function Demo(args: Partial<Args>) {
+  const props: Args = { ...defaultActionCardsProps, ...args };
   const cardsProps = actionCards.getProps(props) ?? [];
 
   return (
