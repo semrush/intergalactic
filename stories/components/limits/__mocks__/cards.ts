@@ -80,7 +80,7 @@ class InfoCards extends ArgsHelper<'cards', InfoCardsType, NSLimits.TierCards.Ca
 
   protected extendedArgTypes(): Partial<Record<keyof Args<InfoCardsType, 'cards'>, any>> {
     return {
-      cards_cardsViewType: { control: { type: 'select' }, options: ['both', 'guru', 'base'] },
+      cards_cardsViewType: { control: { type: 'select' }, options: ['both', 'guru', 'basic'] },
       cards_basicFeaturesCount: { control: { type: 'number', min: 1, max: 8 } },
       cards_guruFeaturesCount: { control: { type: 'number', min: 1, max: 8 } },
     };

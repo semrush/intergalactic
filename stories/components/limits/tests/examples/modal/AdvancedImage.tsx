@@ -1,34 +1,39 @@
 import { LimitsModal } from '@semcore/limits';
-import { Box, Flex } from '@semcore/ui/base-components';
+import { Flex } from '@semcore/ui/base-components';
 import React from 'react';
 
-import type { additionalLink } from './defaults';
-import type { actions, defaults, features } from '../../../__mocks__/defaults';
-import type { defaults as usageDefaults } from '../usage/defaults';
+import type { additionalLink, defaults } from './defaults';
+import { actions } from '../../../__mocks__/actions';
+import { features } from '../../../__mocks__/features';
+import { trustLine } from '../../../__mocks__/trustLine';
+import { usage } from '../../../__mocks__/usage';
 
-type ListArgs = typeof defaults & typeof actions & typeof features & { usage: typeof usageDefaults } & typeof additionalLink;
+type ListArgs = typeof defaults & typeof additionalLink & ReturnType<typeof actions.getArgs> & ReturnType<typeof features.getArgs> & ReturnType<typeof usage.getArgs> & ReturnType<typeof trustLine.getArgs>;
 
-function Demo(args: ListArgs) {
+function Demo(props: ListArgs) {
+  const usageProps = usage.getProps(props);
+  const trustLineProps = trustLine.getProps(props);
+  const featuresProps = features.getProps(props) ?? [];
+  const cta = actions.getProps(props);
+
   return (
-    <Box p={3}>
-      <LimitsModal
-        visible={true}
-        title={args.title}
-        description={args.description}
-        locale={args.locale}
-        trustLine={args.trustLine}
-        primaryCta={args.primaryCta}
-        secondaryCta={args.secondaryCta}
-        features={args.features}
-        usage={args.usage}
-        additionalLink={args.additionalLink}
-        advancedImage={(
-          <Flex w='400px' h='150px' alignItems='center' justifyContent='center'>
-            Place for your custom image or message
-          </Flex>
-        )}
-      />
-    </Box>
+    <LimitsModal
+      visible={true}
+      title={props.title}
+      description={props.description}
+      locale={props.locale}
+      trustLine={trustLineProps}
+      primaryCta={cta.primaryCta}
+      secondaryCta={cta.secondaryCta}
+      features={featuresProps}
+      additionalLink={props.additionalLink}
+      usage={usageProps}
+      advancedImage={(
+        <Flex w='360px' h='260px' alignItems='center' justifyContent='center'>
+          Place for your custom image or message
+        </Flex>
+      )}
+    />
   );
 }
 

@@ -1,30 +1,30 @@
 import { LimitsModal } from '@semcore/limits';
-import { Box } from '@semcore/ui/base-components';
 import React from 'react';
 
-import type { additionalLink } from './defaults';
-import type { actions, defaults, cards, features } from '../../../__mocks__/defaults';
+import type { additionalLink, defaults } from './defaults';
+import { actions } from '../../../__mocks__/actions';
+import { infoCards } from '../../../__mocks__/cards';
+import { trustLine } from '../../../__mocks__/trustLine';
 
-type ListArgs = typeof defaults & typeof actions & typeof cards & typeof features & typeof additionalLink;
+type ListArgs = typeof defaults & typeof additionalLink & ReturnType<typeof actions.getArgs> & ReturnType<typeof infoCards.getArgs> & ReturnType<typeof trustLine.getArgs>;
 
-function Demo(args: ListArgs) {
+function Demo(props: ListArgs) {
+  const trustLineProps = trustLine.getProps(props);
+  const infoCardsProps = infoCards.getProps(props) ?? [];
+  const cta = actions.getProps(props);
+
   return (
-    <Box p={3}>
-      <LimitsModal
-        visible={true}
-        title={args.title}
-        description={args.description}
-        locale={args.locale}
-        trustLine={args.trustLine}
-        primaryCta={args.primaryCta}
-        secondaryCta={args.secondaryCta}
-        additionalLink={args.additionalLink}
-        cards={[
-          args.basicCard,
-          args.guruCard,
-        ]}
-      />
-    </Box>
+    <LimitsModal
+      visible={true}
+      title={props.title}
+      description={props.description}
+      locale={props.locale}
+      trustLine={trustLineProps}
+      primaryCta={cta.primaryCta}
+      secondaryCta={cta.secondaryCta}
+      additionalLink={props.additionalLink}
+      cards={infoCardsProps}
+    />
   );
 }
 
