@@ -3,7 +3,6 @@ import Button from '@semcore/button';
 import type { Intergalactic } from '@semcore/core';
 import { createComponent, Component, sstyled, Root } from '@semcore/core';
 import MailSent from '@semcore/illustration/MailSent';
-import Link from '@semcore/link';
 import { NoticeSmart } from '@semcore/notice';
 import SpinContainer from '@semcore/spin-container';
 import React from 'react';
@@ -118,16 +117,6 @@ function Notice(props: Intergalactic.InternalTypings.InferComponentProps<NSFeedb
   const SNotice = Root;
   return sstyled(styles)(<SNotice render={NoticeSmart} use:theme={theme} />);
 }
-
-Notice.defaultProps = {
-  text: (
-    <>
-      Need help?
-      {' '}
-      <Link href='https://www.semrush.com/company/contacts/'>Contact us</Link>
-    </>
-  ),
-};
 
 /**
  * FeedbackForm

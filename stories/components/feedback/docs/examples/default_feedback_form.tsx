@@ -142,7 +142,16 @@ class Feedback extends React.PureComponent<FeedbackProps> {
             <FeedbackForm.Cancel onClick={onCancel}>Cancel</FeedbackForm.Cancel>
           </Flex>
         </Box>
-        <FeedbackForm.Notice hidden={status === 'failed'} />
+        <FeedbackForm.Notice
+          hidden={status === 'failed'}
+          text={(
+            <>
+              Need help?
+              {' '}
+              <Link href='https://www.semrush.com/company/contacts/'>Contact us</Link>
+            </>
+          )}
+        />
         <FeedbackForm.Notice hidden={status !== 'failed'} theme='danger' text='Your message has not been sent.' />
       </FeedbackForm>
     );
