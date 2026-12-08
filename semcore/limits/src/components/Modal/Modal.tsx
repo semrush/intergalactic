@@ -82,10 +82,10 @@ class ModalRoot extends Component<NSLimitsModal.Props> {
 
     return sstyled(styles)(
       <SModal render={UiKitModal} p={0} __excludeProps={['title']}>
-        <SModalGrid sh:withAdvanced={Boolean(advanced)}>
+        <SModalGrid sh:withAdvanced={Boolean(advanced)} sh:hasCards={hasCards}>
           <SModalContent pb={6}>
             {usage && <SContentUsageMeter locale={locale} {...usage} withMeterIndicator={true} />}
-            <UiKitModal.Title mb={4} mr={0}>{title}</UiKitModal.Title>
+            <UiKitModal.Title mb={0} mr={usage || Boolean(advanced) ? 0 : undefined}>{title}</UiKitModal.Title>
             <Text size={300}>{description}</Text>
 
             {hasCards && cards

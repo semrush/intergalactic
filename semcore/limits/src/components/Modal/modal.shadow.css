@@ -3,10 +3,16 @@ SModalGrid {
   grid-template-areas: 'content' 'actions';
   grid-template-rows: 1fr max-content;
   max-width: 720px;
-  min-width: 704px;
   position: relative;
 
+  &[hasCards] {
+    min-width: 704px;
+  }
+
   SModalContent {
+    display: flex;
+    flex-direction: column;
+    gap: var(--intergalactic-spacing-4x, 16px);
     grid-area: content;
     padding-top: var(--intergalactic-spacing-10x, 40px);
     padding-left: var(--intergalactic-spacing-10x, 40px);
