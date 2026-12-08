@@ -3,6 +3,7 @@ SModalGrid {
   grid-template-areas: 'content' 'actions';
   grid-template-rows: 1fr max-content;
   max-width: 720px;
+  min-width: 704px;
   position: relative;
 
   SModalContent {
@@ -34,14 +35,18 @@ SModalGrid {
     background: var(--intergalactic-limits-bg-accent, oklch(0.93 0.019 185));
     border-top-right-radius: var(--intergalactic-modal-rounded, 14px);
     border-bottom-right-radius: var(--intergalactic-modal-rounded, 14px);
-    width: 240px;
-    padding: var(--intergalactic-spacing-10x, 40px);
+    width: 320px;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: flex-start;
     position: relative;
     z-index: -1;
+
+    &:not(:has(SCustom)) {
+      width: 240px;
+      padding: var(--intergalactic-spacing-10x, 40px);
+    }
 
     &::before {
       height: 80px;
@@ -51,17 +56,14 @@ SModalGrid {
     SCustom {
       border-radius: 0 var(--intergalactic-modal-rounded, 14px) var(--intergalactic-modal-rounded, 14px) 0;
       background: var(--intergalactic-limits-bg-gradient, linear-gradient(180deg, oklch(0.93 0.019 185) 0%, oklch(0.9 0.065 303) 106.09%, #fff 151.56%));
-      position: absolute;
-      inset: 0;
       padding: var(--intergalactic-spacing-10x, 40px);
+      height: 100%;
     }
 
     SImageWrapper {
       border-radius: var(--intergalactic-modal-rounded, 14px);
-      margin-top: 10%;
-      margin-bottom: 10%;
 
-      padding: 12px;
+      padding: var(--intergalactic-spacing-3x, 12px);
       flex-direction: column;
       justify-content: center;
       align-items: center;
@@ -118,6 +120,57 @@ SModalGrid {
       &::before {
         display: none;
       }
+    }
+
+    @media (max-width: 768px) {
+      max-width: 100%;
+      min-width: 100%;
+      overflow: hidden;
+      grid-template-areas: 'content' 'actions' 'advanced';
+
+      SModalContent {
+        padding-left: var(--intergalactic-spacing-6x, 24px);
+        padding-right: var(--intergalactic-spacing-6x, 24px);
+      }
+
+      SModalAdvanced {
+        width: unset;
+        border-top-right-radius: 0;
+        border-bottom-right-radius: var(--intergalactic-modal-rounded, 14px);
+        border-bottom-left-radius: var(--intergalactic-modal-rounded, 14px);
+        overflow: hidden;
+
+        &:not(:has(SCustom)) {
+          padding: var(--intergalactic-spacing-6x, 24px);
+
+          SModalFooter {
+            height: var(--intergalactic-spacing-14x, 56px);
+          }
+        }
+
+        SImageWrapper {
+          margin: 0;
+          max-width: calc(100% - (2 * var(--intergalactic-spacing-3x, 12px)));
+        }
+
+        SCustom {
+          border-radius: 0 0 var(--intergalactic-modal-rounded, 14px) var(--intergalactic-modal-rounded, 14px);
+          width: calc(100% - (2 * var(--intergalactic-spacing-6x, 24px)));
+          padding: var(--intergalactic-spacing-6x, 24px) var(--intergalactic-spacing-6x, 24px) calc(var(--intergalactic-spacing-6x, 24px) + var(--intergalactic-spacing-14x, 56px)) var(--intergalactic-spacing-6x, 24px);
+        }
+      }
+    }
+  }
+
+  @media (max-width: 768px) {
+    max-width: 100%;
+    min-width: 240px;
+    overflow: hidden;
+    grid-template-areas: 'content' 'actions';
+
+    SModalContent {
+      padding-left: var(--intergalactic-spacing-6x, 24px);
+      padding-right: var(--intergalactic-spacing-6x, 24px);
     }
   }
 }

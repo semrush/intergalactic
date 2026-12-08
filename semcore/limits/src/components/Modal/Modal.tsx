@@ -12,6 +12,7 @@ import type { NSLimitsModal } from './Modal.type';
 import Actions from '../../inner-components/Actions/Actions';
 import Steps from '../../inner-components/Steps/Steps';
 import Card from '../../inner-components/TierCards/Card';
+import Cards from '../../inner-components/TierCards/Cards';
 import TrustLine from '../../inner-components/TrustLine/TrustLine';
 import UsageMeter from '../../inner-components/UsageMeter/UsageMeter';
 
@@ -64,19 +65,15 @@ class ModalRoot extends Component<NSLimitsModal.Props> {
     const advanced = hasCards ? null : advancedSteps ?? advancedImage ?? advancedCustom;
 
     return sstyled(styles)(
-      <SModal render={UiKitModal} p={0}>
+      <SModal render={UiKitModal} p={0} __excludeProps={['title']}>
         <SModalGrid sh:withAdvanced={Boolean(advanced)}>
           <SModalContent pb={6}>
             {usage && <SContentUsageMeter locale={locale} {...usage} withMeterIndicator={true} />}
             <UiKitModal.Title mb={4} mr={0}>{title}</UiKitModal.Title>
             <Text size={300}>{description}</Text>
 
-            {hasCards
-              ? (
-                  <Flex gap={3} mt={4}>
-                    {cards?.map((card) => <Card key={card.title} flex='1 1 200px' {...card} />)}
-                  </Flex>
-                )
+            {hasCards && cards
+              ? (<Cards cards={cards} headingLevel={3} />)
               : features?.length ? <Card.List items={features} mt={4} /> : null}
           </SModalContent>
           {Boolean(advanced) && (
