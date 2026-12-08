@@ -4,16 +4,23 @@ import React from 'react';
 import type { additionalLink, defaults, steps } from './defaults';
 import { actions } from '../../../__mocks__/actions';
 import { features } from '../../../__mocks__/features';
+import { seamlessPurchase } from '../../../__mocks__/seamlessPurchase';
 import { trustLine } from '../../../__mocks__/trustLine';
 import { usage } from '../../../__mocks__/usage';
 
-type ListArgs = typeof defaults & typeof additionalLink & { steps: typeof steps } & ReturnType<typeof actions.getArgs> & ReturnType<typeof features.getArgs> & ReturnType<typeof usage.getArgs> & ReturnType<typeof trustLine.getArgs>;
+type ListArgs = typeof defaults & typeof additionalLink & { steps: typeof steps } &
+  ReturnType<typeof actions.getArgs> &
+  ReturnType<typeof seamlessPurchase.getArgs> &
+  ReturnType<typeof features.getArgs> &
+  ReturnType<typeof usage.getArgs> &
+  ReturnType<typeof trustLine.getArgs>;
 
 function Demo(props: ListArgs) {
   const usageProps = usage.getProps(props);
   const trustLineProps = trustLine.getProps(props);
   const featuresProps = features.getProps(props) ?? [];
   const cta = actions.getProps(props);
+  const seamlessPurchaseProps = seamlessPurchase.getProps(props);
 
   return (
     <LimitsModal
@@ -27,12 +34,8 @@ function Demo(props: ListArgs) {
       features={featuresProps}
       additionalLink={props.additionalLink}
       usage={usageProps}
-      advancedSteps={props.steps && {
-        title: props.steps.title,
-        current: props.steps.current,
-        selected: props.steps.selected,
-        normal: props.steps.normal,
-      }}
+      advancedSteps={props.steps}
+      seamlessPurchase={seamlessPurchaseProps}
     />
   );
 }

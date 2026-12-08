@@ -2,6 +2,7 @@ import type { Intergalactic } from '@semcore/core';
 import type { WithI18nEnhanceProps } from '@semcore/core/lib/utils/enhances/i18nEnhance';
 import type { NSModal } from '@semcore/modal';
 
+import type { NSSeamlessPurchaseNotice } from '../../components/SeamlessPurchaseNotice/SeamlessPurchaseNotice.type';
 import type { NSLimitsActions } from '../../inner-components/Actions/Actions.type';
 import type { NSLimitsSteps } from '../../inner-components/Steps/Steps.type';
 import type { NSLimitsTierCards } from '../../inner-components/TierCards/Cards.type';
@@ -21,6 +22,8 @@ declare namespace NSLimitsModal {
      * @default false
      */
     trustLine?: boolean | NSLimitsTrustLine.Props;
+
+    seamlessPurchase?: NSSeamlessPurchaseNotice.Props;
 
     additionalLink?: { href: string; text: string };
     cards?: never;
@@ -47,6 +50,7 @@ declare namespace NSLimitsModal {
      * @default false
      */
     trustLine?: boolean | NSLimitsTrustLine.Props;
+    seamlessPurchase?: NSSeamlessPurchaseNotice.Props;
     additionalLink?: { href: string; text: string };
     usage?: never;
     features?: never;
@@ -57,6 +61,7 @@ declare namespace NSLimitsModal {
 
   type ActionCards = Partial<Record<keyof NSLimitsActions.Cta, never>> & {
     cards: NSLimitsTierCards.Card.ActionCard[];
+    seamlessPurchase?: never;
     trustLine?: never;
     additionalLink?: never;
     usage?: never;

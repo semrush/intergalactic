@@ -7,6 +7,7 @@ import React from 'react';
 import styles from './card.shadow.css';
 import type { NSLimitsTierCards } from './Cards.type';
 import List from './List';
+import SeamlessPurchaseNotice from '../../components/SeamlessPurchaseNotice/SeamlessPurchaseNotice';
 import Action from '../Actions/Action';
 
 class CardRoot extends Component<
@@ -19,7 +20,7 @@ class CardRoot extends Component<
   static enhance = [uniqueIDEnhancement('limits-tier-card')] as const;
 
   render() {
-    const { theme, title, price, cta, items, includeSPN, promoLabel, uid, headingLevel = 4 } = this.asProps;
+    const { theme, title, price, cta, items, seamlessPurchase, promoLabel, uid, headingLevel = 4 } = this.asProps;
     const SCard = Root;
     const SPromoLabel = Text;
     const STierPrice = Flex;
@@ -51,11 +52,7 @@ class CardRoot extends Component<
 
         {cta && (<Action {...cta} use={use} size='l' />)}
 
-        {includeSPN && (
-          <Flex direction='column' alignItems='flex-start' gap={3} mt='auto' pt={2}>
-            <div>spn text</div>
-          </Flex>
-        )}
+        {seamlessPurchase && (<SeamlessPurchaseNotice {...seamlessPurchase} />)}
       </SCard>,
     );
   }

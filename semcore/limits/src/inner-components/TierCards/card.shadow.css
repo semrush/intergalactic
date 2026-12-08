@@ -3,9 +3,13 @@ SCardContainer {
   gap: var(--intergalactic-spacing-4x, 16px);
   width: 100%;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  grid-template-columns: repeat(2, minmax(min(100%, 240px), 1fr));
   grid-auto-rows: 1fr;
   justify-content: center;
+
+  @media (max-width: 768px) {
+    grid-template-columns: repeat(1, minmax(min(100%, 240px), 1fr));
+  }
 }
 
 SCard {

@@ -1,6 +1,7 @@
 import type { NSBox, NSFlex } from '@semcore/base-components';
 import type { Intergalactic } from '@semcore/core';
 
+import type { NSSeamlessPurchaseNotice } from '../../components/SeamlessPurchaseNotice/SeamlessPurchaseNotice.type';
 import type { NextHeadingLevel } from '../../utils';
 
 declare namespace NSLimitsTierCards {
@@ -53,8 +54,7 @@ declare namespace NSLimitsTierCards {
 
     type InfoCard = Card.BaseProps & {
       cta?: never;
-      includeSPN?: never;
-      spn?: never;
+      seamlessPurchase?: never;
     };
 
     type ActionCard = Card.BaseProps & {
@@ -67,9 +67,7 @@ declare namespace NSLimitsTierCards {
         href: string;
         action?: never;
       };
-      includeSPN?: true;
-      /** Subscription pricing notice shown when includeSPN is enabled. */
-      spn?: React.ReactNode;
+      seamlessPurchase?: NSSeamlessPurchaseNotice.Props;
     };
 
     type Props = InfoCard | ActionCard;

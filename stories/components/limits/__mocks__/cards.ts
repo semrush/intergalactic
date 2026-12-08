@@ -3,6 +3,7 @@ import { fn } from 'storybook/test';
 
 import type { ActionsProps } from './actions';
 import { defaults as featureDefaults } from './features';
+import { seamlessPurchase } from './seamlessPurchase';
 import type { Args } from '../../../utils/ArgsHelper';
 import { ArgsHelper } from '../../../utils/ArgsHelper';
 
@@ -90,7 +91,7 @@ class InfoCards extends ArgsHelper<'cards', InfoCardsType, NSLimits.TierCards.Ca
 class ActionCards extends ArgsHelper<'cards', ActionCardsType, NSLimits.TierCards.Card.ActionCard[]> {
   public override readonly defaultShow = true;
 
-  public override getProps(args: Args<ActionCardsType, 'cards'>): NSLimits.TierCards.Card.ActionCard[] | undefined {
+  public override getProps(args: Args<ActionCardsType, 'cards'> & Args<NSLimits.SeamlessPurchaseNotice.Props, 'spn'>): NSLimits.TierCards.Card.ActionCard[] | undefined {
     let primaryCta: NSLimits.Actions.BaseCta = { text: args.cards_primaryCtaText, action: fn() };
 
     if (args.cards_primaryViewType === 'buttonLink') {
@@ -124,6 +125,7 @@ class ActionCards extends ArgsHelper<'cards', ActionCardsType, NSLimits.TierCard
         return { count: fItem.changes![1], description: fItem.description };
       }).slice(0, args.cards_guruFeaturesCount),
       cta: primaryCta,
+      seamlessPurchase: seamlessPurchase.getProps(args),
     };
 
     if (args.cards_cardsViewType === 'both') {

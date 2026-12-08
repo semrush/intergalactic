@@ -15,6 +15,7 @@ import Cards from '../../inner-components/TierCards/Cards';
 import TrustLine from '../../inner-components/TrustLine/TrustLine';
 import UsageMeter from '../../inner-components/UsageMeter/UsageMeter';
 import { LimitsUtils } from '../../utils';
+import SeamlessPurchaseNotice from '../SeamlessPurchaseNotice/SeamlessPurchaseNotice';
 
 class ModalRoot extends Component<
   NSLimitsModal.Props,
@@ -71,6 +72,7 @@ class ModalRoot extends Component<
       usage,
       additionalLink,
       headingLevel,
+      seamlessPurchase,
     } = this.asProps;
 
     const hasCards = Boolean(cards?.length);
@@ -104,9 +106,14 @@ class ModalRoot extends Component<
             )}
             <SModalAdditionActions>
               {trustLine && <TrustLine locale={locale} {...(typeof trustLine === 'object' ? trustLine : {})} />}
-              {trustLine && additionalLink && (<SDivider orientation='vertical' hMin={12} my={4} />)}
+              {trustLine && additionalLink && (<SDivider orientation='vertical' h={12} m='auto' />)}
               {additionalLink && <Link href={additionalLink.href} size={200}>{additionalLink.text}</Link>}
             </SModalAdditionActions>
+
+            {seamlessPurchase && Boolean(advanced) && (
+              <Divider orientation='horizontal' w={120} />
+            )}
+            {seamlessPurchase && <SeamlessPurchaseNotice {...seamlessPurchase} />}
           </SModalActions>
         )}
 
