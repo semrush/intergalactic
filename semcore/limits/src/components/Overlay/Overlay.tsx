@@ -1,6 +1,7 @@
 import { Box, Flex } from '@semcore/base-components';
 import { Component, createComponent, Root, sstyled, type Intergalactic } from '@semcore/core';
 import uniqueIDEnhancement from '@semcore/core/lib/utils/uniqueID';
+import Divider from '@semcore/divider';
 import { Text } from '@semcore/typography';
 import React from 'react';
 
@@ -12,6 +13,7 @@ import Cards from '../../inner-components/TierCards/Cards';
 import TrustLine from '../../inner-components/TrustLine/TrustLine';
 import UsageMeter from '../../inner-components/UsageMeter/UsageMeter';
 import { LimitsUtils } from '../../utils';
+import SeamlessPurchaseNotice from '../SeamlessPurchaseNotice/SeamlessPurchaseNotice';
 
 class OverlayRoot extends Component<
   Intergalactic.InternalTypings.InferComponentProps<NSLimitsOverlay.Component>,
@@ -30,7 +32,7 @@ class OverlayRoot extends Component<
   } as const;
 
   render() {
-    const { styles, locale, usage, title, description, headingLevel, uid, features, cards, primaryCta, secondaryCta, trustLine } = this.asProps;
+    const { styles, locale, usage, title, description, headingLevel, uid, features, cards, primaryCta, secondaryCta, trustLine, seamlessPurchase } = this.asProps;
 
     const titleId = `igc-${uid}-title`;
 
@@ -63,6 +65,13 @@ class OverlayRoot extends Component<
             <Actions primaryCta={primaryCta} secondaryCta={secondaryCta} size='l' />
           )}
           {trustLine && <TrustLine locale={locale} {...(typeof trustLine === 'object' ? trustLine : {})} />}
+
+          {seamlessPurchase && (
+            <>
+              <Divider orientation='horizontal' w={120} />
+              <SeamlessPurchaseNotice {...seamlessPurchase} />
+            </>
+          )}
         </SContent>
       </SOverlay>,
     );

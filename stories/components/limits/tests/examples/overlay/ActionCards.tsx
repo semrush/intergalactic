@@ -3,8 +3,11 @@ import React from 'react';
 
 import type { defaults } from './defaults';
 import { actionCards } from '../../../__mocks__/cards';
+import type { seamlessPurchase } from '../../../__mocks__/seamlessPurchase';
 
-type Args = typeof defaults & ReturnType<typeof actionCards.getArgs>;
+type Args = typeof defaults &
+  ReturnType<typeof actionCards.getArgs> &
+  ReturnType<typeof seamlessPurchase.getArgs>;
 
 function Demo(props: Args) {
   const cardsProps = actionCards.getProps(props) ?? [];

@@ -6,6 +6,7 @@ import type { NSLimitsTierCards } from '../../inner-components/TierCards/Cards.t
 import type { NSLimitsTrustLine } from '../../inner-components/TrustLine/TrustLine.type';
 import type { NSLimitsUsageMeter } from '../../inner-components/UsageMeter/UsageMeter.type';
 import type { HeadingLevel } from '../../utils';
+import type { NSSeamlessPurchaseNotice } from '../SeamlessPurchaseNotice/SeamlessPurchaseNotice.type';
 
 declare namespace NSLimitsOverlay {
   type Features = NSLimitsActions.Cta & {
@@ -20,6 +21,7 @@ declare namespace NSLimitsOverlay {
      * @default false
      */
     trustLine?: boolean | NSLimitsTrustLine.Props;
+    seamlessPurchase?: NSSeamlessPurchaseNotice.Props;
   };
   type InfoCards = NSLimitsActions.Cta & {
     cards: NSLimitsTierCards.Card.InfoCard[];
@@ -30,12 +32,14 @@ declare namespace NSLimitsOverlay {
      * @default false
      */
     trustLine?: boolean | NSLimitsTrustLine.Props;
+    seamlessPurchase?: NSSeamlessPurchaseNotice.Props;
   };
   type ActionCards = Partial<Record<keyof NSLimitsActions.Cta, never>> & {
     cards: NSLimitsTierCards.Card.ActionCard[];
     usage?: never;
     features?: never;
     trustLine?: never;
+    seamlessPurchase?: never;
   };
 
   type Props = WithI18nEnhanceProps & {
