@@ -15,6 +15,7 @@ import Card from '../../inner-components/TierCards/Card';
 import Cards from '../../inner-components/TierCards/Cards';
 import TrustLine from '../../inner-components/TrustLine/TrustLine';
 import UsageMeter from '../../inner-components/UsageMeter/UsageMeter';
+import type { NextHeadingLevel } from '../../utils';
 
 class ModalRoot extends Component<NSLimitsModal.Props> {
   static displayName = 'Limits.Modal';
@@ -36,6 +37,21 @@ class ModalRoot extends Component<NSLimitsModal.Props> {
 
     const SCustom = Box;
     return sstyled(styles)(<SCustom>{advancedCustom}</SCustom>);
+  }
+
+  getCardsHeadingLevel() {
+    const { tag } = this.asProps;
+    let cardsHeadingLevel: NextHeadingLevel = 3;
+
+    if (typeof tag === 'string' && tag.toLowerCase().startsWith('h')) {
+      const numberedTagValue = Number(tag.slice(1));
+
+      if (!isNaN(numberedTagValue) && numberedTagValue >= 2 && numberedTagValue <= 5) {
+        cardsHeadingLevel = numberedTagValue + 1 as NextHeadingLevel;
+      }
+    }
+
+    return cardsHeadingLevel;
   }
 
   render() {
@@ -73,7 +89,7 @@ class ModalRoot extends Component<NSLimitsModal.Props> {
             <Text size={300}>{description}</Text>
 
             {hasCards && cards
-              ? (<Cards cards={cards} headingLevel={3} />)
+              ? (<Cards cards={cards} headingLevel={this.getCardsHeadingLevel()} />)
               : features?.length ? <Card.List items={features} mt={4} /> : null}
           </SModalContent>
           {Boolean(advanced) && (
