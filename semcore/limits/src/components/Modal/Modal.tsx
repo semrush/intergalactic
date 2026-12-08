@@ -106,7 +106,7 @@ class ModalRoot extends Component<NSLimitsModal.Props> {
                 <Actions primaryCta={primaryCta} secondaryCta={secondaryCta} size='l' />
               )}
               {trustLine && <TrustLine locale={locale} {...(typeof trustLine === 'object' ? trustLine : {})} />}
-              {trustLine && additionalLink && (<Divider orientation='vertical' hMin={0} />)}
+              {trustLine && additionalLink && (<Divider orientation='vertical' hMin={12} my={4} />)}
               {additionalLink && <Link href={additionalLink.href} size={200}>{additionalLink.text}</Link>}
             </SModalActions>
           )}
