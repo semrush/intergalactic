@@ -131,15 +131,7 @@ SModal {
     }
 
     @media (max-width: 768px) {
-      max-width: 100%;
-      min-width: 100%;
-      overflow: hidden;
       grid-template-areas: 'content' 'actions' 'advanced';
-
-      SModalContent {
-        padding-left: var(--intergalactic-spacing-6x, 24px);
-        padding-right: var(--intergalactic-spacing-6x, 24px);
-      }
 
       SModalAdvanced {
         width: unset;
