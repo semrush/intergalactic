@@ -5,6 +5,7 @@ STitle {
 }
 
 SDescription {
+  text-wrap-style: pretty;
   font-variant-numeric: lining-nums tabular-nums;
 }
 

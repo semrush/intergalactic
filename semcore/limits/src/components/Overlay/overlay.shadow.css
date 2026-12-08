@@ -26,6 +26,10 @@ SContentTitle {
   margin: 0;
 }
 
+SContentDescription {
+  text-wrap-style: pretty;
+}
+
 SContentUsageMeter {
   padding-bottom: var(--intergalactic-spacing-2x, 8px);
 }

@@ -17,6 +17,10 @@ SModal {
     SContentUsageMeter {
       margin-bottom: var(--intergalactic-spacing-6x, 24px);
     }
+
+    SModalDescription {
+      text-wrap-style: pretty;
+    }
   }
 
   SModalAdvanced::before,

@@ -53,6 +53,7 @@ class ModalRoot extends Component<
   render() {
     const SModal = Root;
     const SModalContent = Box;
+    const SModalDescription = Text;
     const SModalAdvanced = Box;
     const SModalActions = Box;
     const SModalAdditionActions = Box;
@@ -85,7 +86,7 @@ class ModalRoot extends Component<
         <SModalContent pb={6}>
           {usage && <SContentUsageMeter locale={locale} {...usage} withMeterIndicator={true} />}
           <UiKitModal.Title tag={`h${headingLevel}`} mb={0} mr={usage || Boolean(advanced) ? 0 : undefined}>{title}</UiKitModal.Title>
-          <Text size={300}>{description}</Text>
+          <SModalDescription size={300}>{description}</SModalDescription>
 
           {hasCards && cards
             ? (<Cards cards={cards} headingLevel={cardHeadingLevel} />)
@@ -111,7 +112,7 @@ class ModalRoot extends Component<
             </SModalAdditionActions>
 
             {seamlessPurchase && Boolean(advanced) && (
-              <Divider orientation='horizontal' w={120} />
+              <Divider orientation='horizontal' />
             )}
             {seamlessPurchase && <SeamlessPurchaseNotice {...seamlessPurchase} />}
           </SModalActions>
