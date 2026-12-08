@@ -1,5 +1,4 @@
-import { Box, Flex } from '@semcore/base-components';
-import Button from '@semcore/button';
+import { Box } from '@semcore/base-components';
 import { Component, createComponent, Root, sstyled } from '@semcore/core';
 import Divider from '@semcore/divider';
 import Link from '@semcore/link';
@@ -15,11 +14,22 @@ import Card from '../../inner-components/TierCards/Card';
 import Cards from '../../inner-components/TierCards/Cards';
 import TrustLine from '../../inner-components/TrustLine/TrustLine';
 import UsageMeter from '../../inner-components/UsageMeter/UsageMeter';
-import type { NextHeadingLevel } from '../../utils';
+import { LimitsUtils } from '../../utils';
 
-class ModalRoot extends Component<NSLimitsModal.Props> {
+class ModalRoot extends Component<
+  NSLimitsModal.Props,
+  never,
+  {},
+  {},
+  {},
+  typeof ModalRoot.defaultProps
+> {
   static displayName = 'Limits.Modal';
   static style = styles;
+
+  static defaultProps = {
+    headingLevel: 3,
+  } as const;
 
   renderAdvanced() {
     const { styles, advancedSteps, advancedImage, advancedCustom } = this.asProps;
@@ -37,21 +47,6 @@ class ModalRoot extends Component<NSLimitsModal.Props> {
 
     const SCustom = Box;
     return sstyled(styles)(<SCustom>{advancedCustom}</SCustom>);
-  }
-
-  getCardsHeadingLevel() {
-    const { tag } = this.asProps;
-    let cardsHeadingLevel: NextHeadingLevel = 3;
-
-    if (typeof tag === 'string' && tag.toLowerCase().startsWith('h')) {
-      const numberedTagValue = Number(tag.slice(1));
-
-      if (!isNaN(numberedTagValue) && numberedTagValue >= 2 && numberedTagValue <= 5) {
-        cardsHeadingLevel = numberedTagValue + 1 as NextHeadingLevel;
-      }
-    }
-
-    return cardsHeadingLevel;
   }
 
   render() {
@@ -75,21 +70,23 @@ class ModalRoot extends Component<NSLimitsModal.Props> {
       advancedSteps, advancedImage, advancedCustom,
       usage,
       additionalLink,
+      headingLevel,
     } = this.asProps;
 
     const hasCards = Boolean(cards?.length);
     const hasActionCards = cards?.every((card) => Boolean(card.cta));
     const advanced = hasCards ? null : advancedSteps ?? advancedImage ?? advancedCustom;
+    const cardHeadingLevel = LimitsUtils.getNextLevel(headingLevel);
 
     return sstyled(styles)(
       <SModal render={UiKitModal} p={0} __excludeProps={['title']} sh:withAdvanced={Boolean(advanced)} sh:hasCards={hasCards}>
         <SModalContent pb={6}>
           {usage && <SContentUsageMeter locale={locale} {...usage} withMeterIndicator={true} />}
-          <UiKitModal.Title mb={0} mr={usage || Boolean(advanced) ? 0 : undefined}>{title}</UiKitModal.Title>
+          <UiKitModal.Title tag={`h${headingLevel}`} mb={0} mr={usage || Boolean(advanced) ? 0 : undefined}>{title}</UiKitModal.Title>
           <Text size={300}>{description}</Text>
 
           {hasCards && cards
-            ? (<Cards cards={cards} headingLevel={this.getCardsHeadingLevel()} />)
+            ? (<Cards cards={cards} headingLevel={cardHeadingLevel} />)
             : features?.length ? <Card.List items={features} mt={4} /> : null}
         </SModalContent>
         {Boolean(advanced) && (

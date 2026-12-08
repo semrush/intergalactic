@@ -1,4 +1,4 @@
-import type { Intergalactic, IRootNodeProps } from '@semcore/core';
+import type { Intergalactic } from '@semcore/core';
 import type { WithI18nEnhanceProps } from '@semcore/core/lib/utils/enhances/i18nEnhance';
 import type { NSModal } from '@semcore/modal';
 
@@ -66,7 +66,7 @@ declare namespace NSLimitsModal {
     advancedCustom?: never;
   };
 
-  type Props = NSModal.Props & WithI18nEnhanceProps & IRootNodeProps & {
+  type Props = NSModal.Props & WithI18nEnhanceProps & {
     /**
      * Title of the overlay
      */
