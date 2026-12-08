@@ -1,9 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-import LimitsDemoReportNoticeExample, { defaultProps as defaultLimitsDemoReportNoticeExampleProps } from './examples/demo-report-notice';
 import LimitsDropdownContentExample, { defaultProps as defaultLimitsDropdownContentExampleProps } from './examples/dropdown-content';
 import LimitsDropdownNoticeExample, { defaultProps as defaultLimitsDropdownNoticeExampleProps } from './examples/dropdown-notice';
-import LimitsNoticeExample, { defaultProps as defaultLimitsNoticeExampleProps } from './examples/notice';
 import SeamlessPurchaseNoticeExample, { defaultProps as defaultSeamlessPurchaseNoticeExampleProps } from './examples/seamless-purchase-notice';
 import SeamlessPurchaseResultModalExample, { defaultProps as defaultSeamlessPurchaseResultModalExampleProps } from './examples/seamless-purchase-result-modal';
 
@@ -75,81 +73,6 @@ const sharedArgTypes = {
     table: { category: 'Layout' },
   },
 } as const;
-
-export const Notice: StoryObj<typeof defaultLimitsNoticeExampleProps> = {
-  render: LimitsNoticeExample,
-  argTypes: {
-    ...sharedArgTypes,
-    theme: {
-      control: { type: 'select' },
-      options: ['default', 'accent'],
-      table: { category: 'Notice props' },
-    },
-    closable: {
-      control: { type: 'boolean' },
-      table: { category: 'Notice props' },
-    },
-    showUsage: {
-      control: { type: 'boolean' },
-      table: { category: 'Usage meter' },
-    },
-    usageMin: {
-      control: { type: 'number' },
-      if: { arg: 'showUsage' },
-      table: { category: 'Usage meter' },
-    },
-    usageMax: {
-      control: { type: 'number' },
-      if: { arg: 'showUsage' },
-      table: { category: 'Usage meter' },
-    },
-    usageValue: {
-      control: { type: 'number' },
-      if: { arg: 'showUsage' },
-      table: { category: 'Usage meter' },
-    },
-    usageFeature: {
-      control: { type: 'text' },
-      if: { arg: 'showUsage' },
-      table: { category: 'Usage meter' },
-    },
-    usageState: {
-      control: { type: 'select' },
-      options: ['normal', 'warning'],
-      if: { arg: 'showUsage' },
-      table: { category: 'Usage meter' },
-    },
-    usageTheme: {
-      control: { type: 'select' },
-      options: ['default', 'invert'],
-      if: { arg: 'showUsage' },
-      table: { category: 'Usage meter' },
-    },
-    usageLocale: {
-      control: { type: 'select' },
-      options: locales,
-      if: { arg: 'showUsage' },
-      table: { category: 'Usage meter' },
-    },
-  },
-  args: defaultLimitsNoticeExampleProps,
-};
-
-export const DemoReportNotice: StoryObj<typeof defaultLimitsDemoReportNoticeExampleProps> = {
-  render: LimitsDemoReportNoticeExample,
-  argTypes: {
-    ...sharedArgTypes,
-    backLabel: {
-      control: { type: 'text' },
-      table: { category: 'Notice props' },
-    },
-    showBeforeActions: {
-      control: { type: 'boolean' },
-      table: { category: 'Actions' },
-    },
-  },
-  args: defaultLimitsDemoReportNoticeExampleProps,
-};
 
 export const SeamlessPurchaseNotice: StoryObj<typeof defaultSeamlessPurchaseNoticeExampleProps> = {
   render: SeamlessPurchaseNoticeExample,
