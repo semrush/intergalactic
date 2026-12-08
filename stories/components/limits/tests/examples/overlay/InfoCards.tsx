@@ -1,7 +1,8 @@
 import { LimitsOverlay } from '@semcore/limits';
 import React from 'react';
 
-import type { defaults } from './defaults';
+import { defaults } from './defaults';
+import { ArgsHelper } from '../../../../../utils/ArgsHelper';
 import { actions } from '../../../__mocks__/actions';
 import { infoCards } from '../../../__mocks__/cards';
 import { seamlessPurchase } from '../../../__mocks__/seamlessPurchase';
@@ -13,7 +14,10 @@ type Args = typeof defaults &
   ReturnType<typeof seamlessPurchase.getArgs> &
   ReturnType<typeof trustLine.getArgs>;
 
-function Demo(props: Args) {
+export const defaultInfoCardsProps: Args = { ...defaults, ...ArgsHelper.argsFor([infoCards, actions, trustLine, seamlessPurchase]) };
+
+function Demo(args: Args) {
+  const props: Args = { ...defaultInfoCardsProps, ...args };
   const trustLineProps = trustLine.getProps(props);
   const cardsProps = infoCards.getProps(props) ?? [];
   const cta = actions.getProps(props);

@@ -50,7 +50,7 @@ class CardRoot extends Component<
         </Flex>
         <Card.List items={items} />
 
-        {cta && (<Action {...cta} use={use} size='l' />)}
+        {cta && (<Action {...cta} use={use} size='l' mt='auto' />)}
 
         {seamlessPurchase && (<SeamlessPurchaseNotice {...seamlessPurchase} />)}
       </SCard>,

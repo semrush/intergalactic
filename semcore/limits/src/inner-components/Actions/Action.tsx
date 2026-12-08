@@ -9,14 +9,14 @@ import type { NSLimitsActions } from './Actions.type';
 function ActionRoot(
   props: Intergalactic.InternalTypings.InferComponentProps<NSLimitsActions.ActionComponent>,
 ) {
-  const { href, size, text, action, viewType, use } = props;
+  const { href, size, text, action, viewType, use, mt } = props;
 
   return href !== undefined
     ? (viewType === 'button'
-        ? <Button tag='a' href={href} use={use} size={size} mt='auto' w='fit-content'>{text}</Button>
-        : <Link href={href} size={size === 'l' ? 300 : 200} mt='auto' w='fit-content'>{text}</Link>
+        ? <Button tag='a' href={href} use={use} size={size} mt={mt} w='fit-content'>{text}</Button>
+        : <Link href={href} size={size === 'l' ? 300 : 200} mt={mt} w='fit-content'>{text}</Link>
       )
-    : <Button onClick={action} use={use} size={size} mt='auto'>{text}</Button>
+    : <Button onClick={action} use={use} size={size} mt={mt}>{text}</Button>
   ;
 }
 

@@ -12,17 +12,16 @@ import { features } from '../__mocks__/features';
 import { seamlessPurchase } from '../__mocks__/seamlessPurchase';
 import { trustLine } from '../__mocks__/trustLine';
 import { usage } from '../__mocks__/usage';
-import ActionCardsExample from './examples/overlay/ActionCards';
-import { defaults } from './examples/overlay/defaults';
-import InfoCardsExample from './examples/overlay/InfoCards';
+import ActionCardsExample, { defaultActionCardsProps } from './examples/overlay/ActionCards';
+import InfoCardsExample, { defaultInfoCardsProps } from './examples/overlay/InfoCards';
 import LimitedTableExample, { limitedModeDefaultProps } from './examples/overlay/LimitedTable';
-import ListExample from './examples/overlay/List';
+import ListExample, { defaultListProps } from './examples/overlay/List';
 
 const dataArea = AreaMockData.Default;
 const dataLine = LineMockData.Default;
 
 const BoxOverlay = (Story: any) => (
-  <Box position='relative' w='100%'>
+  <Box position='relative' p={5}>
     <Chart.Area
       groupKey='time'
       data={dataArea}
@@ -40,9 +39,7 @@ const BoxOverlay = (Story: any) => (
       yTicksCount={4}
       aria-label='Area chart'
     />
-    <Box position='absolute' inset='-20px'>
-      <Story />
-    </Box>
+    <Story />
   </Box>
 );
 
@@ -53,21 +50,21 @@ const meta: Meta = {
 export default meta;
 
 export const List: StoryObj<Parameters<typeof ListExample>[0]> = {
-  args: { ...defaults, ...ArgsHelper.argsFor([actions, features, usage, trustLine, seamlessPurchase]) },
+  args: defaultListProps,
   argTypes: ArgsHelper.typesFor([usage, trustLine, actions, features, seamlessPurchase]),
   render: ListExample,
   decorators: [BoxOverlay],
 };
 
 export const InfoCards: StoryObj<Parameters<typeof InfoCardsExample>[0]> = {
-  args: { ...defaults, ...ArgsHelper.argsFor([infoCards, actions, trustLine, seamlessPurchase]) },
+  args: defaultInfoCardsProps,
   argTypes: ArgsHelper.typesFor([actions, trustLine, infoCards, seamlessPurchase]),
   render: InfoCardsExample,
   decorators: [BoxOverlay],
 };
 
 export const ActionCards: StoryObj<Parameters<typeof ActionCardsExample>[0]> = {
-  args: { ...defaults, ...ArgsHelper.argsFor([actionCards, seamlessPurchase]) },
+  args: defaultActionCardsProps,
   argTypes: ArgsHelper.typesFor([actionCards, seamlessPurchase]),
   render: ActionCardsExample,
   decorators: [BoxOverlay],
