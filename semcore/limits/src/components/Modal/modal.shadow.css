@@ -67,7 +67,7 @@ SModalGrid {
     }
 
     SImageWrapper {
-      border-radius: var(--intergalactic-modal-rounded, 14px);
+      border-radius: var(--intergalactic-surface-rounded, 8px);
 
       padding: var(--intergalactic-spacing-3x, 12px);
       flex-direction: column;
@@ -87,7 +87,7 @@ SModalGrid {
       transform-origin: top left;
 
       SImageContent {
-        background: #fff;
+        background: var(--gray-white, #fff);
         border-radius: var(--intergalactic-modal-rounded, 14px);
         overflow: hidden;
       }

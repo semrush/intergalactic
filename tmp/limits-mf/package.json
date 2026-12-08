@@ -1,0 +1,24 @@
+{
+  "name": "limits-mf-smoke",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build": "vite build --config vite.remote.config.mjs && vite build --config vite.host.config.mjs",
+    "remote": "vite preview --config vite.remote.config.mjs",
+    "host": "vite preview --config vite.host.config.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@module-federation/enhanced": "^2.9.7",
+    "@module-federation/vite": "^1.25.3",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "vite": "^7.3.2"
+  },
+  "private": true
+}
