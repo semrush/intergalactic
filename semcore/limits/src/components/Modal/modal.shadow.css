@@ -1,13 +1,9 @@
-SModalGrid {
+SModal {
   display: grid;
   grid-template-areas: 'content' 'actions';
   grid-template-rows: 1fr max-content;
   max-width: 720px;
   position: relative;
-
-  &[hasCards] {
-    min-width: 704px;
-  }
 
   SModalContent {
     display: flex;
@@ -87,7 +83,7 @@ SModalGrid {
       transform-origin: top left;
 
       SImageContent {
-        background: var(--gray-white, #fff);
+        background: #fff;
         border-radius: var(--intergalactic-modal-rounded, 14px);
         overflow: hidden;
       }
@@ -110,6 +106,12 @@ SModalGrid {
       height: 50px;
       border-bottom-left-radius: var(--intergalactic-modal-rounded, 14px);
       border-bottom-right-radius: var(--intergalactic-modal-rounded, 14px);
+    }
+
+    SModalAdditionActions {
+      display: flex;
+      align-items: center;
+      gap: var(--intergalactic-spacing-2x, 8px);
     }
   }
 
@@ -169,7 +171,7 @@ SModalGrid {
   }
 
   @media (max-width: 768px) {
-    max-width: 100%;
+    max-width: 360px;
     min-width: 240px;
     overflow: hidden;
     grid-template-areas: 'content' 'actions';
@@ -177,6 +179,21 @@ SModalGrid {
     SModalContent {
       padding-left: var(--intergalactic-spacing-6x, 24px);
       padding-right: var(--intergalactic-spacing-6x, 24px);
+    }
+
+    SModalActions, SModalActions > [data-ui-name="Limits.Actions"] {
+      align-items: center;
+      flex-direction: column;
+      flex-wrap: nowrap;
+      gap: var(--intergalactic-spacing-3x, 12px);
+
+      SModalAdditionActions {
+        flex-direction: column;
+
+        SDivider {
+          display: none;
+        }
+      }
     }
   }
 }

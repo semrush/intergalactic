@@ -3,7 +3,7 @@ SCardContainer {
   gap: var(--intergalactic-spacing-4x, 16px);
   width: 100%;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 304px), 304px));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
   grid-auto-rows: 1fr;
   justify-content: center;
 }

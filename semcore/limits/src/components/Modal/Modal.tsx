@@ -56,11 +56,12 @@ class ModalRoot extends Component<NSLimitsModal.Props> {
 
   render() {
     const SModal = Root;
-    const SModalGrid = Box;
     const SModalContent = Box;
     const SModalAdvanced = Box;
     const SModalActions = Box;
+    const SModalAdditionActions = Box;
     const SModalFooter = Box;
+    const SDivider = Divider;
     const SContentUsageMeter = UsageMeter;
     const {
       title,
@@ -81,41 +82,40 @@ class ModalRoot extends Component<NSLimitsModal.Props> {
     const advanced = hasCards ? null : advancedSteps ?? advancedImage ?? advancedCustom;
 
     return sstyled(styles)(
-      <SModal render={UiKitModal} p={0} __excludeProps={['title']}>
-        <SModalGrid sh:withAdvanced={Boolean(advanced)} sh:hasCards={hasCards}>
-          <SModalContent pb={6}>
-            {usage && <SContentUsageMeter locale={locale} {...usage} withMeterIndicator={true} />}
-            <UiKitModal.Title mb={0} mr={usage || Boolean(advanced) ? 0 : undefined}>{title}</UiKitModal.Title>
-            <Text size={300}>{description}</Text>
+      <SModal render={UiKitModal} p={0} __excludeProps={['title']} sh:withAdvanced={Boolean(advanced)} sh:hasCards={hasCards}>
+        <SModalContent pb={6}>
+          {usage && <SContentUsageMeter locale={locale} {...usage} withMeterIndicator={true} />}
+          <UiKitModal.Title mb={0} mr={usage || Boolean(advanced) ? 0 : undefined}>{title}</UiKitModal.Title>
+          <Text size={300}>{description}</Text>
 
-            {hasCards && cards
-              ? (<Cards cards={cards} headingLevel={this.getCardsHeadingLevel()} />)
-              : features?.length ? <Card.List items={features} mt={4} /> : null}
-          </SModalContent>
-          {Boolean(advanced) && (
-            <SModalAdvanced>
-              {this.renderAdvanced()}
+          {hasCards && cards
+            ? (<Cards cards={cards} headingLevel={this.getCardsHeadingLevel()} />)
+            : features?.length ? <Card.List items={features} mt={4} /> : null}
+        </SModalContent>
+        {Boolean(advanced) && (
+          <SModalAdvanced>
+            {this.renderAdvanced()}
 
-              <SModalFooter />
-            </SModalAdvanced>
-          )}
-
-          {!hasActionCards && primaryCta && (
-            <SModalActions>
-              {primaryCta && (
-                <Actions primaryCta={primaryCta} secondaryCta={secondaryCta} size='l' />
-              )}
-              {trustLine && <TrustLine locale={locale} {...(typeof trustLine === 'object' ? trustLine : {})} />}
-              {trustLine && additionalLink && (<Divider orientation='vertical' hMin={12} my={4} />)}
-              {additionalLink && <Link href={additionalLink.href} size={200}>{additionalLink.text}</Link>}
-            </SModalActions>
-          )}
-
-          {!advanced && (
             <SModalFooter />
-          )}
+          </SModalAdvanced>
+        )}
 
-        </SModalGrid>
+        {!hasActionCards && primaryCta && (
+          <SModalActions>
+            {primaryCta && (
+              <Actions primaryCta={primaryCta} secondaryCta={secondaryCta} size='l' />
+            )}
+            <SModalAdditionActions>
+              {trustLine && <TrustLine locale={locale} {...(typeof trustLine === 'object' ? trustLine : {})} />}
+              {trustLine && additionalLink && (<SDivider orientation='vertical' hMin={12} my={4} />)}
+              {additionalLink && <Link href={additionalLink.href} size={200}>{additionalLink.text}</Link>}
+            </SModalAdditionActions>
+          </SModalActions>
+        )}
+
+        {!advanced && (
+          <SModalFooter />
+        )}
       </SModal>,
     );
   }
