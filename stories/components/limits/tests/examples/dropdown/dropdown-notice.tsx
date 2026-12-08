@@ -1,35 +1,43 @@
-import type { NSLimits } from '@semcore/limits';
 import { LimitsDropdownNotice } from '@semcore/limits';
 import { Box } from '@semcore/ui/base-components';
 import Button from '@semcore/ui/button';
 import DropdownMenu from '@semcore/ui/dropdown-menu';
-import Link from '@semcore/ui/link';
 import Select from '@semcore/ui/select';
 import React from 'react';
 
-type Props = Pick<NSLimits.DropdownNotice.Props, 'title' | 'text' | 'locale'> & {
-  container: 'dropdown-menu' | 'select';
-  itemsCount: number;
-  secondaryCta: 'none' | 'link' | 'button';
-  showTrustLine: boolean;
-  trustLineDescription: string;
-};
+import { ArgsHelper } from '../../../../../utils/ArgsHelper';
+import { actions } from '../../../__mocks__/actions';
+import { defaults } from '../../../__mocks__/defaults';
+import { seamlessPurchase } from '../../../__mocks__/seamlessPurchase';
+import { trustLine } from '../../../__mocks__/trustLine';
+import { usage } from '../../../__mocks__/usage';
+
+type Props = typeof defaults &
+  ReturnType<typeof actions.getArgs> &
+  ReturnType<typeof seamlessPurchase.getArgs> &
+  ReturnType<typeof trustLine.getArgs> & {
+    container: 'dropdown-menu' | 'select';
+    itemsCount: number;
+  };
 
 const items = ['Save', 'Rename', 'Download', 'Delete', 'Duplicate', 'Move', 'Share', 'Export', 'Archive', 'Print', 'Pin', 'Restore'];
 
 const Demo = (props: Props) => {
-  const { title, text, locale, container, itemsCount, secondaryCta, showTrustLine, trustLineDescription } = props;
+  const { title, description, locale, container, itemsCount } = props;
+
+  const cta = actions.getProps(props);
+  const trustLineProps = trustLine.getProps(props);
+  const seamlessPurchaseProps = seamlessPurchase.getProps(props);
 
   const notice = (
     <LimitsDropdownNotice
-      title={title || undefined}
-      text={text}
+      title={title}
+      description={description}
       locale={locale}
-      primaryCta={<Button use='primary'>Upgrade to {'{plan}'}</Button>}
-      secondaryCta={secondaryCta === 'button'
-        ? <Button use='secondary'>See plans</Button>
-        : secondaryCta === 'link' ? <Link size={200} href='#'>See plans</Link> : undefined}
-      trustLine={showTrustLine ? (trustLineDescription ? { description: trustLineDescription } : true) : undefined}
+      primaryCta={cta.primaryCta}
+      secondaryCta={cta.secondaryCta}
+      trustLine={trustLineProps}
+      seamlessPurchase={seamlessPurchaseProps}
     />
   );
   const visibleItems = items.slice(0, itemsCount);
@@ -73,14 +81,10 @@ const Demo = (props: Props) => {
 };
 
 export const defaultProps: Props = {
-  title: 'Title',
-  text: 'Description, refer to the UX Copy page for the guidelines',
-  locale: 'en',
+  ...defaults,
   container: 'dropdown-menu',
   itemsCount: 4,
-  secondaryCta: 'none',
-  showTrustLine: false,
-  trustLineDescription: '',
+  ...ArgsHelper.argsFor([actions, seamlessPurchase, trustLine, usage]),
 };
 
 export default Demo;
