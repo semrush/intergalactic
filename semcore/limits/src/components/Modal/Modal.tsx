@@ -77,7 +77,7 @@ class ModalRoot extends Component<
     } = this.asProps;
 
     const hasCards = Boolean(cards?.length);
-    const hasActionCards = cards?.every((card) => Boolean(card.cta));
+    const hasActionCards = cards?.some((card) => Boolean(card.cta));
     const advanced = hasCards ? null : advancedSteps ?? advancedImage ?? advancedCustom;
     const cardHeadingLevel = LimitsUtils.getNextLevel(headingLevel);
 

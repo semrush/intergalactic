@@ -17,7 +17,7 @@ class CardsRoot extends Component<NSLimitsTierCards.Cards.Props> {
     return sstyled(styles)(
       <SCardContainer>
         {cards.map((card) => {
-          return (<Card key={card.title} {...card} headingLevel={headingLevel} />);
+          return (<Card {...card} key={card.title} headingLevel={headingLevel} />);
         })}
       </SCardContainer>,
     );

@@ -58,6 +58,7 @@ class OverlayRoot extends Component<
     const SContentTitle = Text;
     const SContentDescription = Text;
     const cardHeadingLevel = LimitsUtils.getNextLevel(headingLevel);
+    const hasActionCards = cards?.some((card) => Boolean(card.cta));
 
     return sstyled(styles)(
       <SOverlay>
@@ -76,15 +77,18 @@ class OverlayRoot extends Component<
           </SContentHeader>
           {features && (<Box wMax={620}><Card.List items={features} /></Box>)}
           {cards && (<Cards cards={cards} headingLevel={cardHeadingLevel} />)}
-          {primaryCta && (
-            <Actions primaryCta={primaryCta} secondaryCta={secondaryCta} size='l' disabled={state === 'processing'} />
-          )}
-          {trustLine && <TrustLine locale={locale} {...(typeof trustLine === 'object' ? trustLine : {})} />}
-
-          {seamlessPurchase && (
+          {!hasActionCards && (
             <>
-              <Divider orientation='horizontal' w={120} />
-              <SeamlessPurchaseNotice {...seamlessPurchase} state={state} />
+              {primaryCta && (<Actions primaryCta={primaryCta} secondaryCta={secondaryCta} size='l' disabled={state === 'processing'} />)}
+
+              {trustLine && <TrustLine locale={locale} {...(typeof trustLine === 'object' ? trustLine : {})} />}
+
+              {seamlessPurchase && (
+                <>
+                  <Divider orientation='horizontal' w={120} />
+                  <SeamlessPurchaseNotice {...seamlessPurchase} state={state} />
+                </>
+              )}
             </>
           )}
         </SContent>

@@ -8,3 +8,5 @@ export type { NSLimitsModal as Modal } from './components/Modal/Modal.type';
 
 export type { NSLimitsTierCards as TierCards } from './inner-components/TierCards/Cards.type';
 export type { NSLimitsActions as Actions } from './inner-components/Actions/Actions.type';
+
+export type { HeadingLevel } from './utils';

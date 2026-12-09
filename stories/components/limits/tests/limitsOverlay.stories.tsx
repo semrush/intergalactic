@@ -56,22 +56,22 @@ export const List: StoryObj<Parameters<typeof ListExample>[0]> = {
   render: ListExample,
   decorators: [BoxOverlay],
 };
-//
-// export const InfoCards: StoryObj<Parameters<typeof InfoCardsExample>[0]> = {
-//   args: defaultInfoCardsProps,
-//   argTypes: ArgsHelper.typesFor([actions, trustLine, infoCards, seamlessPurchase]),
-//   render: InfoCardsExample,
-//   decorators: [BoxOverlay],
-// };
-//
-// export const ActionCards: StoryObj<Parameters<typeof ActionCardsExample>[0]> = {
-//   args: defaultActionCardsProps,
-//   argTypes: ArgsHelper.typesFor([actionCards, seamlessPurchase]),
-//   render: ActionCardsExample,
-//   decorators: [BoxOverlay],
-// };
-//
-// export const LimitedTable: StoryObj<Parameters<typeof LimitedTableExample>[0]> = {
-//   render: LimitedTableExample,
-//   args: { ...limitedModeDefaultProps },
-// };
+
+export const InfoCards: StoryObj<Parameters<typeof InfoCardsExample>[0]> = {
+  args: defaultInfoCardsProps,
+  argTypes: ArgsHelper.typesFor([defaults, actions, trustLine, infoCards, seamlessPurchase]),
+  render: InfoCardsExample,
+  decorators: [BoxOverlay],
+};
+
+export const ActionCards: StoryObj<Parameters<typeof ActionCardsExample>[0]> = {
+  args: defaultActionCardsProps,
+  argTypes: ArgsHelper.typesFor([defaults, actionCards, seamlessPurchase]),
+  render: ActionCardsExample,
+  decorators: [BoxOverlay],
+};
+
+export const LimitedTable: StoryObj<Parameters<typeof LimitedTableExample>[0]> = {
+  render: LimitedTableExample,
+  args: { ...limitedModeDefaultProps },
+};

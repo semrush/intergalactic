@@ -1,22 +1,23 @@
 import { LimitsOverlay } from '@semcore/limits';
 import React from 'react';
 
-import { defaults } from './defaults';
 import { ArgsHelper } from '../../../../../utils/ArgsHelper';
 import { actions } from '../../../__mocks__/actions';
 import { infoCards } from '../../../__mocks__/cards';
+import { defaults } from '../../../__mocks__/defaults';
 import { seamlessPurchase } from '../../../__mocks__/seamlessPurchase';
 import { trustLine } from '../../../__mocks__/trustLine';
 
-type Args = typeof defaults &
+type Args = ReturnType<typeof defaults.getArgs> &
   ReturnType<typeof actions.getArgs> &
   ReturnType<typeof infoCards.getArgs> &
   ReturnType<typeof seamlessPurchase.getArgs> &
   ReturnType<typeof trustLine.getArgs>;
 
-export const defaultInfoCardsProps: Args = { ...defaults, ...ArgsHelper.argsFor([infoCards, actions, trustLine, seamlessPurchase]) };
+export const defaultInfoCardsProps: Args = ArgsHelper.argsFor([defaults, infoCards, actions, trustLine, seamlessPurchase]);
 
 function Demo(props: Args) {
+  const defaultProps = defaults.getProps(props)!;
   const trustLineProps = trustLine.getProps(props);
   const cardsProps = infoCards.getProps(props) ?? [];
   const cta = actions.getProps(props);
@@ -24,10 +25,7 @@ function Demo(props: Args) {
 
   return (
     <LimitsOverlay
-      title={props.title}
-      description={props.description}
-      headingLevel={props.headingLevel}
-      locale={props.locale}
+      {...defaultProps}
       trustLine={trustLineProps}
       cards={cardsProps}
       primaryCta={cta.primaryCta}
