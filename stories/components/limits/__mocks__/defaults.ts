@@ -26,5 +26,4 @@ export const defaults = new Defaults('', {
   description: 'Description, refer to the UX Copy page for the guidelines',
   headingLevel: 3,
   locale: 'en',
-  state: 'default',
 });
