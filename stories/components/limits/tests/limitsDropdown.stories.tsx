@@ -19,7 +19,13 @@ export default meta;
 
 export const LimitsDropdownContent: StoryObj<Parameters<typeof LimitsDropdownContentExample>[0]> = {
   render: LimitsDropdownContentExample,
-  argTypes: ArgsHelper.typesFor([defaults, actions, trustLine, seamlessPurchase, usage]),
+  argTypes: {
+    usageVariant: {
+      control: { type: 'select' },
+      options: ['header', 'list'],
+    },
+    ...ArgsHelper.typesFor([defaults, actions, trustLine, seamlessPurchase, usage]),
+  },
   args: defaultLimitsDropdownContentExampleProps,
 };
 
@@ -36,7 +42,7 @@ export const LimitsDropdownNotice: StoryObj<Parameters<typeof LimitsDropdownNoti
       description: 'More than 7 items makes the list scroll',
       table: { category: 'Layout' },
     },
-    ...ArgsHelper.typesFor([defaults, actions, trustLine, seamlessPurchase, usage]),
+    ...ArgsHelper.typesFor([defaults, actions, trustLine, seamlessPurchase]),
   },
   args: defaultLimitsDropdownNoticeExampleProps,
 };
