@@ -47,7 +47,7 @@ const Demo = (props: Props) => {
   const usageProps = usage.getProps(props);
   const usageByVariant = {
     none: undefined,
-    header: usageProps && { ...usageProps, withMeterIndicator },
+    header: usageProps && { ...usageProps, withMeterIndicator: true },
     list: usageList.slice(0, usageListCount).map((item) => ({ ...item, withMeterIndicator })),
   };
   const usageValue = usageByVariant[usageVariant];
@@ -79,8 +79,6 @@ export const defaultProps: Props = {
   usageListCount: 4,
   defaultVisible: false,
   ...ArgsHelper.argsFor([defaults, actions, seamlessPurchase, trustLine, usage]),
-  // The header meter is chosen by `usageVariant`, not by the group toggle.
-  usage__show: true,
 };
 
 Demo.defaultProps = defaultProps;
