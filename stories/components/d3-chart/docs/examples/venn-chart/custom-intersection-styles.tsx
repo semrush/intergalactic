@@ -10,9 +10,9 @@ const Demo = () => {
         <Venn.Circle dataKey='G' name='G' />
         <Venn.Circle dataKey='F' name='F' />
         <Venn.Circle dataKey='C' name='C' />
-        <Venn.Intersection dataKey='G/F' name='G/F' />
-        <Venn.Intersection dataKey='G/C' name='G/C' />
-        <Venn.Intersection dataKey='F/C' name='F/C' />
+        {/* <Venn.Intersection dataKey='G/F' name='G/F' /> */}
+        {/* <Venn.Intersection dataKey='G/C' name='G/C' /> */}
+        {/* <Venn.Intersection dataKey='F/C' name='F/C' /> */}
         <Venn.Intersection
           dataKey='G/F/C'
           name='G/F/C'
