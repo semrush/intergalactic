@@ -16,8 +16,7 @@ type Args = typeof defaults &
 
 export const defaultInfoCardsProps: Args = { ...defaults, ...ArgsHelper.argsFor([infoCards, actions, trustLine, seamlessPurchase]) };
 
-function Demo(args: Args) {
-  const props: Args = { ...defaultInfoCardsProps, ...args };
+function Demo(props: Args) {
   const trustLineProps = trustLine.getProps(props);
   const cardsProps = infoCards.getProps(props) ?? [];
   const cta = actions.getProps(props);
@@ -37,5 +36,7 @@ function Demo(args: Args) {
     />
   );
 }
+
+Demo.defaultProps = defaultInfoCardsProps;
 
 export default Demo;

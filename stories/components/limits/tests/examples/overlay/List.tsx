@@ -19,7 +19,6 @@ type Args = ReturnType<typeof defaults.getArgs> &
 export const defaultListProps: Args = ArgsHelper.argsFor([defaults, actions, features, usage, trustLine, seamlessPurchase]);
 
 function Demo(args: Args) {
-  // const props: Args = { ...defaultListProps, ...args };
   const defaultProps = defaults.getProps(args);
   const usageProps = usage.getProps(args);
   const trustLineProps = trustLine.getProps(args);
@@ -39,5 +38,7 @@ function Demo(args: Args) {
     />
   );
 }
+
+Demo.defaultProps = defaultListProps;
 
 export default Demo;

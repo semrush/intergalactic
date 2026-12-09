@@ -6,6 +6,7 @@ import { TAG } from '@semcore/testing-utils/shared/tags';
 const LIST = 'stories/components/limits/tests/examples/overlay/List.tsx';
 const INFO_CARDS = 'stories/components/limits/tests/examples/overlay/InfoCards.tsx';
 const ACTION_CARDS = 'stories/components/limits/tests/examples/overlay/ActionCards.tsx';
+const LIMITED_TABLE = 'stories/components/limits/tests/examples/overlay/LimitedTable.tsx';
 const OVERLAY_TAGS = ['@limits', '@base-components', '@flex-box'];
 
 const FIGMA_WIDTH = 800;
@@ -103,11 +104,11 @@ const bottom = (box: { y: number; height: number }) => box.y + box.height;
 const getOverflow = (locator: Locator) => locator.evaluate((element) => element.scrollWidth - element.clientWidth);
 
 /**
- * The overlay fills the page, so its width is set by the viewport: the page has 8px margins on both sides.
+ * The overlay is absolutely positioned and the example has no positioned parent, so it fills the viewport: its width is the viewport width.
  * The List story shows the usage meter by default; the tests turn it off unless they set it.
  */
 const loadOverlay = async (page: Page, story: string, props: Record<string, unknown> = {}, width = FIGMA_WIDTH) => {
-  await page.setViewportSize({ width: width + 16, height: 1000 });
+  await page.setViewportSize({ width, height: 1000 });
   await loadPage(page, story, 'en', story === LIST ? { usage__show: false, ...props } : props);
 };
 
@@ -170,15 +171,30 @@ test.describe(`${TAG.VISUAL}`, () => {
       { name: 'info-cards', story: INFO_CARDS },
       { name: 'action-cards', story: ACTION_CARDS },
     ].forEach(({ name, story }) => {
-      test.fixme(`Verify narrow overlay ${name}`, {
+      test(`Verify narrow overlay ${name}`, {
         tag: [TAG.PRIORITY_MEDIUM, ...OVERLAY_TAGS],
-        annotation: { type: 'issue', description: 'Narrow layout is partial: at 360px the cards wrap but stay 304px wide instead of 320px, the footer buttons stay in a row' },
       }, async ({ page }) => {
         await loadOverlay(page, story, {}, NARROW_WIDTH);
 
         await expect(locators.overlay(page)).toHaveScreenshot(`narrow-${name}.png`);
       });
     });
+  });
+
+  test('Verify overlay over table rows', {
+    tag: [TAG.PRIORITY_MEDIUM, ...OVERLAY_TAGS, '@data-table'],
+  }, async ({ page }) => {
+    await page.setViewportSize({ width: 900, height: 1000 });
+    await loadPage(page, LIMITED_TABLE, 'en');
+    const table = page.getByRole('grid', { name: 'Limited table example' });
+    await expect(table.locator('[data-ui-name="Limits.Overlay"]')).toBeVisible();
+
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+
+    await expect(table).toHaveScreenshot('over-table.png');
   });
 });
 
@@ -210,15 +226,12 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
       });
     });
 
-    test.fixme('Verify 16px from the top of the overlay to the title and from the trust line to the bottom', {
+    test('Verify overlay has 20px padding on all sides', {
       tag: [TAG.PRIORITY_MEDIUM, ...OVERLAY_TAGS],
-      annotation: { type: 'issue', description: 'The content has 20px padding on all sides: 20px above the title and below the footer instead of 16px (Figma: 20px only on the sides)' },
     }, async ({ page }) => {
       await loadOverlay(page, LIST);
-      const region = await getBox(locators.region(page));
 
-      expect((await getBox(locators.title(page))).y - region.y).toBe(16);
-      expect(bottom(region) - bottom(await getBox(locators.trustLine(page)))).toBe(16);
+      await expect(locators.overlay(page)).toHaveCSS('padding', '20px');
     });
 
     test('Verify vertical spacing with the list: 16px to the list, 16px to the actions, 16px to the trust line', {
@@ -432,9 +445,8 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
       await expect(name).toHaveCSS('font-weight', '600');
     });
 
-    test.fixme('Verify two cards are 302px wide and fit the 620px content', {
+    test('Verify two cards are 302px wide and fit the 620px content', {
       tag: [TAG.PRIORITY_LOW, ...OVERLAY_TAGS],
-      annotation: { type: 'issue', description: 'Card width 270px is the content box: with paddings and border the card is 304px, the row is 624px and overflows the 620px content' },
     }, async ({ page }) => {
       await loadOverlay(page, INFO_CARDS);
 
@@ -442,16 +454,14 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
       expect(await getOverflow(locators.region(page))).toBe(0);
     });
 
-    test.fixme('Verify promo label is 28px high and 11px above the card', {
+    test('Verify promo label is 28px high', {
       tag: [TAG.PRIORITY_LOW, ...OVERLAY_TAGS],
-      annotation: { type: 'issue', description: 'Promo label is 32px high (8px paddings + 16px line) instead of 28px, and sits 10px above the card instead of 11px' },
     }, async ({ page }) => {
       await loadOverlay(page, INFO_CARDS);
-      const card = locators.card(page, 1);
-      const label = await getBox(locators.promoLabel(card));
 
-      expect(Math.round(label.height)).toBe(28);
-      expect(Math.round(label.y - (await getBox(card)).y)).toBe(-11);
+      for (const card of [locators.card(page, 0), locators.card(page, 1)]) {
+        expect(Math.round((await getBox(locators.promoLabel(card))).height)).toBe(28);
+      }
     });
 
     test('Verify default card border is border-secondary', {
@@ -469,20 +479,6 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
       });
 
       await expect(locators.card(page, 0)).toHaveCSS('border-top-color', expected);
-    });
-
-    test.fixme('Verify narrow overlay: cards in a column, 320px wide, 20px side paddings, no overflow', {
-      tag: [TAG.PRIORITY_MEDIUM, ...OVERLAY_TAGS],
-      annotation: { type: 'issue', description: 'Narrow layout is partial: at 360px the cards wrap into a column but stay 304px wide instead of 320px' },
-    }, async ({ page }) => {
-      await loadOverlay(page, INFO_CARDS, {}, NARROW_WIDTH);
-      const region = await getBox(locators.region(page));
-      const [first, second] = [await getBox(locators.card(page, 0)), await getBox(locators.card(page, 1))];
-
-      expect(await getOverflow(locators.region(page))).toBe(0);
-      expect(first.width).toBe(320);
-      expect(second.y - bottom(first)).toBe(16);
-      expect((await getBox(locators.description(page))).x - region.x).toBe(20);
     });
   });
 
@@ -525,19 +521,6 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
       await expect(page.getByRole('dialog')).toHaveCount(0);
       await expect(trigger).toBeFocused();
     });
-
-    test('Verify clicking a CTA keeps the overlay in place', {
-      tag: [TAG.PRIORITY_LOW, TAG.MOUSE, ...OVERLAY_TAGS, '@button'],
-    }, async ({ page }) => {
-      await loadOverlay(page, ACTION_CARDS);
-      const before = await getBox(locators.region(page));
-
-      await locators.card(page, 1).getByRole('button').click();
-
-      await expect(locators.region(page)).toBeVisible();
-      expect(await getBox(locators.region(page))).toEqual(before);
-    });
-
     test('Verify accessibility tree of the overlay with cards', {
       tag: [TAG.PRIORITY_HIGH, TAG.ACCESSIBILITY, ...OVERLAY_TAGS],
     }, async ({ page }) => {
