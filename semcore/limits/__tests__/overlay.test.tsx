@@ -183,7 +183,7 @@ describe('LimitsOverlay', () => {
     info.unmount();
 
     const action = render(
-      <LimitsOverlay title='Title' cards={[{ ...basicCard, cta: { text: 'Get Basic', action: () => {} } }]} />,
+      <LimitsOverlay title='Title' cards={[{ ...basicCard, cta: { text: 'Get Basic', action: () => {} } }, { ...guruCard, cta: { text: 'Get Guru', action: () => {} } }]} />,
     );
 
     expect(action.container.querySelector('[data-ui-name="Limits.Actions"]')).toBeNull();
@@ -227,16 +227,19 @@ describe('LimitsOverlay', () => {
     }
   });
 
-  // Defect: the card renders a placeholder text instead of the spn prop.
-  test.fails('Verify includeSPN shows the spn content of the card', () => {
-    const { container } = render(
+  test.each([
+    { state: 'default', disabled: false },
+    { state: 'processing', disabled: true },
+  ] as const)('Verify seamlessPurchase of an action card with state=$state is rendered in the card', ({ state, disabled }) => {
+    const { getByRole } = render(
       <LimitsOverlay
         title='Title'
-        cards={[{ ...guruCard, cta: { text: 'Get Guru', action: () => {} }, includeSPN: true, spn: 'Today’s charge: $200' }]}
+        cards={[{ ...basicCard, cta: { text: 'Get Basic', action: () => {} } }, { ...guruCard, cta: { text: 'Get Guru', action: () => {} }, seamlessPurchase: { price: '$200', name: 'Guru', state } }]}
       />,
     );
+    const card = getByRole('group', { name: 'Guru' });
 
-    expect(container.textContent).toContain('Today’s charge: $200');
-    expect(container.textContent).not.toContain('spn text');
+    expect(card.querySelector('[data-ui-name="Limits.SeamlessPurchaseNotice"]')).not.toBeNull();
+    expect((getByRole('button', { name: 'Get Guru' }) as HTMLButtonElement).disabled).toBe(disabled);
   });
 });

@@ -5,7 +5,7 @@ import { actionsOptionalSecondary as actions } from '../__mocks__/actions';
 import { defaults } from '../__mocks__/defaults';
 import { seamlessPurchase } from '../__mocks__/seamlessPurchase';
 import { trustLine } from '../__mocks__/trustLine';
-import { usage } from '../__mocks__/usage';
+import { usageRequired as usage } from '../__mocks__/usage';
 import LimitsDropdownContentExample, { defaultProps as defaultLimitsDropdownContentExampleProps } from './examples/dropdown/dropdown-content';
 import LimitsDropdownNoticeExample, { defaultProps as defaultLimitsDropdownNoticeExampleProps } from './examples/dropdown/dropdown-notice';
 
@@ -21,7 +21,7 @@ const noHeadingLevel = { _headingLevel: { table: { disable: true } } };
 export const LimitsDropdownContent: StoryObj<Parameters<typeof LimitsDropdownContentExample>[0]> = {
   render: LimitsDropdownContentExample,
   argTypes: {
-    ...ArgsHelper.typesFor([defaults, actions, trustLine, seamlessPurchase, usage]),
+    ...ArgsHelper.typesFor([defaults, actions, trustLine, seamlessPurchase]),
     ...noHeadingLevel,
     usageVariant: {
       control: { type: 'select' },
@@ -31,8 +31,8 @@ export const LimitsDropdownContent: StoryObj<Parameters<typeof LimitsDropdownCon
     },
     withMeterIndicator: {
       control: { type: 'boolean' },
-      description: 'Progress bar under the text of every meter in the list; the header meter always has it',
-      if: { arg: 'usageVariant', eq: 'list' },
+      description: 'Progress bar under the text of the header meter or of every meter in the list',
+      if: { arg: 'usageVariant', neq: 'none' },
       table: { category: 'Usage meter' },
     },
     usageListCount: {
@@ -45,8 +45,8 @@ export const LimitsDropdownContent: StoryObj<Parameters<typeof LimitsDropdownCon
       description: 'Open the dropdown on load',
       table: { category: 'Layout' },
     },
-    // The meter is switched by `usageVariant`, so the group toggle is hidden (on in the example's defaults).
-    usage__show: { table: { disable: true } },
+    // After `usageVariant`: the `usage` fields apply to the header meter only.
+    ...ArgsHelper.typesFor([usage]),
   },
   args: defaultLimitsDropdownContentExampleProps,
 };

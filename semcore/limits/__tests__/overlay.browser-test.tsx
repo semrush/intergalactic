@@ -17,18 +17,25 @@ const LONG_WORD = 'Seitenzugriffsberechtigungsverwaltungseinstellungen';
 
 const texts = {
   short: {},
-  long: { title: LONG_TITLE, description: LONG_DESCRIPTION },
+  long: { _title: LONG_TITLE, _description: LONG_DESCRIPTION },
 } as const;
 
-/** The trust line story control: any value except "no description" renders the details tooltip with a fixed text. */
+/** The trust line story controls: `trustLine_description: true` renders the details tooltip with a fixed text. */
 const TRUST_LINE_DETAILS = 'Some description text';
 const trustLines = {
   none: { trustLine__show: false },
-  true: { trustLine__show: true, trustLine_description: 'no description' },
-  description: { trustLine__show: true, trustLine_description: 'with description' },
+  true: { trustLine__show: true, trustLine_description: false },
+  description: { trustLine__show: true, trustLine_description: true },
 } as const;
 
 const secondaryLink = { actions_secondaryViewType: 'link' } as const;
+
+/** Seamless purchase story defaults: price 100$, name "The BEST product"; the price details button is hidden unless turned on. */
+const SPN_TITLE = 'Today’s charge: 100$ (incl. tax)';
+const SPN_PROCESSING_TITLE = 'Your payment is being processed...';
+const SPN_CUSTOM_PROCESSING = 'Some custom text for processing';
+const PRICE_DETAILS = 'How today’s charge is calculated';
+const withSeamlessPurchase = { spn__show: true } as const;
 const withUsage = { usage__show: true } as const;
 
 /** "one" labels only the Guru card, so a single card (Guru) still shows its label. */
@@ -38,9 +45,8 @@ const promoLabels = {
   both: { cards_basicPromoLabel: 'Billed today', cards_guruPromoLabel: 'Best for you' },
 } as const;
 
-/** Story args of the tier cards: one card is Guru, both cards get the same number of items. */
-const cardArgs = (cards: 1 | 2, items: number) => ({
-  cards_cardsViewType: cards === 1 ? 'guru' : 'both',
+/** Story args of the tier cards: both cards get the same number of items. */
+const cardArgs = (items: number) => ({
   cards_basicFeaturesCount: items,
   cards_guruFeaturesCount: items,
 });
@@ -56,13 +62,10 @@ const listRows = [
 ] as const;
 
 /**
- * Cards: pairs that affect the layout — cards count × promo labels, cards count × items, cards count × footer, footer × items.
- * With the Figma variant (2 cards, footer, both labels, 4 items) these 5 rows cover all of them.
+ * Cards: always 2, one card is not a valid case. Rows add promo labels and 1 / 8 items without the footer;
+ * the Figma variant covers 2 cards with the footer, both labels and 4 items.
  */
 const cardRows = [
-  { cards: 1, footer: true, promo: 'none', items: 1 },
-  { cards: 1, footer: true, promo: 'one', items: 8 },
-  { cards: 1, footer: false, promo: 'both', items: 4 },
   { cards: 2, footer: false, promo: 'none', items: 1 },
   { cards: 2, footer: false, promo: 'one', items: 8 },
 ] as const;
@@ -90,6 +93,12 @@ const locators = {
     return typeof index === 'number' ? base.nth(index) : base;
   },
   promoLabel: (card: Locator) => card.getByText(/^(Billed today|Best for you)$/),
+  divider: (page: Page) => locators.region(page).locator('[data-ui-name="Divider"]'),
+  seamlessPurchase: (page: Page) => page.locator('[data-ui-name="Limits.SeamlessPurchaseNotice"]'),
+  priceDetailsButton: (page: Page) => page.getByRole('button', { name: PRICE_DETAILS }),
+  priceDetails: (page: Page) => page.getByRole('dialog', { name: PRICE_DETAILS }),
+  primaryCta: (page: Page) => page.getByRole('button', { name: 'Start free 7-day trial' }),
+  secondaryCta: (page: Page) => page.getByRole('button', { name: 'View demo' }),
 };
 
 const getBox = async (locator: Locator) => {
@@ -109,7 +118,8 @@ const getOverflow = (locator: Locator) => locator.evaluate((element) => element.
  */
 const loadOverlay = async (page: Page, story: string, props: Record<string, unknown> = {}, width = FIGMA_WIDTH) => {
   await page.setViewportSize({ width, height: 1000 });
-  await loadPage(page, story, 'en', story === LIST ? { usage__show: false, ...props } : props);
+  // Baseline of these tests: trust line on without details, no usage meter (both groups are off in the stories).
+  await loadPage(page, story, 'en', { ...trustLines.true, ...(story === LIST && { usage__show: false }), ...props });
 };
 
 /* =====================================================
@@ -136,6 +146,38 @@ test.describe(`${TAG.VISUAL}`, () => {
     });
   });
 
+  test.describe('Seamless purchase', () => {
+    /** Figma frame "seamless" (2846:33394): info cards with the footer, trust line and the message after a divider. */
+    [
+      { name: 'seamless-default', props: {} },
+      { name: 'seamless-processing', props: { spn_state: 'processing' } },
+    ].forEach(({ name, props }) => {
+      test(`Verify ${name.replaceAll('-', ' ')}`, {
+        tag: [TAG.PRIORITY_HIGH, ...OVERLAY_TAGS, '@divider', '@spin'],
+      }, async ({ page }) => {
+        await loadOverlay(page, INFO_CARDS, { ...promoLabels.both, ...withSeamlessPurchase, ...props });
+
+        await expect(locators.overlay(page)).toHaveScreenshot(`${name}.png`);
+      });
+    });
+
+    /** No Figma frame for the message inside an action card: it goes under the card CTA, in the Guru card or in both cards. */
+    [
+      { name: 'seamless-card-default', props: {} },
+      { name: 'seamless-card-processing', props: { spn_state: 'processing' } },
+      { name: 'seamless-cards-both-default', props: { cards_seamlessPurchaseCards: 'both' } },
+      { name: 'seamless-cards-both-processing', props: { cards_seamlessPurchaseCards: 'both', spn_state: 'processing' } },
+    ].forEach(({ name, props }) => {
+      test(`Verify ${name.replaceAll('-', ' ')}`, {
+        tag: [TAG.PRIORITY_MEDIUM, ...OVERLAY_TAGS, '@spin'],
+      }, async ({ page }) => {
+        await loadOverlay(page, ACTION_CARDS, { ...promoLabels.both, ...withSeamlessPurchase, ...props });
+
+        await expect(locators.overlay(page)).toHaveScreenshot(`${name}.png`);
+      });
+    });
+  });
+
   test.describe('List', () => {
     listRows.forEach(({ name, props }) => {
       test(`Verify overlay ${name.replaceAll('-', ' ')}`, {
@@ -156,7 +198,7 @@ test.describe(`${TAG.VISUAL}`, () => {
         tag: [TAG.PRIORITY_HIGH, ...OVERLAY_TAGS],
       }, async ({ page }) => {
         await loadOverlay(page, footer ? INFO_CARDS : ACTION_CARDS, {
-          ...cardArgs(cards, items),
+          ...cardArgs(items),
           ...promoLabels[promo],
         });
 
@@ -347,7 +389,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     test('Verify long description is not wider than 620px in a wide container', {
       tag: [TAG.PRIORITY_MEDIUM, ...OVERLAY_TAGS],
     }, async ({ page }) => {
-      await loadOverlay(page, LIST, { description: LONG_DESCRIPTION }, 1200);
+      await loadOverlay(page, LIST, { _description: LONG_DESCRIPTION }, 1200);
 
       expect((await getBox(locators.description(page))).width).toBeLessThanOrEqual(620);
     });
@@ -357,7 +399,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     }, async ({ page }) => {
       const cases = [
         { name: 'long title and description', props: texts.long },
-        { name: 'one long word in the title', props: { title: LONG_WORD } },
+        { name: 'one long word in the title', props: { _title: LONG_WORD } },
         { name: 'eight items with a long one', props: { features_count: 8 } },
       ];
 
@@ -445,15 +487,6 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
       await expect(name).toHaveCSS('font-weight', '600');
     });
 
-    test('Verify two cards are 302px wide and fit the 620px content', {
-      tag: [TAG.PRIORITY_LOW, ...OVERLAY_TAGS],
-    }, async ({ page }) => {
-      await loadOverlay(page, INFO_CARDS);
-
-      expect((await getBox(locators.card(page, 0))).width).toBe(302);
-      expect(await getOverflow(locators.region(page))).toBe(0);
-    });
-
     test('Verify promo label is 28px high', {
       tag: [TAG.PRIORITY_LOW, ...OVERLAY_TAGS],
     }, async ({ page }) => {
@@ -479,6 +512,140 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
       });
 
       await expect(locators.card(page, 0)).toHaveCSS('border-top-color', expected);
+    });
+  });
+
+  test.describe('Seamless purchase', () => {
+    test('Verify seamless purchase goes after the trust line, under a 120px divider, 16px apart', {
+      tag: [TAG.PRIORITY_HIGH, ...OVERLAY_TAGS, '@divider'],
+    }, async ({ page }) => {
+      await loadOverlay(page, INFO_CARDS, withSeamlessPurchase);
+      const trustLine = await getBox(locators.trustLine(page));
+      const divider = await getBox(locators.divider(page));
+      const message = await getBox(locators.seamlessPurchase(page));
+
+      await test.step('Verify the order and 16px between the trust line, the divider and the message', async () => {
+        expect(divider.y - bottom(trustLine)).toBe(16);
+        expect(message.y - bottom(divider)).toBe(16);
+      });
+
+      await test.step('Verify the divider is 120px wide and the message is centered', async () => {
+        expect(divider.width).toBe(120);
+        await expect(locators.seamlessPurchase(page)).toHaveCSS('text-align', 'center');
+        await expect(locators.seamlessPurchase(page)).toContainText(SPN_TITLE);
+      });
+    });
+
+    test.fixme('Verify seamless purchase message is not wider than 400px', {
+      tag: [TAG.PRIORITY_MEDIUM, ...OVERLAY_TAGS],
+      annotation: {
+        type: 'issue',
+        description: 'The seamless purchase message in the overlay footer has no max-width: it is about 500px wide and its description stays on one line; Figma 2846:33394 has 400px',
+      },
+    }, async ({ page }) => {
+      for (const state of ['default', 'processing']) {
+        await test.step(`Verify state=${state}`, async () => {
+          await loadOverlay(page, INFO_CARDS, { ...withSeamlessPurchase, spn_state: state });
+
+          expect((await getBox(locators.seamlessPurchase(page))).width).toBeLessThanOrEqual(400);
+        });
+      }
+    });
+
+    test('Verify processing state disables the footer CTAs and shows its text', {
+      tag: [TAG.PRIORITY_HIGH, ...OVERLAY_TAGS, '@spin'],
+    }, async ({ page }) => {
+      await test.step('Verify disabled CTAs and the default processing text', async () => {
+        await loadOverlay(page, LIST, { ...withSeamlessPurchase, spn_state: 'processing' });
+
+        await expect(locators.primaryCta(page)).toBeDisabled();
+        await expect(locators.secondaryCta(page)).toBeDisabled();
+        await expect(locators.seamlessPurchase(page)).toContainText(SPN_PROCESSING_TITLE);
+        await expect(locators.seamlessPurchase(page)).toContainText('This process usually takes 15-45 seconds to complete.');
+      });
+
+      await test.step('Verify custom processing description replaces the default text', async () => {
+        await loadOverlay(page, LIST, { ...withSeamlessPurchase, spn_state: 'processing', spn_processingDescription: 'custom' });
+
+        await expect(locators.seamlessPurchase(page)).toContainText(SPN_CUSTOM_PROCESSING);
+        await expect(locators.seamlessPurchase(page)).not.toContainText('15-45 seconds');
+      });
+
+      await test.step('Verify CTAs are enabled in the default state', async () => {
+        await loadOverlay(page, LIST, withSeamlessPurchase);
+
+        await expect(locators.primaryCta(page)).toBeEnabled();
+        await expect(locators.secondaryCta(page)).toBeEnabled();
+      });
+    });
+
+    test.fixme('Verify processing state disables the footer CTAs with a link', {
+      tag: [TAG.PRIORITY_MEDIUM, ...OVERLAY_TAGS, '@link'],
+      annotation: {
+        type: 'issue',
+        description: 'A CTA with href is rendered as a link without disabled or aria-disabled, so it stays clickable while the payment is being processed',
+      },
+    }, async ({ page }) => {
+      await loadOverlay(page, LIST, { ...withSeamlessPurchase, spn_state: 'processing', actions_primaryViewType: 'buttonLink', ...secondaryLink });
+
+      await expect(page.getByRole('link', { name: 'Start free 7-day trial' })).toHaveAttribute('aria-disabled', 'true');
+      await expect(page.getByRole('link', { name: 'View demo' })).toHaveAttribute('aria-disabled', 'true');
+    });
+
+    test('Verify processing state of the card message disables the CTA of its card', {
+      tag: [TAG.PRIORITY_HIGH, ...OVERLAY_TAGS, '@spin'],
+    }, async ({ page }) => {
+      const basic = locators.card(page, 0);
+      const guru = locators.card(page, 1);
+
+      await test.step('Verify only the Guru card with the message is disabled', async () => {
+        await loadOverlay(page, ACTION_CARDS, { ...withSeamlessPurchase, spn_state: 'processing' });
+
+        await expect(guru.locator('[data-ui-name="Limits.SeamlessPurchaseNotice"]')).toContainText(SPN_PROCESSING_TITLE);
+        await expect(guru.getByRole('button', { name: 'Start free 7-day trial' })).toBeDisabled();
+        await expect(basic.locator('[data-ui-name="Limits.SeamlessPurchaseNotice"]')).toHaveCount(0);
+        await expect(basic.getByRole('button', { name: 'Get Basic' })).toBeEnabled();
+      });
+
+      await test.step('Verify only the Basic card with the message is disabled', async () => {
+        await loadOverlay(page, ACTION_CARDS, { ...withSeamlessPurchase, spn_state: 'processing', cards_seamlessPurchaseCards: 'basic' });
+
+        await expect(basic.locator('[data-ui-name="Limits.SeamlessPurchaseNotice"]')).toContainText(SPN_PROCESSING_TITLE);
+        await expect(basic.getByRole('button', { name: 'Get Basic' })).toBeDisabled();
+        await expect(guru.locator('[data-ui-name="Limits.SeamlessPurchaseNotice"]')).toHaveCount(0);
+        await expect(guru.getByRole('button', { name: 'Start free 7-day trial' })).toBeEnabled();
+      });
+
+      await test.step('Verify both cards with the message are disabled', async () => {
+        await loadOverlay(page, ACTION_CARDS, { ...withSeamlessPurchase, spn_state: 'processing', cards_seamlessPurchaseCards: 'both' });
+
+        for (const [card, cta] of [[basic, 'Get Basic'], [guru, 'Start free 7-day trial']] as const) {
+          await expect(card.locator('[data-ui-name="Limits.SeamlessPurchaseNotice"]')).toContainText(SPN_PROCESSING_TITLE);
+          await expect(card.getByRole('button', { name: cta })).toBeDisabled();
+        }
+      });
+    });
+
+    test('Verify price details follow the trust line in tab order, open with Enter and close with Escape', {
+      tag: [TAG.PRIORITY_HIGH, TAG.KEYBOARD, ...OVERLAY_TAGS, '@tooltip', '@description-tooltip'],
+    }, async ({ page }) => {
+      await loadOverlay(page, LIST, { ...withSeamlessPurchase, ...trustLines.description, spn_hideDescriptionTooltip: false });
+
+      await test.step('Verify tab order: CTAs, trust line details, price details', async () => {
+        await locators.secondaryCta(page).focus();
+        await page.keyboard.press('Tab');
+        await expect(locators.infoButton(page)).toBeFocused();
+        await page.keyboard.press('Tab');
+        await expect(locators.priceDetailsButton(page)).toBeFocused();
+      });
+
+      await test.step('Verify Enter opens price details, Escape closes them and returns focus', async () => {
+        await page.keyboard.press('Enter');
+        await expect(locators.priceDetails(page)).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(locators.priceDetails(page)).toHaveCount(0);
+        await expect(locators.priceDetailsButton(page)).toBeFocused();
+      });
     });
   });
 

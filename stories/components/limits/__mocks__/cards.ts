@@ -19,10 +19,12 @@ type InfoCardsType = {
 
   basicFeaturesCount: number;
   guruFeaturesCount: number;
-  cardsViewType: 'basic' | 'guru' | 'both';
 };
 
-type ActionCardsType = InfoCardsType & ActionsProps;
+type ActionCardsType = InfoCardsType & ActionsProps & {
+  /** Which cards get the seamless purchase message when it is turned on. */
+  seamlessPurchaseCards: 'basic' | 'guru' | 'both';
+};
 
 const defaultsInfo: InfoCardsType = {
   basicTitle: 'Basic',
@@ -32,7 +34,6 @@ const defaultsInfo: InfoCardsType = {
   guruPrice: { value: '$200', period: 'mo' },
   guruPromoLabel: 'Best for you',
 
-  cardsViewType: 'both',
   basicFeaturesCount: 4,
   guruFeaturesCount: 4,
 };
@@ -43,6 +44,7 @@ const defaultActions: ActionCardsType = {
   primaryViewType: 'button',
   secondaryCtaText: 'Get Basic',
   secondaryViewType: 'button',
+  seamlessPurchaseCards: 'guru',
 };
 
 class InfoCards extends ArgsHelper<'cards', InfoCardsType, NSLimits.TierCards.Card.InfoCard[]> {
@@ -68,20 +70,11 @@ class InfoCards extends ArgsHelper<'cards', InfoCardsType, NSLimits.TierCards.Ca
       }).slice(0, args.cards_guruFeaturesCount),
     };
 
-    if (args.cards_cardsViewType === 'both') {
-      return [basicCard, guruCard];
-    }
-    if (args.cards_cardsViewType === 'basic') {
-      return [basicCard];
-    }
-    if (args.cards_cardsViewType === 'guru') {
-      return [guruCard];
-    }
+    return [basicCard, guruCard];
   }
 
   protected extendedArgTypes(): Partial<Record<keyof Args<InfoCardsType, 'cards'>, any>> {
     return {
-      cards_cardsViewType: { control: { type: 'select' }, options: ['both', 'guru', 'basic'] },
       cards_basicFeaturesCount: { control: { type: 'number', min: 1, max: 8 } },
       cards_guruFeaturesCount: { control: { type: 'number', min: 1, max: 8 } },
     };
@@ -114,6 +107,7 @@ class ActionCards extends ArgsHelper<'cards', ActionCardsType, NSLimits.TierCard
         return { count: fItem.changes![0], description: fItem.description };
       }).slice(0, args.cards_basicFeaturesCount),
       cta: secondaryCta,
+      seamlessPurchase: args.cards_seamlessPurchaseCards !== 'guru' ? seamlessPurchase.getProps(args) : undefined,
     };
 
     const guruCard: NSLimits.TierCards.Card.ActionCard = {
@@ -125,23 +119,14 @@ class ActionCards extends ArgsHelper<'cards', ActionCardsType, NSLimits.TierCard
         return { count: fItem.changes![1], description: fItem.description };
       }).slice(0, args.cards_guruFeaturesCount),
       cta: primaryCta,
-      seamlessPurchase: seamlessPurchase.getProps(args),
+      seamlessPurchase: args.cards_seamlessPurchaseCards !== 'basic' ? seamlessPurchase.getProps(args) : undefined,
     };
 
-    if (args.cards_cardsViewType === 'both') {
-      return [basicCard, guruCard];
-    }
-    if (args.cards_cardsViewType === 'basic') {
-      return [basicCard];
-    }
-    if (args.cards_cardsViewType === 'guru') {
-      return [guruCard];
-    }
+    return [basicCard, guruCard];
   }
 
   protected extendedArgTypes(): Partial<Record<keyof Args<ActionCardsType, 'cards'>, any>> {
     return {
-      cards_cardsViewType: { control: { type: 'select' }, options: ['both', 'guru', 'basic'] },
       cards_basicFeaturesCount: { control: { type: 'number', min: 1, max: 8 } },
       cards_guruFeaturesCount: { control: { type: 'number', min: 1, max: 8 } },
       cards_secondaryViewType: {
@@ -152,6 +137,7 @@ class ActionCards extends ArgsHelper<'cards', ActionCardsType, NSLimits.TierCard
         control: { type: 'select' },
         options: ['button', 'buttonLink'],
       },
+      cards_seamlessPurchaseCards: { control: { type: 'select' }, options: ['guru', 'basic', 'both'], if: { arg: 'spn__show' } },
     };
   }
 }
