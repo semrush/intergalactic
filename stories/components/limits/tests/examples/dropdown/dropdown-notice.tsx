@@ -6,13 +6,12 @@ import Select from '@semcore/ui/select';
 import React from 'react';
 
 import { ArgsHelper } from '../../../../../utils/ArgsHelper';
-import { actions } from '../../../__mocks__/actions';
+import { actionsOptionalSecondary as actions } from '../../../__mocks__/actions';
 import { defaults } from '../../../__mocks__/defaults';
 import { seamlessPurchase } from '../../../__mocks__/seamlessPurchase';
 import { trustLine } from '../../../__mocks__/trustLine';
-import { usage } from '../../../__mocks__/usage';
 
-type Props = typeof defaults &
+type Props = ReturnType<typeof defaults.getArgs> &
   ReturnType<typeof actions.getArgs> &
   ReturnType<typeof seamlessPurchase.getArgs> &
   ReturnType<typeof trustLine.getArgs> & {
@@ -23,7 +22,8 @@ type Props = typeof defaults &
 const items = ['Save', 'Rename', 'Download', 'Delete', 'Duplicate', 'Move', 'Share', 'Export', 'Archive', 'Print', 'Pin', 'Restore'];
 
 const Demo = (props: Props) => {
-  const { title, description, locale, container, itemsCount } = props;
+  const { container, itemsCount } = props;
+  const defaultProps = defaults.getProps(props)!;
 
   const cta = actions.getProps(props);
   const trustLineProps = trustLine.getProps(props);
@@ -31,9 +31,7 @@ const Demo = (props: Props) => {
 
   const notice = (
     <LimitsDropdownNotice
-      title={title}
-      description={description}
-      locale={locale}
+      {...defaultProps}
       primaryCta={cta.primaryCta}
       secondaryCta={cta.secondaryCta}
       trustLine={trustLineProps}
@@ -81,10 +79,11 @@ const Demo = (props: Props) => {
 };
 
 export const defaultProps: Props = {
-  ...defaults,
   container: 'dropdown-menu',
   itemsCount: 4,
-  ...ArgsHelper.argsFor([actions, seamlessPurchase, trustLine, usage]),
+  ...ArgsHelper.argsFor([defaults, actions, seamlessPurchase, trustLine]),
 };
+
+Demo.defaultProps = defaultProps;
 
 export default Demo;

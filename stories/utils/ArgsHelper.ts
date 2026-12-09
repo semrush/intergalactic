@@ -11,6 +11,12 @@ export class ArgsHelper<Prefix extends string, D extends {} | undefined, P exten
 
   private readonly showKey: `${Prefix}__show`;
 
+  /**
+   * `true` — the group holds required props (title/description, list, cards, primary CTA): it is always rendered
+   * and has no on/off toggle, because Storybook drops args whose `if` condition is false.
+   * `false` — the group is optional: it has the `p__show` toggle and is off by default.
+   * Optional parts of a required group get their own toggle in `extendedArgTypes`.
+   */
   public readonly defaultShow: boolean = false;
 
   constructor(prefix: Prefix, defaults: D) {
@@ -53,19 +59,24 @@ export class ArgsHelper<Prefix extends string, D extends {} | undefined, P exten
   }
 
   public getArgTypes(): Partial<Record<keyof Args<D, Prefix>, any>> {
+    const extended: Record<string, any> = this.extendedArgTypes();
     const result: any = {
-      [this.showKey]: { control: { type: 'boolean' }, table: { category: this.prefix } },
+      [this.showKey]: {
+        control: { type: 'boolean' },
+        table: { category: this.prefix, disable: this.defaultShow },
+        ...extended[this.showKey] ?? {},
+      },
     };
 
     Object.entries(this.defaults).forEach(([key, value]) => {
       const type = this.getStorybookControlType(value);
-      const resultKey = `${this.prefix}_${key}` as keyof Args<D, Prefix>;
+      const resultKey = `${this.prefix}_${key}`;
 
       result[resultKey] = {
         control: { type: type },
-        if: { arg: this.showKey },
+        if: this.defaultShow ? undefined : { arg: this.showKey },
         table: { category: this.prefix },
-        ...this.extendedArgTypes()[resultKey] ?? {},
+        ...extended[resultKey] ?? {},
       };
     });
 
@@ -73,12 +84,12 @@ export class ArgsHelper<Prefix extends string, D extends {} | undefined, P exten
   }
 
   public getProps(args: Args<D, Prefix>): P | undefined {
-    if (!args[this.showKey]) {
+    if (!this.defaultShow && !args[this.showKey]) {
       return undefined;
     }
 
     return Object.entries(args).reduce<any>((acc, [key, value]) => {
-      if (key !== this.showKey) {
+      if (key !== this.showKey && key.startsWith(`${this.prefix}_`)) {
         acc[key.slice(this.prefix.length + 1)] = value;
       }
 

@@ -4,29 +4,29 @@ import type { Args } from '../../../utils/ArgsHelper';
 import { ArgsHelper } from '../../../utils/ArgsHelper';
 
 type TrustLineProps = {
-  description: string;
+  description: boolean;
 };
 
-const defaults = {
-  description: 'no description',
+const defaults: TrustLineProps = {
+  description: false,
 };
 
 class TrustLine extends ArgsHelper<'trustLine', TrustLineProps, NSLimits.Overlay.Props['trustLine']> {
-  public override readonly defaultShow = true;
-
   public override getProps(args: Args<TrustLineProps, 'trustLine'>): NSLimits.Overlay.Props['trustLine'] | undefined {
     if (!args.trustLine__show) {
       return undefined;
-    } else if (args.trustLine_description === defaults.description) {
-      return true;
-    } else {
-      return { description: 'Some description text' };
     }
+
+    return args.trustLine_description ? { description: 'Some description text' } : true;
   }
 
   protected override extendedArgTypes(): Partial<Record<keyof Args<TrustLineProps, 'trustLine'>, any>> {
     return {
-      trustLine_description: { control: { type: 'select' }, options: [defaults.description, 'with description'] },
+      trustLine__show: { name: 'trustLine («Cancel anytime»)' },
+      trustLine_description: {
+        name: 'tooltip trigger (i)',
+        description: 'The info icon with a tooltip next to «Cancel anytime» (`trustLine={{ description }}`)',
+      },
     };
   }
 }

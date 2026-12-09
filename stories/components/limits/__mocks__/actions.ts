@@ -8,13 +8,16 @@ export type ActionsProps = {
   primaryCtaText: string;
   primaryViewType: 'buttonLink' | 'button';
   secondaryCtaText: string;
-  secondaryViewType: 'buttonLink' | 'link' | 'button';
+  secondaryViewType: 'buttonLink' | 'link' | 'button' | 'none';
 };
 
 type ResultActionProps = {
   primaryCta: Exclude<NSLimits.Overlay.Props['primaryCta'], undefined>;
   secondaryCta: Exclude<NSLimits.Overlay.Props['secondaryCta'], undefined>;
 };
+
+/** Notice, DemoReportNotice, DropdownContent, DropdownNotice: the secondary CTA is optional. */
+type OptionalSecondaryActionProps = Pick<ResultActionProps, 'primaryCta'> & Partial<Pick<ResultActionProps, 'secondaryCta'>>;
 
 const defaults: ActionsProps = {
   primaryCtaText: 'Start free 7-day trial',
@@ -23,10 +26,10 @@ const defaults: ActionsProps = {
   secondaryViewType: 'button',
 };
 
-class Actions extends ArgsHelper<'actions', ActionsProps, ResultActionProps> {
+class Actions<R extends OptionalSecondaryActionProps = ResultActionProps> extends ArgsHelper<'actions', ActionsProps, R> {
   public override readonly defaultShow = true;
 
-  public override getProps(args: Args<ActionsProps, 'actions'>): ResultActionProps {
+  public override getProps(args: Args<ActionsProps, 'actions'>): R {
     let primaryCta: NSLimits.Actions.BaseCta = { text: args.actions_primaryCtaText, action: fn() };
 
     if (args.actions_primaryViewType === 'buttonLink') {
@@ -44,7 +47,7 @@ class Actions extends ArgsHelper<'actions', ActionsProps, ResultActionProps> {
     return {
       primaryCta,
       secondaryCta,
-    };
+    } as R;
   }
 
   protected extendedArgTypes(): Partial<Record<keyof Args<ActionsProps, 'actions'>, any>> {
@@ -60,5 +63,22 @@ class Actions extends ArgsHelper<'actions', ActionsProps, ResultActionProps> {
     };
   }
 }
+class ActionsOptionalSecondary extends Actions<OptionalSecondaryActionProps> {
+  public override getProps(args: Args<ActionsProps, 'actions'>): OptionalSecondaryActionProps {
+    const { primaryCta, secondaryCta } = super.getProps(args);
+
+    return args.actions_secondaryViewType === 'none' ? { primaryCta } : { primaryCta, secondaryCta };
+  }
+
+  protected override extendedArgTypes(): Partial<Record<keyof Args<ActionsProps, 'actions'>, any>> {
+    const types = super.extendedArgTypes();
+
+    return {
+      ...types,
+      actions_secondaryViewType: { ...types.actions_secondaryViewType, options: ['none', 'button', 'link', 'buttonLink'] },
+    };
+  }
+}
 
 export const actions = new Actions('actions', defaults);
+export const actionsOptionalSecondary = new ActionsOptionalSecondary('actions', defaults);

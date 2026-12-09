@@ -141,7 +141,7 @@ class ActionCards extends ArgsHelper<'cards', ActionCardsType, NSLimits.TierCard
 
   protected extendedArgTypes(): Partial<Record<keyof Args<ActionCardsType, 'cards'>, any>> {
     return {
-      cards_cardsViewType: { control: { type: 'select' }, options: ['both', 'guru', 'base'] },
+      cards_cardsViewType: { control: { type: 'select' }, options: ['both', 'guru', 'basic'] },
       cards_basicFeaturesCount: { control: { type: 'number', min: 1, max: 8 } },
       cards_guruFeaturesCount: { control: { type: 'number', min: 1, max: 8 } },
       cards_secondaryViewType: {

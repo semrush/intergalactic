@@ -14,8 +14,6 @@ const defaults: SPNProps = {
 };
 
 class SeamlessPurchase extends ArgsHelper<'spn', SPNProps> {
-  public override readonly defaultShow = true;
-
   protected override extendedArgTypes(): Partial<Record<keyof Args<SPNProps, 'spn'>, any>> {
     return {
       spn_state: { control: { type: 'select' }, options: ['default', 'processing'] },

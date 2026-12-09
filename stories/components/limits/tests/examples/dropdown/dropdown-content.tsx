@@ -6,7 +6,7 @@ import Dropdown from '@semcore/ui/dropdown';
 import React from 'react';
 
 import { ArgsHelper } from '../../../../../utils/ArgsHelper';
-import { actions } from '../../../__mocks__/actions';
+import { actionsOptionalSecondary as actions } from '../../../__mocks__/actions';
 import { defaults } from '../../../__mocks__/defaults';
 import { seamlessPurchase } from '../../../__mocks__/seamlessPurchase';
 import { trustLine } from '../../../__mocks__/trustLine';
@@ -45,6 +45,12 @@ const Demo = (props: Props) => {
   const trustLineProps = trustLine.getProps(props);
   const seamlessPurchaseProps = seamlessPurchase.getProps(props);
   const usageProps = usage.getProps(props);
+  const usageByVariant = {
+    none: undefined,
+    header: usageProps && { ...usageProps, withMeterIndicator },
+    list: usageList.slice(0, usageListCount).map((item) => ({ ...item, withMeterIndicator })),
+  };
+  const usageValue = usageByVariant[usageVariant];
 
   return (
     <Box p={3}>
@@ -58,7 +64,7 @@ const Demo = (props: Props) => {
             primaryCta={cta.primaryCta}
             secondaryCta={cta.secondaryCta}
             trustLine={trustLineProps}
-            usage={usageVariant === 'list' ? (usageList.slice(0, usageListCount).map((item) => ({ ...item, withMeterIndicator }))) : usageProps}
+            usage={usageValue}
             seamlessPurchase={seamlessPurchaseProps}
           />
         </Dropdown.Popper>
@@ -73,6 +79,10 @@ export const defaultProps: Props = {
   usageListCount: 4,
   defaultVisible: false,
   ...ArgsHelper.argsFor([defaults, actions, seamlessPurchase, trustLine, usage]),
+  // The header meter is chosen by `usageVariant`, not by the group toggle.
+  usage__show: true,
 };
+
+Demo.defaultProps = defaultProps;
 
 export default Demo;

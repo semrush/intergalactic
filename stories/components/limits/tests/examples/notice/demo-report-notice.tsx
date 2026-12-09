@@ -5,7 +5,7 @@ import Input from '@semcore/ui/input';
 import React from 'react';
 
 import { ArgsHelper } from '../../../../../utils/ArgsHelper';
-import { actions } from '../../../__mocks__/actions';
+import { actionsOptionalSecondary as actions } from '../../../__mocks__/actions';
 import { defaults } from '../../../__mocks__/defaults';
 import { seamlessPurchase } from '../../../__mocks__/seamlessPurchase';
 import { trustLine } from '../../../__mocks__/trustLine';
@@ -69,5 +69,7 @@ export const defaultProps: Args = {
   showBeforeActions: false,
   ...ArgsHelper.argsFor([defaults, actions, trustLine, seamlessPurchase]),
 };
+
+Demo.defaultProps = defaultProps;
 
 export default Demo;

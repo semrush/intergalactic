@@ -30,8 +30,6 @@ export const defaultProps: Props = {
   price: '$100',
   name: 'SuperApp',
   state: 'default',
-  processingDescription: undefined,
-  hideDescriptionTooltip: undefined,
   w: 310,
 };
 
