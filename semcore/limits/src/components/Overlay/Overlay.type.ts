@@ -56,6 +56,12 @@ declare namespace NSLimitsOverlay {
      * @default 3
      */
     headingLevel?: HeadingLevel;
+
+    /**
+     * State of overlay. In processing all buttons will be disabled.
+     * @default default
+     */
+    state?: 'default' | 'processing';
   } & (Features | InfoCards | ActionCards);
 
   type Component = Intergalactic.Component<'div', Props>;

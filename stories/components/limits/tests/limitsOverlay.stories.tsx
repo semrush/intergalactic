@@ -8,6 +8,7 @@ import AreaMockData from '../../d3-chart/__mocks__/area';
 import LineMockData from '../../d3-chart/__mocks__/line';
 import { actions } from '../__mocks__/actions';
 import { infoCards, actionCards } from '../__mocks__/cards';
+import { defaults } from '../__mocks__/defaults';
 import { features } from '../__mocks__/features';
 import { seamlessPurchase } from '../__mocks__/seamlessPurchase';
 import { trustLine } from '../__mocks__/trustLine';
@@ -51,26 +52,26 @@ export default meta;
 
 export const List: StoryObj<Parameters<typeof ListExample>[0]> = {
   args: defaultListProps,
-  argTypes: ArgsHelper.typesFor([usage, trustLine, actions, features, seamlessPurchase]),
+  argTypes: ArgsHelper.typesFor([defaults, usage, trustLine, actions, features, seamlessPurchase]),
   render: ListExample,
   decorators: [BoxOverlay],
 };
-
-export const InfoCards: StoryObj<Parameters<typeof InfoCardsExample>[0]> = {
-  args: defaultInfoCardsProps,
-  argTypes: ArgsHelper.typesFor([actions, trustLine, infoCards, seamlessPurchase]),
-  render: InfoCardsExample,
-  decorators: [BoxOverlay],
-};
-
-export const ActionCards: StoryObj<Parameters<typeof ActionCardsExample>[0]> = {
-  args: defaultActionCardsProps,
-  argTypes: ArgsHelper.typesFor([actionCards, seamlessPurchase]),
-  render: ActionCardsExample,
-  decorators: [BoxOverlay],
-};
-
-export const LimitedTable: StoryObj<Parameters<typeof LimitedTableExample>[0]> = {
-  render: LimitedTableExample,
-  args: { ...limitedModeDefaultProps },
-};
+//
+// export const InfoCards: StoryObj<Parameters<typeof InfoCardsExample>[0]> = {
+//   args: defaultInfoCardsProps,
+//   argTypes: ArgsHelper.typesFor([actions, trustLine, infoCards, seamlessPurchase]),
+//   render: InfoCardsExample,
+//   decorators: [BoxOverlay],
+// };
+//
+// export const ActionCards: StoryObj<Parameters<typeof ActionCardsExample>[0]> = {
+//   args: defaultActionCardsProps,
+//   argTypes: ArgsHelper.typesFor([actionCards, seamlessPurchase]),
+//   render: ActionCardsExample,
+//   decorators: [BoxOverlay],
+// };
+//
+// export const LimitedTable: StoryObj<Parameters<typeof LimitedTableExample>[0]> = {
+//   render: LimitedTableExample,
+//   args: { ...limitedModeDefaultProps },
+// };

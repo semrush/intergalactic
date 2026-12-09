@@ -15,6 +15,7 @@ export const defaults = {
   description: 'Description, refer to the UX Copy page for the guidelines',
   headingLevel: 3 as const,
   locale: 'en',
+  readonly: false,
 };
 
 /** Optional parts of the footer: the secondary CTA view and the tooltip of the trust line. */

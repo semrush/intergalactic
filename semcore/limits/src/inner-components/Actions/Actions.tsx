@@ -18,14 +18,14 @@ class ActionsRoot extends Component<
   static displayName = 'Limits.Actions';
 
   render() {
-    const { styles, primaryCta, secondaryCta, size } = this.asProps;
+    const { styles, primaryCta, secondaryCta, size, disabled } = this.asProps;
 
     const SContainer = Root;
 
     return sstyled(styles)(
       <SContainer render={Flex}>
-        {primaryCta && (<Action {...primaryCta} use='primary' size={size} />)}
-        {secondaryCta && (<Action {...secondaryCta} use='secondary' size={size} />)}
+        {primaryCta && (<Action {...primaryCta} use='primary' size={size} disabled={disabled} />)}
+        {secondaryCta && (<Action {...secondaryCta} use='secondary' size={size} disabled={disabled} />)}
       </SContainer>,
     );
   }

@@ -31,11 +31,20 @@ declare namespace NSLimitsActions {
 
   type Props = Partial<Cta> & {
     size: NSButton.Size;
+    disabled?: boolean;
   };
 
   type Component = Intergalactic.Component<'div', Props>;
 
-  type ActionComponent = Intergalactic.Component<'button' | 'a', BaseCta & NSBox.Props & { size: NSButton.Size; use: NSButton.Use }>;
+  namespace Action {
+    type Props = BaseCta & NSBox.Props & {
+      size: NSButton.Size;
+      use: NSButton.Use;
+      disabled?: boolean;
+    };
+
+    type Component = Intergalactic.Component<'button' | 'a', Props>;
+  }
 }
 
 export type { NSLimitsActions };
