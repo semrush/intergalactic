@@ -50,6 +50,12 @@ class ModalRoot extends Component<
     return sstyled(styles)(<SCustom>{advancedCustom}</SCustom>);
   }
 
+  isProcessing() {
+    const { seamlessPurchase } = this.asProps;
+
+    return seamlessPurchase?.state === 'processing';
+  }
+
   render() {
     const SModal = Root;
     const SModalContent = Box;
@@ -82,7 +88,14 @@ class ModalRoot extends Component<
     const cardHeadingLevel = LimitsUtils.getNextLevel(headingLevel);
 
     return sstyled(styles)(
-      <SModal render={UiKitModal} p={0} __excludeProps={['title']} sh:withAdvanced={Boolean(advanced)} sh:hasCards={hasCards}>
+      <SModal
+        render={UiKitModal}
+        closable={!this.isProcessing()}
+        p={0}
+        sh:withAdvanced={Boolean(advanced)}
+        sh:hasCards={hasCards}
+        __excludeProps={['title']}
+      >
         <SModalContent pb={6}>
           {usage && <SContentUsageMeter locale={locale} {...usage} withMeterIndicator={true} />}
           <UiKitModal.Title tag={`h${headingLevel}`} mb={0} mr={usage || Boolean(advanced) ? 0 : undefined}>{title}</UiKitModal.Title>
@@ -103,7 +116,7 @@ class ModalRoot extends Component<
         {!hasActionCards && primaryCta && (
           <SModalActions>
             {primaryCta && (
-              <Actions primaryCta={primaryCta} secondaryCta={secondaryCta} size='l' />
+              <Actions primaryCta={primaryCta} secondaryCta={secondaryCta} size='l' disabled={this.isProcessing()} />
             )}
             <SModalAdditionActions>
               {trustLine && <TrustLine locale={locale} {...(typeof trustLine === 'object' ? trustLine : {})} />}

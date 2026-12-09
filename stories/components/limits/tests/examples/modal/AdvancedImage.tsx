@@ -2,14 +2,16 @@ import { LimitsModal } from '@semcore/limits';
 import { Flex } from '@semcore/ui/base-components';
 import React from 'react';
 
-import type { additionalLink, defaults } from './defaults';
+import type { additionalLink } from './defaults';
 import { actions } from '../../../__mocks__/actions';
+import { defaults } from '../../../__mocks__/defaults';
 import { features } from '../../../__mocks__/features';
 import { seamlessPurchase } from '../../../__mocks__/seamlessPurchase';
 import { trustLine } from '../../../__mocks__/trustLine';
 import { usage } from '../../../__mocks__/usage';
 
-type ListArgs = typeof defaults & typeof additionalLink &
+type ListArgs = typeof additionalLink &
+  ReturnType<typeof defaults.getArgs> &
   ReturnType<typeof actions.getArgs> &
   ReturnType<typeof features.getArgs> &
   ReturnType<typeof seamlessPurchase.getArgs> &
@@ -17,6 +19,7 @@ type ListArgs = typeof defaults & typeof additionalLink &
   ReturnType<typeof trustLine.getArgs>;
 
 function Demo(props: ListArgs) {
+  const defaultProps = defaults.getProps(props)!;
   const usageProps = usage.getProps(props);
   const trustLineProps = trustLine.getProps(props);
   const featuresProps = features.getProps(props) ?? [];
@@ -26,9 +29,7 @@ function Demo(props: ListArgs) {
   return (
     <LimitsModal
       visible={true}
-      title={props.title}
-      description={props.description}
-      locale={props.locale}
+      {...defaultProps}
       trustLine={trustLineProps}
       primaryCta={cta.primaryCta}
       secondaryCta={cta.secondaryCta}
