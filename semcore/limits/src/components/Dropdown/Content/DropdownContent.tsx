@@ -41,6 +41,7 @@ class DropdownContentRoot extends Component<
     } = this.asProps;
     const usageList = Array.isArray(usage) ? usage : undefined;
     const usageHeader = usage && !Array.isArray(usage) ? usage : undefined;
+    const isProcessing = seamlessPurchase?.state === 'processing';
 
     return sstyled(styles)(
       <SDropdownContent render={Flex} __excludeProps={['title']}>
@@ -68,8 +69,8 @@ class DropdownContentRoot extends Component<
         </SDropdownContentBody>
         <SDropdownContentFooter>
           <SDropdownContentActions>
-            <Action {...primaryCta} use='primary' size='m' />
-            {secondaryCta && (<Action {...secondaryCta} use='secondary' size='m' />)}
+            <Action {...primaryCta} use='primary' size='m' disabled={isProcessing} />
+            {secondaryCta && (<Action {...secondaryCta} use='secondary' size='m' disabled={isProcessing} />)}
           </SDropdownContentActions>
           {trustLine && <TrustLine locale={locale} {...(typeof trustLine === 'object' ? trustLine : {})} />}
 

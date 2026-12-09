@@ -25,6 +25,7 @@ class DropdownNoticeRoot extends Component<
     const SDropdownNoticeActions = Flex;
 
     const { title, description, primaryCta, secondaryCta, trustLine, locale, styles, seamlessPurchase } = this.asProps;
+    const isProcessing = seamlessPurchase?.state === 'processing';
 
     return sstyled(styles)(
       <SDropdownNotice render={Flex} __excludeProps={['title']}>
@@ -40,8 +41,8 @@ class DropdownNoticeRoot extends Component<
         </SDropdownNoticeBody>
         <SDropdownNoticeFooter>
           <SDropdownNoticeActions>
-            <Action {...primaryCta} use='primary' size='m' />
-            {secondaryCta && (<Action {...secondaryCta} use='secondary' size='m' />)}
+            <Action {...primaryCta} use='primary' size='m' disabled={isProcessing} />
+            {secondaryCta && (<Action {...secondaryCta} use='secondary' size='m' disabled={isProcessing} />)}
           </SDropdownNoticeActions>
           {trustLine && <TrustLine locale={locale} {...(typeof trustLine === 'object' ? trustLine : {})} />}
 

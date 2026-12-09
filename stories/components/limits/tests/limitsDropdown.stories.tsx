@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { ArgsHelper } from '../../../utils/ArgsHelper';
 import { actions } from '../__mocks__/actions';
-import { locales } from '../__mocks__/defaults';
+import { defaults } from '../__mocks__/defaults';
 import { seamlessPurchase } from '../__mocks__/seamlessPurchase';
 import { trustLine } from '../__mocks__/trustLine';
 import { usage } from '../__mocks__/usage';
@@ -19,23 +19,13 @@ export default meta;
 
 export const LimitsDropdownContent: StoryObj<Parameters<typeof LimitsDropdownContentExample>[0]> = {
   render: LimitsDropdownContentExample,
-  argTypes: {
-    locale: {
-      control: { type: 'select' },
-      options: locales,
-    },
-    ...ArgsHelper.typesFor([actions, trustLine, seamlessPurchase, usage]),
-  },
+  argTypes: ArgsHelper.typesFor([defaults, actions, trustLine, seamlessPurchase, usage]),
   args: defaultLimitsDropdownContentExampleProps,
 };
 
 export const LimitsDropdownNotice: StoryObj<Parameters<typeof LimitsDropdownNoticeExample>[0]> = {
   render: LimitsDropdownNoticeExample,
   argTypes: {
-    locale: {
-      control: { type: 'select' },
-      options: locales,
-    },
     container: {
       control: { type: 'select' },
       options: ['dropdown-menu', 'select'],
@@ -46,7 +36,7 @@ export const LimitsDropdownNotice: StoryObj<Parameters<typeof LimitsDropdownNoti
       description: 'More than 7 items makes the list scroll',
       table: { category: 'Layout' },
     },
-    ...ArgsHelper.typesFor([actions, trustLine, seamlessPurchase, usage]),
+    ...ArgsHelper.typesFor([defaults, actions, trustLine, seamlessPurchase, usage]),
   },
   args: defaultLimitsDropdownNoticeExampleProps,
 };

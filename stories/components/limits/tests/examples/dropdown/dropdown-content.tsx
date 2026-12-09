@@ -14,7 +14,7 @@ import { usage } from '../../../__mocks__/usage';
 
 type UsageMeterProps = Extract<NSLimits.DropdownContent.Props['usage'], { feature: string }>;
 
-type Props = typeof defaults &
+type Props = ReturnType<typeof defaults.getArgs> &
   ReturnType<typeof actions.getArgs> &
   ReturnType<typeof seamlessPurchase.getArgs> &
   ReturnType<typeof trustLine.getArgs> &
@@ -34,15 +34,13 @@ const usageList: UsageMeterProps[] = [
 
 const Demo = (props: Props) => {
   const {
-    title,
-    description,
-    locale,
     usageVariant,
     withMeterIndicator,
     usageListCount,
     defaultVisible,
   } = props;
 
+  const defaultProps = defaults.getProps(props)!;
   const cta = actions.getProps(props);
   const trustLineProps = trustLine.getProps(props);
   const seamlessPurchaseProps = seamlessPurchase.getProps(props);
@@ -56,9 +54,7 @@ const Demo = (props: Props) => {
         </Dropdown.Trigger>
         <Dropdown.Popper aria-labelledby='dropdown-basic'>
           <LimitsDropdownContent
-            title={title}
-            description={description}
-            locale={locale}
+            {...defaultProps}
             primaryCta={cta.primaryCta}
             secondaryCta={cta.secondaryCta}
             trustLine={trustLineProps}
@@ -72,12 +68,11 @@ const Demo = (props: Props) => {
 };
 
 export const defaultProps: Props = {
-  ...defaults,
   usageVariant: 'header',
   withMeterIndicator: true,
   usageListCount: 4,
   defaultVisible: false,
-  ...ArgsHelper.argsFor([actions, seamlessPurchase, trustLine, usage]),
+  ...ArgsHelper.argsFor([defaults, actions, seamlessPurchase, trustLine, usage]),
 };
 
 export default Demo;
