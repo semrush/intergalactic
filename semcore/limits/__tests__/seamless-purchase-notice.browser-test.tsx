@@ -3,8 +3,8 @@ import type { Locator, Page } from '@semcore/testing-utils/playwright';
 import { loadPage } from '@semcore/testing-utils/shared/helpers';
 import { TAG } from '@semcore/testing-utils/shared/tags';
 
-const NOTICE = 'stories/components/limits/tests/examples/seamless-purchase-notice.tsx';
-const MODAL = 'stories/components/limits/tests/examples/seamless-purchase-result-modal.tsx';
+const NOTICE = 'stories/components/limits/tests/examples/seamless-purchase-notice/seamless-purchase-notice.tsx';
+const MODAL = 'stories/components/limits/tests/examples/seamless-purchase-notice/seamless-purchase-result-modal.tsx';
 const NOTICE_TAGS = ['@limits', '@base-components', '@flex-box'];
 const MODAL_TAGS = ['@limits', '@button', '@modal'];
 const SCREENSHOT_MARGIN = 8;

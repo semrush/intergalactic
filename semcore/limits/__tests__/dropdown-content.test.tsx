@@ -8,8 +8,8 @@ import { LimitsDropdownContent } from '../src';
 
 const contentProps = {
   title: 'Title',
-  text: 'Description',
-  primaryCta: <button type='button'>Start 7-day free trial</button>,
+  description: 'Description',
+  primaryCta: { text: 'Start 7-day free trial', action: () => {} },
 };
 
 const getRoot = (container: HTMLElement) => container.firstElementChild as HTMLElement;
@@ -26,7 +26,7 @@ describe('LimitsDropdownContent', () => {
       <LimitsDropdownContent
         {...contentProps}
         usage={{ feature: 'Audit', value: 100, max: 100, withMeterIndicator: true }}
-        secondaryCta={<a href='#plans'>See plans</a>}
+        secondaryCta={{ text: 'See plans', href: '#plans', viewType: 'link' }}
         trustLine={{ description: 'Cancel in your profile settings' }}
       />,
     );

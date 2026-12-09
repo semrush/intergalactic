@@ -23,12 +23,32 @@ exports[`LimitsDropdownNotice > Verify data-ui-name 1`] = `
             {
               "children": [
                 {
-                  "children": [],
-                  "uiName": null,
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "children": [],
+                          "uiName": "Button.Text",
+                        },
+                      ],
+                      "uiName": "Button.InnerWrapper",
+                    },
+                  ],
+                  "uiName": "Button",
                 },
                 {
-                  "children": [],
-                  "uiName": null,
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "children": [],
+                          "uiName": "Link.Text",
+                        },
+                      ],
+                      "uiName": "Link.InnerWrapper",
+                    },
+                  ],
+                  "uiName": "Link",
                 },
               ],
               "uiName": "Flex",

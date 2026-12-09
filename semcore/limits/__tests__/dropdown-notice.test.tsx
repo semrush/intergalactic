@@ -7,8 +7,8 @@ import { ignoreMissingTranslations } from './helpers';
 import { LimitsDropdownNotice } from '../src';
 
 const noticeProps = {
-  text: 'Description',
-  primaryCta: <button type='button'>Upgrade to Pro</button>,
+  description: 'Description',
+  primaryCta: { text: 'Upgrade to Pro', action: () => {} },
 };
 
 const getRoot = (container: HTMLElement) => container.firstElementChild as HTMLElement;
@@ -35,7 +35,7 @@ describe('LimitsDropdownNotice', () => {
       <LimitsDropdownNotice
         {...noticeProps}
         title='Title'
-        secondaryCta={<a href='#plans'>See plans</a>}
+        secondaryCta={{ text: 'See plans', href: '#plans', viewType: 'link' }}
         trustLine={{ description: 'Cancel in your profile settings' }}
       />,
     );
@@ -72,7 +72,7 @@ describe('LimitsDropdownNotice', () => {
         <LimitsDropdownNotice
           {...noticeProps}
           title={title}
-          secondaryCta={secondaryCta ? <a href='#plans'>See plans</a> : undefined}
+          secondaryCta={secondaryCta ? { text: 'See plans', href: '#plans', viewType: 'link' } : undefined}
           trustLine={trustLine}
         />,
       );

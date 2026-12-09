@@ -3,16 +3,20 @@ import type { Page } from '@semcore/testing-utils/playwright';
 import { loadPage } from '@semcore/testing-utils/shared/helpers';
 import { TAG } from '@semcore/testing-utils/shared/tags';
 
-const DEMO_REPORT_NOTICE = 'stories/components/limits/tests/examples/demo-report-notice.tsx';
+const DEMO_REPORT_NOTICE = 'stories/components/limits/tests/examples/notice/demo-report-notice.tsx';
 const LONG_TITLE = 'Upgrade your plan to keep crawling pages after you reach the monthly limit of your subscription';
 const NOTICE_TAGS = ['@limits', '@notice', '@button', '@tooltip', '@divider', '@link', '@typography'];
 const DEMO_REPORT_TAGS = [...NOTICE_TAGS, '@input'];
 
+const TITLE = 'You are viewing a live demo';
+const DESCRIPTION = 'Description, refer to the UX Copy page for the guidelines';
+
 const demoReportProps = {
-  title: 'You are viewing a live demo',
-  text: 'Description, refer to the UX Copy page for the guidelines',
-  secondaryCta: 'none',
-  showTrustLine: false,
+  _title: TITLE,
+  _description: DESCRIPTION,
+  _locale: 'en',
+  actions_secondaryViewType: 'none',
+  trustLine__show: false,
   showBeforeActions: false,
 };
 
@@ -34,6 +38,16 @@ const getBox = async (locator: ReturnType<Page['locator']>) => {
   return box!;
 };
 
+/** The story has no width control: `w` is set on the notice after the page loads. */
+const loadDemoReport = async (page: Page, { w, ...props }: Record<string, unknown>) => {
+  await loadPage(page, DEMO_REPORT_NOTICE, 'en', props);
+  if (typeof w === 'number') {
+    await locators.region(page).evaluate((element, value) => {
+      (element as HTMLElement).style.width = `${value}px`;
+    }, w);
+  }
+};
+
 /** Counts console.log calls: the stories log onClose and onBack events. */
 const countHandlerCalls = (page: Page) => {
   const calls = { count: 0 };
@@ -50,7 +64,14 @@ const purchaseStates = [
   { spnState: 'processing', tags: ['@spin'] },
 ] as const;
 
-const purchaseInDemoReport = (spnState: string) => ({ ...demoReportProps, spnPrice: '$100', spnName: 'SuperApp', spnState });
+const purchaseInDemoReport = (spnState: string) => ({
+  ...demoReportProps,
+  spn__show: true,
+  spn_price: '$100',
+  spn_name: 'SuperApp',
+  spn_state: spnState,
+  spn_hideDescriptionTooltip: false,
+});
 
 /** Stops the Spin animation at a fixed frame so processing snapshots are stable, as in spin.browser-test. */
 const pauseSpinner = (page: Page) =>
@@ -72,13 +93,13 @@ test.describe(`${TAG.VISUAL}`, () => {
   test.describe('Demo report notice', () => {
     [
       { name: 'demo-report-default', props: {} },
-      { name: 'demo-report-all-actions', props: { secondaryCta: 'button', showTrustLine: true, showBeforeActions: true } },
-      { name: 'demo-report-long-title-narrow', props: { title: LONG_TITLE, secondaryCta: 'link', showTrustLine: true, w: 480 } },
+      { name: 'demo-report-all-actions', props: { actions_secondaryViewType: 'button', trustLine__show: true, showBeforeActions: true } },
+      { name: 'demo-report-long-title-narrow', props: { _title: LONG_TITLE, actions_secondaryViewType: 'link', trustLine__show: true, w: 480 } },
     ].forEach(({ name, props }) => {
       test(`Verify ${name.replaceAll('-', ' ')}`, {
         tag: [TAG.PRIORITY_HIGH, ...DEMO_REPORT_TAGS],
       }, async ({ page }) => {
-        await loadPage(page, DEMO_REPORT_NOTICE, 'en', { ...demoReportProps, ...props });
+        await loadDemoReport(page, { ...demoReportProps, ...props });
         await expect(locators.stand(page)).toHaveScreenshot(`${name}.png`);
       });
     });
@@ -89,7 +110,7 @@ test.describe(`${TAG.VISUAL}`, () => {
       test(`Verify demo report notice with seamless purchase state=${spnState}`, {
         tag: [TAG.PRIORITY_HIGH, ...DEMO_REPORT_TAGS, ...tags],
       }, async ({ page }) => {
-        await loadPage(page, DEMO_REPORT_NOTICE, 'en', purchaseInDemoReport(spnState));
+        await loadDemoReport(page, purchaseInDemoReport(spnState));
         await pauseSpinner(page);
         await expect(locators.stand(page)).toHaveScreenshot(`demo-report-purchase-${spnState}.png`);
       });
@@ -107,10 +128,10 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     test('Verify actions stay inside a narrow demo report notice', {
       tag: [TAG.PRIORITY_MEDIUM, ...DEMO_REPORT_TAGS],
     }, async ({ page }) => {
-      await loadPage(page, DEMO_REPORT_NOTICE, 'en', {
+      await loadDemoReport(page, {
         ...demoReportProps,
-        secondaryCta: 'link',
-        showTrustLine: true,
+        actions_secondaryViewType: 'link',
+        trustLine__show: true,
         showBeforeActions: true,
         w: 480,
       });
@@ -121,12 +142,12 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     test('Verify paddings and back button match Figma', {
       tag: [TAG.PRIORITY_MEDIUM, ...DEMO_REPORT_TAGS],
     }, async ({ page }) => {
-      await loadPage(page, DEMO_REPORT_NOTICE, 'en', { ...demoReportProps, w: 656 });
+      await loadDemoReport(page, { ...demoReportProps, w: 656 });
 
       const region = await getBox(locators.region(page));
       const back = await getBox(page.getByRole('button', { name: 'Back' }));
-      const title = await getBox(page.getByText(demoReportProps.title));
-      const text = await getBox(page.getByText(demoReportProps.text));
+      const title = await getBox(page.getByText(TITLE));
+      const text = await getBox(page.getByText(DESCRIPTION));
 
       await test.step('Verify notice paddings 12px 40px 16px 20px', async () => {
         await expect(locators.region(page)).toHaveCSS('padding', '12px 40px 16px 20px');
@@ -146,16 +167,16 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     test('Verify title is 16px bold', {
       tag: [TAG.PRIORITY_MEDIUM, ...DEMO_REPORT_TAGS],
     }, async ({ page }) => {
-      await loadPage(page, DEMO_REPORT_NOTICE, 'en', demoReportProps);
+      await loadDemoReport(page, demoReportProps);
 
-      await expect(page.getByText(demoReportProps.title)).toHaveCSS('font-size', '16px');
-      await expect(page.getByText(demoReportProps.title)).toHaveCSS('font-weight', '700');
+      await expect(page.getByText(TITLE)).toHaveCSS('font-size', '16px');
+      await expect(page.getByText(TITLE)).toHaveCSS('font-weight', '700');
     });
 
     test('Verify description is not wider than 700px', {
       tag: [TAG.PRIORITY_LOW, ...DEMO_REPORT_TAGS],
     }, async ({ page }) => {
-      await loadPage(page, DEMO_REPORT_NOTICE, 'en', { ...demoReportProps, text: 'Description '.repeat(30), w: 1200 });
+      await loadDemoReport(page, { ...demoReportProps, _description: 'Description '.repeat(30), w: 1200 });
 
       const description = await getBox(page.getByText(/^Description Description/));
       expect(description.width).toBeLessThanOrEqual(700);
@@ -167,7 +188,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
       test(`Verify seamless purchase state=${spnState}: 16px under the actions, no own paddings`, {
         tag: [TAG.PRIORITY_HIGH, ...DEMO_REPORT_TAGS, ...tags],
       }, async ({ page }) => {
-        await loadPage(page, DEMO_REPORT_NOTICE, 'en', purchaseInDemoReport(spnState));
+        await loadDemoReport(page, purchaseInDemoReport(spnState));
         const region = await getBox(locators.region(page));
         const block = await getBox(locators.purchase(page));
         const cta = await getBox(page.getByRole('button', { name: 'Start free 7-day trial' }));
@@ -189,10 +210,10 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
   test('Verify cancellation details open to the right of the trigger', {
     tag: [TAG.PRIORITY_LOW, TAG.KEYBOARD, ...DEMO_REPORT_TAGS],
   }, async ({ page }) => {
-    await loadPage(page, DEMO_REPORT_NOTICE, 'en', {
+    await loadDemoReport(page, {
       ...demoReportProps,
-      showTrustLine: true,
-      trustLineDescription: 'Cancel in your profile settings before the next billing date',
+      trustLine__show: true,
+      trustLine_description: true,
       w: 656,
     });
 
@@ -207,7 +228,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
   test('Verify back button shows its label as a hint on hover and focus', {
     tag: [TAG.PRIORITY_MEDIUM, TAG.KEYBOARD, TAG.MOUSE, ...DEMO_REPORT_TAGS],
   }, async ({ page }) => {
-    await loadPage(page, DEMO_REPORT_NOTICE, 'en', { ...demoReportProps, backLabel: 'Go back to Projects' });
+    await loadDemoReport(page, { ...demoReportProps, backLabel: 'Go back to Projects' });
     const back = page.getByRole('button', { name: 'Go back to Projects' });
     // The hint repeats aria-label for sighted users, so it is aria-hidden and has no tooltip role.
     const hint = page.locator('[data-ui-name="Hint"]');
@@ -229,7 +250,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
   test('Verify back button is first in tab order and works with Enter', {
     tag: [TAG.PRIORITY_HIGH, TAG.KEYBOARD, ...DEMO_REPORT_TAGS],
   }, async ({ page }) => {
-    await loadPage(page, DEMO_REPORT_NOTICE, 'en', { ...demoReportProps, showBeforeActions: true });
+    await loadDemoReport(page, { ...demoReportProps, showBeforeActions: true });
     const calls = countHandlerCalls(page);
     const back = page.getByRole('button', { name: 'Back' });
 
@@ -246,7 +267,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
   test('Verify demo report notice region, its name and back button', {
     tag: [TAG.PRIORITY_HIGH, TAG.ACCESSIBILITY, ...DEMO_REPORT_TAGS],
   }, async ({ page }) => {
-    await loadPage(page, DEMO_REPORT_NOTICE, 'en', demoReportProps);
+    await loadDemoReport(page, demoReportProps);
 
     await expect(locators.region(page)).toMatchAriaSnapshot(`
       - region "You are viewing a live demo":
@@ -258,7 +279,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
   test('Verify demo report notice has no live region and no close button', {
     tag: [TAG.PRIORITY_MEDIUM, TAG.ACCESSIBILITY, ...DEMO_REPORT_TAGS],
   }, async ({ page }) => {
-    await loadPage(page, DEMO_REPORT_NOTICE, 'en', { ...demoReportProps, secondaryCta: 'link', showTrustLine: true });
+    await loadDemoReport(page, { ...demoReportProps, actions_secondaryViewType: 'link', trustLine__show: true });
 
     await expect(locators.region(page)).toBeVisible();
     await expect(page.locator('[aria-live]')).toHaveCount(0);

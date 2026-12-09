@@ -10,7 +10,7 @@ import { actionsOptionalSecondary as actions } from '../../../__mocks__/actions'
 import { defaults } from '../../../__mocks__/defaults';
 import { seamlessPurchase } from '../../../__mocks__/seamlessPurchase';
 import { trustLine } from '../../../__mocks__/trustLine';
-import { usage } from '../../../__mocks__/usage';
+import { usageRequired as usage } from '../../../__mocks__/usage';
 
 type UsageMeterProps = Extract<NSLimits.DropdownContent.Props['usage'], { feature: string }>;
 
@@ -47,7 +47,7 @@ const Demo = (props: Props) => {
   const usageProps = usage.getProps(props);
   const usageByVariant = {
     none: undefined,
-    header: usageProps && { ...usageProps, withMeterIndicator: true },
+    header: usageProps && { ...usageProps, withMeterIndicator },
     list: usageList.slice(0, usageListCount).map((item) => ({ ...item, withMeterIndicator })),
   };
   const usageValue = usageByVariant[usageVariant];

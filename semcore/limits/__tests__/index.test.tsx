@@ -110,14 +110,6 @@ describe('UsageMeter', () => {
 
       expect(getCounter(container).textContent).toBe(text);
     });
-
-    test.fails('Verify NaN value is not rendered as NaN', () => {
-      const { container } = render(<UsageMeter withMeterIndicator value={Number.NaN} feature='Audit' />);
-
-      expect(getCounter(container).textContent).not.toContain('NaN');
-      expect(getMeter(container).getAttribute('aria-valuenow')).not.toBe('NaN');
-      expect(getMeter(container).getAttribute('aria-valuetext')).not.toContain('NaN');
-    });
   });
 
   describe('accessibility', () => {

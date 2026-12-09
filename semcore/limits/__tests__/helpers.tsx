@@ -30,8 +30,8 @@ export const getFilledValue = (container: HTMLElement) => {
 
 export const noticeProps = {
   title: 'Title',
-  text: 'Description',
-  primaryCta: <button type='button'>Start free 7-day trial</button>,
+  description: 'Description',
+  primaryCta: { text: 'Start free 7-day trial', action: () => {} },
 };
 
 export const getRegion = (container: HTMLElement) => container.firstElementChild as HTMLElement;

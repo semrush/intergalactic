@@ -110,8 +110,8 @@ describe('LimitsNotice', () => {
 
   const secondaryCtas = {
     none: undefined,
-    link: <a href='#pricing'>View pricing</a>,
-    button: <button type='button'>View sample</button>,
+    link: { text: 'View pricing', href: '#pricing', viewType: 'link' as const },
+    button: { text: 'View sample', action: () => {} },
   };
 
   test.each([
