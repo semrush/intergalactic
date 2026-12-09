@@ -21,6 +21,7 @@ SCard {
   padding: var(--intergalactic-spacing-4x, 16px);
   flex-direction: column;
   gap: var(--intergalactic-spacing-4x, 16px);
+  text-align: left;
 
   STierPrice {
     align-items: baseline;
