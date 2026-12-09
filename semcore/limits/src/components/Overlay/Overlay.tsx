@@ -46,7 +46,6 @@ class OverlayRoot extends Component<
       secondaryCta,
       trustLine,
       seamlessPurchase,
-      state,
     } = this.asProps;
 
     const titleId = `igc-${uid}-title`;
@@ -59,6 +58,7 @@ class OverlayRoot extends Component<
     const SContentDescription = Text;
     const cardHeadingLevel = LimitsUtils.getNextLevel(headingLevel);
     const hasActionCards = cards?.some((card) => Boolean(card.cta));
+    const isProcessing = seamlessPurchase?.state === 'processing';
 
     return sstyled(styles)(
       <SOverlay>
@@ -79,14 +79,14 @@ class OverlayRoot extends Component<
           {cards && (<Cards cards={cards} headingLevel={cardHeadingLevel} />)}
           {!hasActionCards && (
             <>
-              {primaryCta && (<Actions primaryCta={primaryCta} secondaryCta={secondaryCta} size='l' disabled={state === 'processing'} />)}
+              {primaryCta && (<Actions primaryCta={primaryCta} secondaryCta={secondaryCta} size='l' disabled={isProcessing} />)}
 
               {trustLine && <TrustLine locale={locale} {...(typeof trustLine === 'object' ? trustLine : {})} />}
 
               {seamlessPurchase && (
                 <>
                   <Divider orientation='horizontal' w={120} />
-                  <SeamlessPurchaseNotice {...seamlessPurchase} state={state} />
+                  <SeamlessPurchaseNotice {...seamlessPurchase} />
                 </>
               )}
             </>
