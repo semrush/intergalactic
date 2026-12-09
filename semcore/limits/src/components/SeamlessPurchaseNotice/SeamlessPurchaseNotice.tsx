@@ -72,7 +72,7 @@ class SeamlessPurchaseNoticeRoot extends Component<
                 <br />
                 <Text italic={true}>
                   {getI18nText('seamlessPurchaseNotice.descriptionDetailsAboutPrice', {
-                    a: (chunk: React.ReactNode[]) => <Link href={TAX_COLLECTED_KB}>{chunk}</Link>,
+                    a: (chunk: React.ReactNode[]) => <Link key={TAX_COLLECTED_KB} href={TAX_COLLECTED_KB}>{chunk}</Link>,
                   })}
                 </Text>
               </DescriptionTooltip.Popper>
