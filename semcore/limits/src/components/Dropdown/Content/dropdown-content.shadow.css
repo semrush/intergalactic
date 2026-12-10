@@ -34,8 +34,6 @@ SDropdownContentUsageList {
   flex-direction: column;
   gap: var(--intergalactic-spacing-3x, 12px);
   margin-top: var(--intergalactic-spacing-5x, 20px);
-  padding-top: var(--intergalactic-spacing-5x, 20px);
-  border-top: 1px solid var(--intergalactic-border-secondary, oklch(0.324 0.077 242.1 / 0.079));
 }
 
 SDropdownContentFooter {
