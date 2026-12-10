@@ -30,7 +30,13 @@ declare namespace NSLimitsActions {
   };
 
   type Props = Partial<Cta> & {
+    /**
+     * Size of button
+     */
     size: NSButton.Size;
+    /**
+     * Disabled flag
+     */
     disabled?: boolean;
   };
 

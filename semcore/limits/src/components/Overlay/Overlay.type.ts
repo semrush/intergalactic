@@ -9,59 +9,60 @@ import type { HeadingLevel } from '../../utils';
 import type { NSSeamlessPurchaseNotice } from '../SeamlessPurchaseNotice/SeamlessPurchaseNotice.type';
 
 declare namespace NSLimitsOverlay {
-  type Features = NSLimitsActions.Cta & {
-    features: NSLimitsTierCards.Item.Props[];
+  type Footer = NSLimitsActions.Cta & {
+    /**
+     * Shows the "Cancel anytime" line under the actions. Pass an object to customize it, e.g. add a tooltip description
+     * @default false
+     */
+    trustLine?: boolean | NSLimitsTrustLine.Props;
+    /**
+     * Props of seamless purchase notice. If not set, the seamless purchase notice isn't rendered
+     */
+    seamlessPurchase?: NSSeamlessPurchaseNotice.Props;
+  };
+
+  type Features = Footer & {
     /**
      * Props of the usage meter shown above the title. If not set, the usage meter isn't rendered
      */
     usage?: NSLimitsUsageMeter.Props;
-    cards?: never;
     /**
-     * Shows the "Cancel anytime" line under the actions. Pass an object to customize it, e.g. add a tooltip description
-     * @default false
+     * List of features
      */
-    trustLine?: boolean | NSLimitsTrustLine.Props;
-    seamlessPurchase?: NSSeamlessPurchaseNotice.Props;
+    features: NSLimitsTierCards.Item.Props[];
+    cards?: never;
   };
-  type InfoCards = NSLimitsActions.Cta & {
+  type InfoCards = Footer & {
+    /**
+     * Cards with tier name, price and list of features
+     */
     cards: [NSLimitsTierCards.Card.InfoCard, NSLimitsTierCards.Card.InfoCard];
     usage?: never;
     features?: never;
-    /**
-     * Shows the "Cancel anytime" line under the actions. Pass an object to customize it, e.g. add a tooltip description
-     * @default false
-     */
-    trustLine?: boolean | NSLimitsTrustLine.Props;
-    seamlessPurchase?: NSSeamlessPurchaseNotice.Props;
   };
-  type ActionCards = Partial<Record<keyof NSLimitsActions.Cta, never>> & {
+  type ActionCards = Partial<Record<keyof Footer, never>> & {
+    /**
+     * Cards with tier name, price and list of features
+     */
     cards: [NSLimitsTierCards.Card.ActionCard, NSLimitsTierCards.Card.ActionCard];
     usage?: never;
     features?: never;
-    trustLine?: never;
-    seamlessPurchase?: never;
   };
 
   type Props = WithI18nEnhanceProps & {
     /**
      * Title of the overlay
      */
-    title: string;
+    title: React.ReactNode;
     /**
      * Text under the title that explains the limitation
      */
-    description?: React.ReactNode;
+    description: React.ReactNode;
     /**
      * Heading level of the title. Should match the page outline
      * @default 3
      */
     headingLevel?: HeadingLevel;
-
-    /**
-     * State of overlay. In processing all buttons will be disabled.
-     * @default default
-     */
-    state?: 'default' | 'processing';
   } & (Features | InfoCards | ActionCards);
 
   type Component = Intergalactic.Component<'div', Props>;

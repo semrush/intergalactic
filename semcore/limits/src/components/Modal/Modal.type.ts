@@ -11,47 +11,62 @@ import type { NSLimitsUsageMeter } from '../../inner-components/UsageMeter/Usage
 import type { HeadingLevel } from '../../utils';
 
 declare namespace NSLimitsModal {
-  type ListModal = NSLimitsActions.Cta & {
-    features: NSLimitsTierCards.Item.Props[];
-    /**
-     * Props of the usage meter shown above the title. If not set, the usage meter isn't rendered
-     */
-    usage?: NSLimitsUsageMeter.Props;
+  type Footer = NSLimitsActions.Cta & {
     /**
      * Shows the "Cancel anytime" line under the actions. Pass an object to customize it, e.g. add a tooltip description
      * @default false
      */
     trustLine?: boolean | NSLimitsTrustLine.Props;
-
+    /**
+     * Props of seamless purchase notice. If not set, the seamless purchase notice isn't rendered
+     */
     seamlessPurchase?: NSSeamlessPurchaseNotice.Props;
-
+    /**
+     * Additional link in footer
+     */
     additionalLink?: { href: string; text: string };
+  };
+
+  type ListModal = Footer & {
+    /**
+     * Props of the usage meter shown above the title. If not set, the usage meter isn't rendered
+     */
+    usage?: NSLimitsUsageMeter.Props;
+    /**
+     * List of features
+     */
+    features: NSLimitsTierCards.Item.Props[];
     cards?: never;
   } & (
     {
+      /**
+       * List of advanced steps
+       */
       advancedSteps?: NSLimitsSteps.Props;
       advancedImage?: never;
       advancedCustom?: never;
     } | {
+      /**
+       * Image or video
+       */
       advancedImage?: React.ReactNode;
       advancedSteps?: never;
       advancedCustom?: never;
     } | {
+      /**
+       * Some custom text or picture
+       */
       advancedCustom?: React.ReactNode;
       advancedImage?: never;
       advancedSteps?: never;
     }
     );
 
-  type InfoCards = NSLimitsActions.Cta & {
-    cards: [NSLimitsTierCards.Card.InfoCard, NSLimitsTierCards.Card.InfoCard];
+  type InfoCards = Footer & {
     /**
-     * Shows the "Cancel anytime" line under the actions. Pass an object to customize it, e.g. add a tooltip description
-     * @default false
+     * Cards with tier name, price and list of features
      */
-    trustLine?: boolean | NSLimitsTrustLine.Props;
-    seamlessPurchase?: NSSeamlessPurchaseNotice.Props;
-    additionalLink?: { href: string; text: string };
+    cards: [NSLimitsTierCards.Card.InfoCard, NSLimitsTierCards.Card.InfoCard];
     usage?: never;
     features?: never;
     advancedSteps?: never;
@@ -59,11 +74,11 @@ declare namespace NSLimitsModal {
     advancedCustom?: never;
   };
 
-  type ActionCards = Partial<Record<keyof NSLimitsActions.Cta, never>> & {
+  type ActionCards = Partial<Record<keyof Footer, never>> & {
+    /**
+     * Cards with tier name, price and list of features
+     */
     cards: [NSLimitsTierCards.Card.ActionCard, NSLimitsTierCards.Card.ActionCard];
-    seamlessPurchase?: never;
-    trustLine?: never;
-    additionalLink?: never;
     usage?: never;
     features?: never;
     advancedSteps?: never;
@@ -75,7 +90,7 @@ declare namespace NSLimitsModal {
     /**
      * Title of the overlay
      */
-    title: string;
+    title: React.ReactNode;
     /**
      * Text under the title that explains the limitation
      */
