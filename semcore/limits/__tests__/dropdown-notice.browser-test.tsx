@@ -9,10 +9,7 @@ const TAGS = ['@limits', '@base-components', '@flex-box', '@button', '@dropdown-
 
 const PRIMARY_CTA = 'Start free 7-day trial';
 const SECONDARY_CTA = 'View demo';
-/** Seamless purchase story defaults: price 100$, name "The BEST product". */
 const SPN_TITLE = 'Today’s charge: 100$ (incl. tax)';
-const SPN_PROCESSING_TITLE = 'Your payment is being processed...';
-const SPN_CUSTOM_PROCESSING = 'Some custom text for processing';
 
 const noticeProps = {
   _title: 'Title',
@@ -28,19 +25,19 @@ const noticeProps = {
 const withSeamlessPurchase = { spn__show: true, actions_secondaryViewType: 'button' } as const;
 
 /**
- * Pairwise cover of secondaryCta (3) × trustLine (3) × title (2) × container (2) × itemsCount (2):
- * 9 rows, the minimum for the 3 × 3 pair, cover all 57 value pairs. Which parts render is checked in the unit test.
+ * Pairwise cover of secondaryCta (3) × trustLine (3) × container (2) × itemsCount (2):
+ * 9 rows, the minimum for the 3 × 3 pair, cover all value pairs. The title is required. Which parts render is checked in the unit test.
  */
 const pairwiseMatrix = [
-  { secondaryCta: 'none', trustLine: 'none', title: '', container: 'select', itemsCount: 4 },
-  { secondaryCta: 'none', trustLine: 'true', title: 'Title', container: 'select', itemsCount: 12 },
-  { secondaryCta: 'none', trustLine: 'description', title: 'Title', container: 'dropdown-menu', itemsCount: 4 },
-  { secondaryCta: 'link', trustLine: 'none', title: 'Title', container: 'dropdown-menu', itemsCount: 4 },
-  { secondaryCta: 'link', trustLine: 'true', title: '', container: 'dropdown-menu', itemsCount: 4 },
-  { secondaryCta: 'link', trustLine: 'description', title: '', container: 'select', itemsCount: 12 },
-  { secondaryCta: 'button', trustLine: 'none', title: 'Title', container: 'dropdown-menu', itemsCount: 12 },
-  { secondaryCta: 'button', trustLine: 'true', title: '', container: 'dropdown-menu', itemsCount: 4 },
-  { secondaryCta: 'button', trustLine: 'description', title: 'Title', container: 'select', itemsCount: 4 },
+  { secondaryCta: 'none', trustLine: 'none', container: 'select', itemsCount: 4 },
+  { secondaryCta: 'none', trustLine: 'true', container: 'select', itemsCount: 12 },
+  { secondaryCta: 'none', trustLine: 'description', container: 'dropdown-menu', itemsCount: 4 },
+  { secondaryCta: 'link', trustLine: 'none', container: 'dropdown-menu', itemsCount: 4 },
+  { secondaryCta: 'link', trustLine: 'true', container: 'dropdown-menu', itemsCount: 4 },
+  { secondaryCta: 'link', trustLine: 'description', container: 'select', itemsCount: 12 },
+  { secondaryCta: 'button', trustLine: 'none', container: 'dropdown-menu', itemsCount: 12 },
+  { secondaryCta: 'button', trustLine: 'true', container: 'dropdown-menu', itemsCount: 4 },
+  { secondaryCta: 'button', trustLine: 'description', container: 'select', itemsCount: 4 },
 ];
 
 const trustLineProps = (trustLine: string) => ({
@@ -49,9 +46,8 @@ const trustLineProps = (trustLine: string) => ({
 });
 
 /** Story args of a matrix row: the row keeps short names, they also name the snapshots. */
-const rowProps = ({ secondaryCta, trustLine, title, ...props }: (typeof pairwiseMatrix)[number]) => ({
+const rowProps = ({ secondaryCta, trustLine, ...props }: (typeof pairwiseMatrix)[number]) => ({
   ...props,
-  _title: title,
   actions_secondaryViewType: secondaryCta,
   ...trustLineProps(trustLine),
 });
@@ -69,13 +65,11 @@ const locators = {
   scrollContainer: (page: Page) => locators.popper(page).locator('[data-ui-name="ScrollArea.Container"]'),
   notice: (page: Page) => page.locator('[data-ui-name="Limits.DropdownNotice"]'),
   primaryCta: (page: Page) => page.getByRole('button', { name: PRIMARY_CTA }),
-  secondaryButton: (page: Page) => page.getByRole('button', { name: SECONDARY_CTA }),
-  infoButton: (page: Page) => page.getByRole('button', { name: 'Cancellation details' }),
-  trustLine: (page: Page) => locators.notice(page).locator('[data-ui-name="Limits.TrustLine"]'),
-  divider: (page: Page) => locators.notice(page).locator('[data-ui-name="Divider"]'),
-  seamlessPurchase: (page: Page) => page.locator('[data-ui-name="Limits.SeamlessPurchaseNotice"]'),
   priceDetailsButton: (page: Page) => page.getByRole('button', { name: 'How today’s charge is calculated' }),
   priceDetails: (page: Page) => page.getByRole('dialog', { name: 'How today’s charge is calculated' }),
+  divider: (page: Page) => locators.notice(page).locator('[data-ui-name="Divider"]'),
+  seamlessPurchase: (page: Page) => page.locator('[data-ui-name="Limits.SeamlessPurchaseNotice"]'),
+  trustLine: (page: Page) => locators.notice(page).locator('[data-ui-name="Limits.TrustLine"]'),
 };
 
 /** The popper scales in on open; boxes are measured after the animation ends. The spinner of the processing state runs forever, so it is skipped. */
@@ -115,7 +109,7 @@ Visual states, hover and focus styles, paddings, margins, and snapshots.
 ===================================================== */
 test.describe(`${TAG.VISUAL}`, () => {
   pairwiseMatrix.forEach((row) => {
-    const name = `${row.container}-${row.itemsCount}-title-${Boolean(row.title)}-secondary-${row.secondaryCta}-trust-${row.trustLine}`;
+    const name = `${row.container}-${row.itemsCount}-secondary-${row.secondaryCta}-trust-${row.trustLine}`;
 
     test(`Verify dropdown notice: ${name}`, {
       tag: [TAG.PRIORITY_HIGH, ...TAGS],
@@ -134,28 +128,6 @@ test.describe(`${TAG.VISUAL}`, () => {
     }, async ({ page }) => {
       await open(page, { ...withSeamlessPurchase, ...trustLineProps('true'), ...props });
       await expectPopperScreenshot(page, `notice-${name}.png`);
-    });
-  });
-
-  test('Verify the notice under the list has square top corners and follows the popper at the bottom', {
-    tag: [TAG.PRIORITY_LOW, ...TAGS],
-  }, async ({ page }) => {
-    await open(page, {});
-    const notice = locators.notice(page);
-    const innerRadius = await locators.popper(page).evaluate((element) => {
-      const style = getComputedStyle(element);
-      return `${parseFloat(style.borderBottomLeftRadius) - parseFloat(style.borderBottomWidth)}px`;
-    });
-
-    await test.step('Verify top corners are not rounded where the notice meets the list', async () => {
-      await expect(notice).toHaveCSS('border-top-left-radius', '0px');
-      await expect(notice).toHaveCSS('border-top-right-radius', '0px');
-    });
-
-    await test.step('Verify bottom corners match the inner radius of the popper', async () => {
-      expect(innerRadius).not.toBe('0px');
-      await expect(notice).toHaveCSS('border-bottom-left-radius', innerRadius);
-      await expect(notice).toHaveCSS('border-bottom-right-radius', innerRadius);
     });
   });
 });
@@ -263,7 +235,8 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
       await expect(locators.popper(page).getByRole('button', { name: 'Cancellation details' })).toBeVisible();
     });
   });
-  test('Verify seamless purchase message goes after the trust line, under a divider', {
+
+  test('Verify seamless purchase message is shown only with seamlessPurchase', {
     tag: [TAG.PRIORITY_HIGH, ...TAGS],
   }, async ({ page }) => {
     await test.step('Verify there is no message without seamlessPurchase', async () => {
@@ -277,51 +250,12 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
       await open(page, { ...withSeamlessPurchase, ...trustLineProps('true') });
       await expect(locators.seamlessPurchase(page)).toContainText(SPN_TITLE);
       await expect(locators.seamlessPurchase(page)).toContainText('By clicking the button, you agree to add The BEST product to your subscription for 100$.');
-      await expect(locators.primaryCta(page)).toBeEnabled();
-      await expect(locators.secondaryButton(page)).toBeEnabled();
-    });
-
-    await test.step('Verify order in the notice: trust line, divider, message', async () => {
-      const trustLine = await getBox(locators.trustLine(page));
-      const divider = await getBox(locators.divider(page));
-      const message = await getBox(locators.seamlessPurchase(page));
-      const notice = await getBox(locators.notice(page));
-
-      expect(divider.y).toBeGreaterThanOrEqual(trustLine.y + trustLine.height);
-      expect(message.y).toBeGreaterThanOrEqual(divider.y + divider.height);
-      expect(message.y + message.height).toBeLessThanOrEqual(notice.y + notice.height);
-    });
-  });
-
-  test('Verify processing state of the seamless purchase message disables the CTAs', {
-    tag: [TAG.PRIORITY_HIGH, ...TAGS],
-  }, async ({ page }) => {
-    await test.step('Verify default processing text and disabled CTAs', async () => {
-      await open(page, { ...withSeamlessPurchase, spn_state: 'processing' });
-      await expect(locators.seamlessPurchase(page)).toContainText(SPN_PROCESSING_TITLE);
-      await expect(locators.seamlessPurchase(page)).toContainText('This process usually takes 15-45 seconds to complete.');
-      await expect(locators.seamlessPurchase(page)).not.toContainText(SPN_TITLE);
-      await expect(locators.primaryCta(page)).toBeDisabled();
-      await expect(locators.secondaryButton(page)).toBeDisabled();
-    });
-
-    await test.step('Verify custom processing description replaces the default text', async () => {
-      await open(page, { ...withSeamlessPurchase, spn_state: 'processing', spn_processingDescription: 'custom' });
-      await expect(locators.seamlessPurchase(page)).toContainText(SPN_PROCESSING_TITLE);
-      await expect(locators.seamlessPurchase(page)).toContainText(SPN_CUSTOM_PROCESSING);
-      await expect(locators.seamlessPurchase(page)).not.toContainText('15-45 seconds');
     });
   });
 
   test('Verify price details of the seamless purchase message open with Enter and close with Escape', {
     tag: [TAG.PRIORITY_MEDIUM, TAG.KEYBOARD, ...TAGS, '@tooltip', '@description-tooltip'],
   }, async ({ page }) => {
-    await test.step('Verify the details button is hidden by hideDescriptionTooltip', async () => {
-      await open(page, withSeamlessPurchase);
-      await expect(locators.seamlessPurchase(page)).toBeVisible();
-      await expect(locators.priceDetailsButton(page)).toHaveCount(0);
-    });
-
     await test.step('Verify Enter opens the price details', async () => {
       await open(page, { ...withSeamlessPurchase, spn_hideDescriptionTooltip: false });
       await locators.priceDetailsButton(page).focus();

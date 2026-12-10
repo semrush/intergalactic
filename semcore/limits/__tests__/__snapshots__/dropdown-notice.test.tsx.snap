@@ -51,7 +51,7 @@ exports[`LimitsDropdownNotice > Verify data-ui-name 1`] = `
                   "uiName": "Link",
                 },
               ],
-              "uiName": "Flex",
+              "uiName": "Limits.Actions",
             },
             {
               "children": [
