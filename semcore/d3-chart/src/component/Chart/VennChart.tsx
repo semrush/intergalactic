@@ -35,8 +35,6 @@ class VennChartComponent extends AbstractChart<
 
   static enhance = [i18nEnhance(localizedMessages)] as const;
 
-  private readonly KEY_DELIMITER = '/';
-
   get xScale() {
     const { xScale } = this.asProps;
 
@@ -89,26 +87,6 @@ class VennChartComponent extends AbstractChart<
       {},
     );
 
-    let intersectionName: string[] = [];
-    let maxIntersection = -Infinity;
-
-    Object.keys(data).forEach((dataKey) => {
-      const intersections = dataKey.split(this.KEY_DELIMITER);
-
-      const hasDisabledItems = intersections.some((key) => {
-        return checkedLegendItemsMap[key] === undefined;
-      });
-
-      if (hasDisabledItems || intersections.length <= 1) return;
-
-      if (intersections.length > maxIntersection) {
-        intersectionName = intersections;
-        maxIntersection = intersections.length;
-      }
-    });
-
-    const intersectionKey = intersectionName.join(this.KEY_DELIMITER);
-
     const intersections = Object.keys(data).reduce<string[]>((result, dataKey) => {
       const isIntersection = /\//.test(dataKey);
 
@@ -132,16 +110,6 @@ class VennChartComponent extends AbstractChart<
             />
           );
         })}
-
-        {/* {intersectionName.length > 0 && ( */}
-        {/*  <Venn.Intersection */}
-        {/*    key={intersectionKey} */}
-        {/*    dataKey={intersectionKey} */}
-        {/*    name={intersectionName.map((id) => { */}
-        {/*      return dataDefinitions.find((legendItem) => legendItem.id === id)?.label || ''; */}
-        {/*    }).join(' & ')} */}
-        {/*  /> */}
-        {/* )} */}
 
         {intersections.map((intersectionKey) => {
           const intersectionKeys = intersectionKey.split('/');
