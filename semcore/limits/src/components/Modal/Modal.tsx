@@ -92,7 +92,7 @@ class ModalRoot extends Component<
         __excludeProps={['title']}
       >
         <SModalContent pb={6}>
-          {usage && <SContentUsageMeter locale={locale} {...usage} withMeterIndicator={true} />}
+          {usage && <SContentUsageMeter locale={locale} {...usage} />}
           <UiKitModal.Title tag={`h${headingLevel}`} mb={0} mr={usage || Boolean(advanced) ? 0 : undefined}>{title}</UiKitModal.Title>
           <SModalDescription size={300}>{description}</SModalDescription>
 

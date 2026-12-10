@@ -19,8 +19,7 @@ type Props = ReturnType<typeof defaults.getArgs> &
   ReturnType<typeof seamlessPurchase.getArgs> &
   ReturnType<typeof trustLine.getArgs> &
   ReturnType<typeof usage.getArgs> & {
-    usageVariant: 'none' | 'header' | 'list';
-    withMeterIndicator: boolean;
+    withListMeters: boolean;
     usageListCount: number;
     defaultVisible: boolean;
   };
@@ -34,8 +33,7 @@ const usageList: UsageMeterProps[] = [
 
 const Demo = (props: Props) => {
   const {
-    usageVariant,
-    withMeterIndicator,
+    withListMeters,
     usageListCount,
     defaultVisible,
   } = props;
@@ -45,12 +43,8 @@ const Demo = (props: Props) => {
   const trustLineProps = trustLine.getProps(props);
   const seamlessPurchaseProps = seamlessPurchase.getProps(props);
   const usageProps = usage.getProps(props);
-  const usageByVariant = {
-    none: undefined,
-    header: usageProps && { ...usageProps, withMeterIndicator },
-    list: usageList.slice(0, usageListCount).map((item) => ({ ...item, withMeterIndicator })),
-  };
-  const usageValue = usageByVariant[usageVariant];
+
+  const usageValue = withListMeters ? usageList.slice(0, usageListCount) : usageProps;
 
   return (
     <Box p={3}>
@@ -74,8 +68,7 @@ const Demo = (props: Props) => {
 };
 
 export const defaultProps: Props = {
-  usageVariant: 'header',
-  withMeterIndicator: true,
+  withListMeters: false,
   usageListCount: 4,
   defaultVisible: false,
   ...ArgsHelper.argsFor([defaults, actions, seamlessPurchase, trustLine, usage]),

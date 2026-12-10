@@ -15,6 +15,8 @@ const defaults = {
 };
 
 class Usage extends ArgsHelper<'usage', UsageProps> {
+  public override readonly defaultShow: boolean = true;
+
   protected override extendedArgTypes(): Partial<Record<keyof Args<UsageProps, 'usage'>, any>> {
     return {
       usage_state: { control: { type: 'select' }, options: ['normal', 'warning'] },
@@ -23,10 +25,4 @@ class Usage extends ArgsHelper<'usage', UsageProps> {
   }
 }
 
-/** DropdownContent: the meter is chosen by `usageVariant`, so the group has no toggle. Notice, Overlay and Modal keep it optional. */
-class RequiredUsage extends Usage {
-  public override readonly defaultShow = true;
-}
-
 export const usage = new Usage('usage', defaults);
-export const usageRequired = new RequiredUsage('usage', defaults);

@@ -5,7 +5,7 @@ import { actionsOptionalSecondary as actions } from '../__mocks__/actions';
 import { defaults } from '../__mocks__/defaults';
 import { seamlessPurchase } from '../__mocks__/seamlessPurchase';
 import { trustLine } from '../__mocks__/trustLine';
-import { usageRequired as usage } from '../__mocks__/usage';
+import { usage } from '../__mocks__/usage';
 import LimitsDropdownContentExample, { defaultProps as defaultLimitsDropdownContentExampleProps } from './examples/dropdown/dropdown-content';
 import LimitsDropdownNoticeExample, { defaultProps as defaultLimitsDropdownNoticeExampleProps } from './examples/dropdown/dropdown-notice';
 
@@ -21,32 +21,24 @@ const noHeadingLevel = { _headingLevel: { table: { disable: true } } };
 export const LimitsDropdownContent: StoryObj<Parameters<typeof LimitsDropdownContentExample>[0]> = {
   render: LimitsDropdownContentExample,
   argTypes: {
-    ...ArgsHelper.typesFor([defaults, actions, trustLine, seamlessPurchase]),
+    ...ArgsHelper.typesFor([defaults, actions, trustLine, seamlessPurchase, usage]),
     ...noHeadingLevel,
-    usageVariant: {
-      control: { type: 'select' },
-      options: ['none', 'header', 'list'],
-      description: 'Figma "limit indicator": header = 1, list = >1, none. The `usage` fields apply to header only',
-      table: { category: 'Usage meter' },
-    },
-    withMeterIndicator: {
+    withListMeters: {
       control: { type: 'boolean' },
-      description: 'Progress bar under the text of the header meter or of every meter in the list',
-      if: { arg: 'usageVariant', neq: 'none' },
-      table: { category: 'Usage meter' },
+      description: 'Show few usage meters as a content of dropdown',
+      if: { arg: 'usage__show', truthy: true },
+      table: { category: 'usage' },
     },
     usageListCount: {
       control: { type: 'range', min: 1, max: 4, step: 1 },
-      if: { arg: 'usageVariant', eq: 'list' },
-      table: { category: 'Usage meter' },
+      if: { arg: 'withListMeters', truthy: true },
+      table: { category: 'usage' },
     },
     defaultVisible: {
       control: { type: 'boolean' },
       description: 'Open the dropdown on load',
       table: { category: 'Layout' },
     },
-    // After `usageVariant`: the `usage` fields apply to the header meter only.
-    ...ArgsHelper.typesFor([usage]),
   },
   args: defaultLimitsDropdownContentExampleProps,
 };

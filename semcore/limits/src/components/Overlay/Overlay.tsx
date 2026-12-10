@@ -68,7 +68,7 @@ class OverlayRoot extends Component<
           role='region'
           aria-labelledby={titleId}
         >
-          {usage && <SContentUsageMeter locale={locale} {...usage} withMeterIndicator={true} />}
+          {usage && <SContentUsageMeter locale={locale} {...usage} />}
           <SContentHeader>
             <SContentTitle tag={`h${headingLevel}`} id={titleId} size={400} semibold>
               {title}
