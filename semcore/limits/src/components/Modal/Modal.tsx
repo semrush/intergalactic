@@ -100,7 +100,7 @@ class ModalRoot extends Component<
 
           {hasCards && cards
             ? (<Cards cards={cards} headingLevel={cardHeadingLevel} />)
-            : features?.length ? <Card.List items={features} mt={4} /> : null}
+            : features?.length ? <Card.List items={features} /> : null}
         </SModalContent>
         {Boolean(advanced) && (
           <SModalAdvanced>
