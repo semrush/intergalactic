@@ -6,7 +6,7 @@ import React from 'react';
 
 import style from './dropdown-notice.shadow.css';
 import type { NSLimitsDropdownNotice } from './DropdownNotice.type';
-import Action from '../../../inner-components/Actions/Action';
+import Actions from '../../../inner-components/Actions/Actions';
 import TrustLine from '../../../inner-components/TrustLine/TrustLine';
 import SeamlessPurchaseNotice from '../../SeamlessPurchaseNotice/SeamlessPurchaseNotice';
 
@@ -22,7 +22,6 @@ class DropdownNoticeRoot extends Component<
     const SDropdownNoticeTitle = Text;
     const SDropdownNoticeText = Text;
     const SDropdownNoticeFooter = Flex;
-    const SDropdownNoticeActions = Flex;
 
     const { title, description, primaryCta, secondaryCta, trustLine, locale, styles, seamlessPurchase } = this.asProps;
     const isProcessing = seamlessPurchase?.state === 'processing';
@@ -40,10 +39,8 @@ class DropdownNoticeRoot extends Component<
           </SDropdownNoticeText>
         </SDropdownNoticeBody>
         <SDropdownNoticeFooter>
-          <SDropdownNoticeActions>
-            <Action {...primaryCta} use='primary' size='m' disabled={isProcessing} />
-            {secondaryCta && (<Action {...secondaryCta} use='secondary' size='m' disabled={isProcessing} />)}
-          </SDropdownNoticeActions>
+          <Actions gap={2} primaryCta={primaryCta} secondaryCta={secondaryCta} size='m' disabled={isProcessing} />
+
           {trustLine && <TrustLine locale={locale} {...(typeof trustLine === 'object' ? trustLine : {})} />}
 
           {seamlessPurchase && (

@@ -6,7 +6,7 @@ import React from 'react';
 
 import style from './dropdown-content.shadow.css';
 import type { NSLimitsDropdownContent } from './DropdownContent.type';
-import Action from '../../../inner-components/Actions/Action';
+import Actions from '../../../inner-components/Actions/Actions';
 import TrustLine from '../../../inner-components/TrustLine/TrustLine';
 import UsageMeter from '../../../inner-components/UsageMeter/UsageMeter';
 import SeamlessPurchaseNotice from '../../SeamlessPurchaseNotice/SeamlessPurchaseNotice';
@@ -26,7 +26,6 @@ class DropdownContentRoot extends Component<
     const SDropdownContentText = Text;
     const SDropdownContentUsageList = Flex;
     const SDropdownContentFooter = Flex;
-    const SDropdownContentActions = Flex;
 
     const {
       title,
@@ -68,10 +67,7 @@ class DropdownContentRoot extends Component<
           </SDropdownContentContent>
         </SDropdownContentBody>
         <SDropdownContentFooter>
-          <SDropdownContentActions>
-            <Action {...primaryCta} use='primary' size='m' disabled={isProcessing} />
-            {secondaryCta && (<Action {...secondaryCta} use='secondary' size='m' disabled={isProcessing} />)}
-          </SDropdownContentActions>
+          <Actions primaryCta={primaryCta} secondaryCta={secondaryCta} size='m' disabled={isProcessing} />
           {trustLine && <TrustLine locale={locale} {...(typeof trustLine === 'object' ? trustLine : {})} />}
 
           {seamlessPurchase && (

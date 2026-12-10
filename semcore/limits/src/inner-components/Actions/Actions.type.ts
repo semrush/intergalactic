@@ -1,4 +1,4 @@
-import type { NSBox } from '@semcore/base-components';
+import type { NSBox, NSFlex } from '@semcore/base-components';
 import type { NSButton } from '@semcore/button';
 import type { Intergalactic } from '@semcore/core';
 
@@ -34,7 +34,7 @@ declare namespace NSLimitsActions {
     disabled?: boolean;
   };
 
-  type Component = Intergalactic.Component<'div', Props>;
+  type Component = Intergalactic.Component<'div', Props & NSFlex.Props>;
 
   namespace Action {
     type Props = BaseCta & NSBox.Props & {
