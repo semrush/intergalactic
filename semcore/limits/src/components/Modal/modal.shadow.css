@@ -15,7 +15,7 @@ SModal {
     padding-right: var(--intergalactic-spacing-10x, 40px);
 
     SContentUsageMeter {
-      margin-bottom: var(--intergalactic-spacing-6x, 24px);
+      margin-bottom: var(--intergalactic-spacing-2x, 8px);
     }
 
     SModalDescription {
