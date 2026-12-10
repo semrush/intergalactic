@@ -32,9 +32,6 @@ SCircle[transparent] {
 }
 
 SIntersection {
-  /*stroke: var(--intergalactic-chart-grid-border, #ffffff);*/
-  /*stroke-width: 2px;*/
-  /*fill: red;*/
   fill-opacity: 0.1;
 
   &:hover {
