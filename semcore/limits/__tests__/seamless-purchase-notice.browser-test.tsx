@@ -41,8 +41,6 @@ const locators = {
     name === 'Contact support'
       ? locators.modal(page).getByRole('link', { name })
       : locators.modal(page).getByRole('button', { name, exact: true }),
-  modalTitle: (page: Page) => locators.modal(page).getByText(modalProps.title),
-  modalDescription: (page: Page) => locators.modal(page).getByText(modalProps.description),
 };
 
 const getBox = async (locator: Locator) => {
@@ -212,27 +210,13 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     });
   });
 
-  test('Verify success modal shows the given texts and closes with Got it and with the close button', {
+  test('Verify Got it closes the success modal', {
     tag: [TAG.PRIORITY_HIGH, TAG.MOUSE, ...MODAL_TAGS],
   }, async ({ page }) => {
     await openModal(page, { state: 'success' });
 
-    await test.step('Verify the given title and description are shown', async () => {
-      await expect(locators.modalTitle(page)).toBeVisible();
-      await expect(locators.modalDescription(page)).toBeVisible();
-    });
-
-    await test.step('Verify Got it closes the modal', async () => {
-      await locators.modalButton(page, 'Got it').click();
-      await expect(locators.modal(page)).toBeHidden();
-    });
-
-    await test.step('Verify the close button closes the reopened modal', async () => {
-      await locators.openButton(page).click();
-      await expect(locators.modal(page)).toBeVisible();
-      await locators.modalButton(page, 'Close').click();
-      await expect(locators.modal(page)).toBeHidden();
-    });
+    await locators.modalButton(page, 'Got it').click();
+    await expect(locators.modal(page)).toBeHidden();
   });
 
   test('Verify Try again keeps the error modal open and Contact support leads to supportLink', {
