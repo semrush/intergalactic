@@ -15,8 +15,6 @@ const defaults = {
 };
 
 class Usage extends ArgsHelper<'usage', UsageProps> {
-  public override readonly defaultShow: boolean = true;
-
   protected override extendedArgTypes(): Partial<Record<keyof Args<UsageProps, 'usage'>, any>> {
     return {
       usage_state: { control: { type: 'select' }, options: ['normal', 'warning'] },

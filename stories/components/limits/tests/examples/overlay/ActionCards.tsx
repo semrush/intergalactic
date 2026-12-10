@@ -14,7 +14,7 @@ export const defaultActionCardsProps: Args = ArgsHelper.argsFor([defaults, actio
 
 function Demo(props: Args) {
   const defaultProps = defaults.getProps(props)!;
-  const cardsProps = actionCards.getProps(props) ?? [];
+  const cardsProps = actionCards.getProps(props);
 
   return (
     <LimitsOverlay

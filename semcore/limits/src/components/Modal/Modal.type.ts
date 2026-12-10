@@ -44,7 +44,7 @@ declare namespace NSLimitsModal {
     );
 
   type InfoCards = NSLimitsActions.Cta & {
-    cards: NSLimitsTierCards.Card.InfoCard[];
+    cards: [NSLimitsTierCards.Card.InfoCard, NSLimitsTierCards.Card.InfoCard];
     /**
      * Shows the "Cancel anytime" line under the actions. Pass an object to customize it, e.g. add a tooltip description
      * @default false
@@ -60,7 +60,7 @@ declare namespace NSLimitsModal {
   };
 
   type ActionCards = Partial<Record<keyof NSLimitsActions.Cta, never>> & {
-    cards: NSLimitsTierCards.Card.ActionCard[];
+    cards: [NSLimitsTierCards.Card.ActionCard, NSLimitsTierCards.Card.ActionCard];
     seamlessPurchase?: never;
     trustLine?: never;
     additionalLink?: never;

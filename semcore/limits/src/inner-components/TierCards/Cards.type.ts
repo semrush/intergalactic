@@ -79,7 +79,7 @@ declare namespace NSLimitsTierCards {
 
   namespace Cards {
     type Props = {
-      cards: Card.Props[];
+      cards: [Card.Props, Card.Props];
       headingLevel: HeadingLevel;
     };
 

@@ -19,7 +19,7 @@ export const defaultInfoCardsProps: Args = ArgsHelper.argsFor([defaults, infoCar
 function Demo(props: Args) {
   const defaultProps = defaults.getProps(props)!;
   const trustLineProps = trustLine.getProps(props);
-  const cardsProps = infoCards.getProps(props) ?? [];
+  const cardsProps = infoCards.getProps(props);
   const cta = actions.getProps(props);
   const seamlessPurchaseProps = seamlessPurchase.getProps(props);
 

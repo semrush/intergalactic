@@ -24,7 +24,7 @@ declare namespace NSLimitsOverlay {
     seamlessPurchase?: NSSeamlessPurchaseNotice.Props;
   };
   type InfoCards = NSLimitsActions.Cta & {
-    cards: NSLimitsTierCards.Card.InfoCard[];
+    cards: [NSLimitsTierCards.Card.InfoCard, NSLimitsTierCards.Card.InfoCard];
     usage?: never;
     features?: never;
     /**
@@ -35,7 +35,7 @@ declare namespace NSLimitsOverlay {
     seamlessPurchase?: NSSeamlessPurchaseNotice.Props;
   };
   type ActionCards = Partial<Record<keyof NSLimitsActions.Cta, never>> & {
-    cards: NSLimitsTierCards.Card.ActionCard[];
+    cards: [NSLimitsTierCards.Card.ActionCard, NSLimitsTierCards.Card.ActionCard];
     usage?: never;
     features?: never;
     trustLine?: never;

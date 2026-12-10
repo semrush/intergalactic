@@ -47,10 +47,10 @@ const defaultActions: ActionCardsType = {
   seamlessPurchaseCards: 'guru',
 };
 
-class InfoCards extends ArgsHelper<'cards', InfoCardsType, NSLimits.TierCards.Card.InfoCard[]> {
+class InfoCards extends ArgsHelper<'cards', InfoCardsType, [NSLimits.TierCards.Card.InfoCard, NSLimits.TierCards.Card.InfoCard]> {
   public override readonly defaultShow = true;
 
-  public override getProps(args: Args<InfoCardsType, 'cards'>): NSLimits.TierCards.Card.InfoCard[] | undefined {
+  public override getProps(args: Args<InfoCardsType, 'cards'>): [NSLimits.TierCards.Card.InfoCard, NSLimits.TierCards.Card.InfoCard] {
     const basicCard: NSLimits.TierCards.Card.InfoCard = {
       title: args.cards_basicTitle,
       price: args.cards_basicPrice,
@@ -81,10 +81,10 @@ class InfoCards extends ArgsHelper<'cards', InfoCardsType, NSLimits.TierCards.Ca
   }
 }
 
-class ActionCards extends ArgsHelper<'cards', ActionCardsType, NSLimits.TierCards.Card.ActionCard[]> {
+class ActionCards extends ArgsHelper<'cards', ActionCardsType, [NSLimits.TierCards.Card.ActionCard, NSLimits.TierCards.Card.ActionCard]> {
   public override readonly defaultShow = true;
 
-  public override getProps(args: Args<ActionCardsType, 'cards'> & Args<NSLimits.SeamlessPurchaseNotice.Props, 'spn'>): NSLimits.TierCards.Card.ActionCard[] | undefined {
+  public override getProps(args: Args<ActionCardsType, 'cards'> & Args<NSLimits.SeamlessPurchaseNotice.Props, 'spn'>): [NSLimits.TierCards.Card.ActionCard, NSLimits.TierCards.Card.ActionCard] {
     let primaryCta: NSLimits.Actions.BaseCta = { text: args.cards_primaryCtaText, action: fn() };
 
     if (args.cards_primaryViewType === 'buttonLink') {
