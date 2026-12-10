@@ -103,7 +103,7 @@ SModal {
     flex-wrap: wrap;
     align-items: center;
     gap: var(--intergalactic-spacing-3x, 12px);
-    padding: var(--intergalactic-spacing-6x, 24px) var(--intergalactic-spacing-10x, 40px);
+    padding: var(--intergalactic-spacing-6x, 24px) var(--intergalactic-spacing-10x, 40px) var(--intergalactic-spacing-10x, 40px) var(--intergalactic-spacing-10x, 40px);
     position: relative;
 
     &::before {
