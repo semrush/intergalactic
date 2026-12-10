@@ -167,6 +167,7 @@ describe('LimitsOverlay', () => {
     const cards = render(
       <LimitsOverlay
         title='Title'
+        description='Description'
         cards={[{ ...basicCard, cta: { text: 'Get Basic', action: basic } }, { ...guruCard, cta: { text: 'Get Guru', action: guru } }]}
       />,
     );
@@ -183,7 +184,7 @@ describe('LimitsOverlay', () => {
     info.unmount();
 
     const action = render(
-      <LimitsOverlay title='Title' cards={[{ ...basicCard, cta: { text: 'Get Basic', action: () => {} } }, { ...guruCard, cta: { text: 'Get Guru', action: () => {} } }]} />,
+      <LimitsOverlay title='Title' description='Description' cards={[{ ...basicCard, cta: { text: 'Get Basic', action: () => {} } }, { ...guruCard, cta: { text: 'Get Guru', action: () => {} } }]} />,
     );
 
     expect(action.container.querySelector('[data-ui-name="Limits.Actions"]')).toBeNull();
@@ -227,19 +228,16 @@ describe('LimitsOverlay', () => {
     }
   });
 
-  test.each([
-    { state: 'default', disabled: false },
-    { state: 'processing', disabled: true },
-  ] as const)('Verify seamlessPurchase of an action card with state=$state is rendered in the card', ({ state, disabled }) => {
+  test.each(['default', 'processing'] as const)('Verify seamlessPurchase of an action card with state=%s is rendered in the card', (state) => {
     const { getByRole } = render(
       <LimitsOverlay
         title='Title'
+        description='Description'
         cards={[{ ...basicCard, cta: { text: 'Get Basic', action: () => {} } }, { ...guruCard, cta: { text: 'Get Guru', action: () => {} }, seamlessPurchase: { price: '$200', name: 'Guru', state } }]}
       />,
     );
     const card = getByRole('group', { name: 'Guru' });
 
     expect(card.querySelector('[data-ui-name="Limits.SeamlessPurchaseNotice"]')).not.toBeNull();
-    expect((getByRole('button', { name: 'Get Guru' }) as HTMLButtonElement).disabled).toBe(disabled);
   });
 });

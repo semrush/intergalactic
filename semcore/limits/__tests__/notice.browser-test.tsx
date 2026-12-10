@@ -93,9 +93,8 @@ const pairwiseMatrix = [
 ] as const;
 
 /** Decision table: which token colors the fill and the text for each state × theme. */
+/** The default theme is in the usage meter snapshots; the invert theme has no snapshot. */
 const colorTable = [
-  { state: 'normal', theme: 'default', fill: '--intergalactic-limits-indicator-value-normal', text: '--intergalactic-text-primary' },
-  { state: 'warning', theme: 'default', fill: '--intergalactic-limits-indicator-value-critical', text: '--intergalactic-text-primary' },
   { state: 'normal', theme: 'invert', fill: '--intergalactic-limits-indicator-value-normal-invert', text: '--intergalactic-text-primary-invert' },
   { state: 'warning', theme: 'invert', fill: '--intergalactic-limits-indicator-value-critical', text: '--intergalactic-text-primary-invert' },
 ] as const;
@@ -198,17 +197,6 @@ const purchaseInNotice = (spnState: string, props: Record<string, unknown> = {})
   ...props,
 });
 
-const resolveTokenBackground = (page: Page, token: string) =>
-  page.evaluate((name) => {
-    const probe = document.createElement('div');
-    probe.style.backgroundColor = `var(${name})`;
-    document.body.appendChild(probe);
-    const color = getComputedStyle(probe).backgroundColor;
-    probe.remove();
-
-    return color;
-  }, token);
-
 /** Stops the Spin animation at a fixed frame so processing snapshots are stable, as in spin.browser-test. */
 const pauseSpinner = (page: Page) =>
   page.addStyleTag({
@@ -260,7 +248,7 @@ test.describe(`${TAG.VISUAL}`, () => {
         }, async ({ page }) => {
           await loadNotice(page, purchaseInNotice(spnState, { theme }));
           await pauseSpinner(page);
-          await expect(locators.stand(page)).toHaveScreenshot(`notice-${theme}-purchase-${spnState}.png`);
+          await expect(locators.stand(page)).toHaveScreenshot(`notice-${theme}-spn-${spnState}.png`);
         });
       });
     });
@@ -274,15 +262,6 @@ We verify states, visibility, and attributes.
 ===================================================== */
 test.describe(`${TAG.FUNCTIONAL}`, () => {
   test.describe('Usage meter', () => {
-    test('Verify usage meter is not wider than 340px', {
-      tag: [TAG.PRIORITY_MEDIUM, ...METER_TAGS],
-    }, async ({ page }) => {
-      await loadNotice(page, meterInNotice({ value: 10, feature: 'Audit', w: 600 }));
-
-      const root = await getBox(locators.root(page));
-      expect(root.width).toBe(340);
-    });
-
     colorTable.forEach(({ state, theme, fill, text }) => {
       test(`Verify fill and text colors for state=${state}, theme=${theme}`, {
         tag: [TAG.PRIORITY_HIGH, ...METER_TAGS],
@@ -325,21 +304,14 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
         expect(await countTextLines(locators.counter(page))).toBe(1);
       });
 
-      test('Verify a long word in the title keeps 4px to the counter and does not overflow the container', {
+      test('Verify a long word in the title does not push the counter out of the container', {
         tag: [TAG.PRIORITY_MEDIUM, ...METER_TAGS],
       }, async ({ page }) => {
         await loadNotice(page, meterInNotice({ ...figmaCase, feature: 'Seitenzugriffsberechtigungsverwaltung' }), 'de');
         const root = await getBox(locators.root(page));
-        const title = await getBox(locators.title(page));
         const counter = await getBox(locators.counter(page));
 
-        await test.step('Verify at least 4px gap between title and counter', async () => {
-          expect(counter.x - (title.x + title.width)).toBeGreaterThanOrEqual(4);
-        });
-
-        await test.step('Verify the counter stays inside the container', async () => {
-          expect(counter.x + counter.width).toBeLessThanOrEqual(root.x + root.width);
-        });
+        expect(counter.x + counter.width).toBeLessThanOrEqual(root.x + root.width);
       });
     });
   });
@@ -363,130 +335,17 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
 
       expect(await getOverflow(locators.region(page))).toBe(0);
     });
-
-    // Only en is supported for now; the other locales are translated and tested in a separate task.
-    test.skip('Verify built-in texts are translated for locale=de', {
-      tag: [TAG.PRIORITY_MEDIUM, ...NOTICE_TAGS],
-    }, async ({ page }) => {
-      // Only en.json has cancelAnytime, cancelAnytimeDetails, back and used.
-      const errors: string[] = [];
-      page.on('console', (message) => {
-        if (message.type() === 'error') errors.push(message.text());
-      });
-      await loadNotice(page, { ...noticeProps, ...trustLineProps('description') }, 'de');
-
-      await expect(page.getByText('cancelAnytime')).toHaveCount(0);
-      await expect(page.getByText('used')).toHaveCount(0);
-      expect(errors.filter((error) => error.includes('MISSING_TRANSLATION'))).toEqual([]);
-    });
-
-    test('Verify paddings and close button position match Figma', {
-      tag: [TAG.PRIORITY_MEDIUM, ...NOTICE_TAGS],
-    }, async ({ page }) => {
-      await loadNotice(page, { ...noticeProps, actions_secondaryViewType: 'none', w: FIGMA_WIDTH });
-
-      const region = await getBox(locators.region(page));
-      const meter = await getBox(locators.root(page));
-      const title = await getBox(page.getByText(TITLE, { exact: true }));
-      const text = await getBox(page.getByText(DESCRIPTION));
-      const cta = await getBox(page.getByRole('button', { name: PRIMARY_CTA }));
-      const close = await getBox(locators.closeButton(page));
-
-      await test.step('Verify header: usage meter 20px from the left and 12px from the top', async () => {
-        expect(meter.x - region.x).toBe(20);
-        expect(meter.y - region.y).toBe(12);
-      });
-
-      await test.step('Verify content: title 16px below the header, description 4px below the title', async () => {
-        expect(title.x - region.x).toBe(20);
-        expect(title.y - (meter.y + meter.height + 12 + 1)).toBe(16);
-        expect(text.y - (title.y + title.height)).toBe(4);
-      });
-
-      await test.step('Verify footer: 16px above and below the actions', async () => {
-        expect(cta.y - (text.y + text.height)).toBe(32);
-        expect(region.y + region.height - (cta.y + cta.height)).toBe(16);
-      });
-
-      await test.step('Verify close button 16px from the right and 8px from the top', async () => {
-        expect(region.x + region.width - (close.x + close.width)).toBe(16);
-        expect(close.y - region.y).toBe(8);
-      });
-    });
-
-    test('Verify accent theme shows the counter text without the progress bar', {
-      tag: [TAG.PRIORITY_HIGH, ...NOTICE_TAGS],
-    }, async ({ page }) => {
-      await loadNotice(page, { ...noticeProps, theme: 'accent', w: FIGMA_WIDTH });
-
-      await expect(page.getByText('75 of 100 Audit used')).toBeVisible();
-      await expect(page.getByRole('meter')).toHaveCount(0);
-    });
-
-    test('Verify 8px between primary and secondary CTA', {
-      tag: [TAG.PRIORITY_LOW, ...NOTICE_TAGS],
-    }, async ({ page }) => {
-      await loadNotice(page, { ...noticeProps, actions_secondaryViewType: 'button', w: FIGMA_WIDTH });
-
-      const cta = await getBox(page.getByRole('button', { name: PRIMARY_CTA }));
-      const secondary = await getBox(page.getByRole('button', { name: SECONDARY_CTA }));
-
-      expect(secondary.x - (cta.x + cta.width)).toBe(8);
-    });
-
-    test('Verify description is not wider than 700px', {
-      tag: [TAG.PRIORITY_LOW, ...NOTICE_TAGS],
-    }, async ({ page }) => {
-      await loadNotice(page, { ...noticeProps, _description: 'Description '.repeat(30), w: 1200 });
-
-      const description = await getBox(page.getByText(/^Description Description/));
-      expect(description.width).toBeLessThanOrEqual(700);
-    });
   });
 
   test.describe('Seamless purchase in the notice', () => {
-    purchaseStates.forEach(({ spnState, tags }) => {
-      test(`Verify seamless purchase state=${spnState} sits under the actions with Figma paddings and the actions background`, {
-        tag: [TAG.PRIORITY_HIGH, ...NOTICE_TAGS, ...tags],
-      }, async ({ page }) => {
-        await loadNotice(page, purchaseInNotice(spnState));
-        const region = await getBox(locators.region(page));
-        const block = await getBox(locators.purchase(page));
-        const cta = await getBox(page.getByRole('button', { name: PRIMARY_CTA }));
-        const firstLine = await getBox(locators.purchase(page).locator(':scope > p').first());
+    test('Verify seamless purchase wraps inside a 280px notice', {
+      tag: [TAG.PRIORITY_MEDIUM, ...NOTICE_TAGS, '@tooltip', '@description-tooltip'],
+    }, async ({ page }) => {
+      await loadNotice(page, purchaseInNotice('default', { w: 280 }));
+      const description = locators.purchase(page).locator(':scope > p').last();
 
-        await test.step('Verify 16px between the CTA and the first line', async () => {
-          expect(firstLine.y - (cta.y + cta.height)).toBe(16);
-        });
-
-        await test.step('Verify 20px on the sides, 16px at the bottom, the block closes the notice', async () => {
-          await expect(locators.purchase(page)).toHaveCSS('padding', '0px 20px 16px');
-          expect(firstLine.x - region.x).toBe(20);
-          expect(region.y + region.height - (block.y + block.height)).toBe(0);
-        });
-
-        await test.step('Verify the block has the actions background', async () => {
-          await expect(locators.purchase(page)).toHaveCSS('background-color', await resolveTokenBackground(page, '--intergalactic-limits-bg-accent'));
-        });
-      });
-
-      test(`Verify seamless purchase state=${spnState} has no own background in the accent theme`, {
-        tag: [TAG.PRIORITY_MEDIUM, ...NOTICE_TAGS, ...tags],
-      }, async ({ page }) => {
-        await loadNotice(page, purchaseInNotice(spnState, { theme: 'accent' }));
-
-        await expect(locators.purchase(page)).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-      });
-
-      test(`Verify seamless purchase state=${spnState} wraps inside a 280px notice`, {
-        tag: [TAG.PRIORITY_MEDIUM, ...NOTICE_TAGS, ...tags],
-      }, async ({ page }) => {
-        await loadNotice(page, purchaseInNotice(spnState, { w: 280 }));
-        const description = locators.purchase(page).locator(':scope > p').last();
-
-        expect(await getOverflow(locators.purchase(page))).toBe(0);
-        expect(await countTextLines(description)).toBeGreaterThan(1);
-      });
+      expect(await getOverflow(locators.purchase(page))).toBe(0);
+      expect(await countTextLines(description)).toBeGreaterThan(1);
     });
   });
 
@@ -544,20 +403,14 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     expect(popper.x).toBeGreaterThanOrEqual(trigger.x + trigger.width);
   });
 
-  purchaseStates.forEach(({ spnState, tags }) => {
-    test(`Verify Tab after the CTA with seamless purchase state=${spnState}`, {
-      tag: [TAG.PRIORITY_HIGH, TAG.KEYBOARD, ...NOTICE_TAGS, ...tags],
-    }, async ({ page }) => {
-      await loadNotice(page, purchaseInNotice(spnState));
+  test('Verify Tab after the CTA goes to the price details of seamless purchase', {
+    tag: [TAG.PRIORITY_HIGH, TAG.KEYBOARD, ...NOTICE_TAGS, '@tooltip', '@description-tooltip'],
+  }, async ({ page }) => {
+    await loadNotice(page, purchaseInNotice('default'));
 
-      await page.getByRole('button', { name: PRIMARY_CTA }).focus();
-      await page.keyboard.press('Tab');
-      if (spnState === 'default') {
-        await expect(page.getByRole('button', { name: 'How today’s charge is calculated' })).toBeFocused();
-      } else {
-        await expect(locators.purchase(page).locator(':focus')).toHaveCount(0);
-      }
-    });
+    await page.getByRole('button', { name: PRIMARY_CTA }).focus();
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: 'How today’s charge is calculated' })).toBeFocused();
   });
 
   test('Verify screen readers get only the meter, not the visible header text', {

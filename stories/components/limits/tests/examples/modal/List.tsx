@@ -1,15 +1,17 @@
 import { LimitsModal } from '@semcore/limits';
+import Button from '@semcore/ui/button';
 import React from 'react';
 
-import type { additionalLink } from './defaults';
+import { ArgsHelper } from '../../../../../utils/ArgsHelper';
 import { actions } from '../../../__mocks__/actions';
+import { additionalLink } from '../../../__mocks__/additionalLink';
 import { defaults } from '../../../__mocks__/defaults';
 import { features } from '../../../__mocks__/features';
 import { seamlessPurchase } from '../../../__mocks__/seamlessPurchase';
 import { trustLine } from '../../../__mocks__/trustLine';
 import { usage } from '../../../__mocks__/usage';
 
-type ListArgs = typeof additionalLink &
+type ListArgs = ReturnType<typeof additionalLink.getArgs> &
   ReturnType<typeof defaults.getArgs> &
   ReturnType<typeof actions.getArgs> &
   ReturnType<typeof features.getArgs> &
@@ -17,7 +19,10 @@ type ListArgs = typeof additionalLink &
   ReturnType<typeof usage.getArgs> &
   ReturnType<typeof trustLine.getArgs>;
 
+export const defaultListProps: ListArgs = ArgsHelper.argsFor([defaults, additionalLink, actions, features, usage, trustLine, seamlessPurchase]);
+
 function Demo(props: ListArgs) {
+  const [visible, setVisible] = React.useState(true);
   const defaultProps = defaults.getProps(props)!;
   const usageProps = usage.getProps(props);
   const trustLineProps = trustLine.getProps(props);
@@ -26,18 +31,24 @@ function Demo(props: ListArgs) {
   const seamlessPurchaseProps = seamlessPurchase.getProps(props);
 
   return (
-    <LimitsModal
-      visible={true}
-      {...defaultProps}
-      trustLine={trustLineProps}
-      primaryCta={cta.primaryCta}
-      secondaryCta={cta.secondaryCta}
-      features={featuresProps}
-      additionalLink={props.additionalLink}
-      usage={usageProps}
-      seamlessPurchase={seamlessPurchaseProps}
-    />
+    <>
+      <Button onClick={() => setVisible(true)}>Open modal</Button>
+      <LimitsModal
+        visible={visible}
+        onClose={() => setVisible(false)}
+        {...defaultProps}
+        trustLine={trustLineProps}
+        primaryCta={cta.primaryCta}
+        secondaryCta={cta.secondaryCta}
+        features={featuresProps}
+        additionalLink={additionalLink.getProps(props)}
+        usage={usageProps}
+        seamlessPurchase={seamlessPurchaseProps}
+      />
+    </>
   );
 }
+
+Demo.defaultProps = defaultListProps;
 
 export default Demo;

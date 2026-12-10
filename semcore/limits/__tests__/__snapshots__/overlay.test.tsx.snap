@@ -61,11 +61,16 @@ exports[`LimitsOverlay > Verify data-ui-name 1`] = `
                         {
                           "children": [
                             {
-                              "children": [],
-                              "uiName": null,
+                              "children": [
+                                {
+                                  "children": [],
+                                  "uiName": null,
+                                },
+                              ],
+                              "uiName": "Check",
                             },
                           ],
-                          "uiName": "Check",
+                          "uiName": null,
                         },
                         {
                           "children": [
@@ -78,21 +83,26 @@ exports[`LimitsOverlay > Verify data-ui-name 1`] = `
                               "uiName": null,
                             },
                           ],
-                          "uiName": "Text",
+                          "uiName": null,
                         },
                       ],
-                      "uiName": "Flex",
+                      "uiName": "Item",
                     },
                     {
                       "children": [
                         {
                           "children": [
                             {
-                              "children": [],
-                              "uiName": null,
+                              "children": [
+                                {
+                                  "children": [],
+                                  "uiName": null,
+                                },
+                              ],
+                              "uiName": "Check",
                             },
                           ],
-                          "uiName": "Check",
+                          "uiName": null,
                         },
                         {
                           "children": [
@@ -101,28 +111,33 @@ exports[`LimitsOverlay > Verify data-ui-name 1`] = `
                               "uiName": null,
                             },
                           ],
-                          "uiName": "Text",
+                          "uiName": null,
                         },
                       ],
-                      "uiName": "Flex",
+                      "uiName": "Item",
                     },
                     {
                       "children": [
                         {
                           "children": [
                             {
-                              "children": [],
-                              "uiName": null,
+                              "children": [
+                                {
+                                  "children": [],
+                                  "uiName": null,
+                                },
+                              ],
+                              "uiName": "Check",
                             },
                           ],
-                          "uiName": "Check",
+                          "uiName": null,
                         },
                         {
                           "children": [],
-                          "uiName": "Text",
+                          "uiName": null,
                         },
                       ],
-                      "uiName": "Flex",
+                      "uiName": "Item",
                     },
                   ],
                   "uiName": "Limits.TierCard.List",

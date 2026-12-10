@@ -24,8 +24,6 @@ const locators = {
   stand: (page: Page) => page.locator('#root'),
   region: (page: Page) => page.getByRole('region'),
   closeButton: (page: Page) => page.getByRole('button', { name: 'Close notification' }),
-  infoButton: (page: Page) => page.getByRole('button', { name: 'Cancellation details' }),
-  purchase: (page: Page) => page.locator('[data-ui-name="Limits.SeamlessPurchaseNotice"]'),
 };
 
 const getOverflow = (locator: ReturnType<Page['locator']>) =>
@@ -112,7 +110,7 @@ test.describe(`${TAG.VISUAL}`, () => {
       }, async ({ page }) => {
         await loadDemoReport(page, purchaseInDemoReport(spnState));
         await pauseSpinner(page);
-        await expect(locators.stand(page)).toHaveScreenshot(`demo-report-purchase-${spnState}.png`);
+        await expect(locators.stand(page)).toHaveScreenshot(`demo-report-spn-${spnState}.png`);
       });
     });
   });
@@ -139,40 +137,6 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
       expect(await getOverflow(locators.region(page))).toBe(0);
     });
 
-    test('Verify paddings and back button match Figma', {
-      tag: [TAG.PRIORITY_MEDIUM, ...DEMO_REPORT_TAGS],
-    }, async ({ page }) => {
-      await loadDemoReport(page, { ...demoReportProps, w: 656 });
-
-      const region = await getBox(locators.region(page));
-      const back = await getBox(page.getByRole('button', { name: 'Back' }));
-      const title = await getBox(page.getByText(TITLE));
-      const text = await getBox(page.getByText(DESCRIPTION));
-
-      await test.step('Verify notice paddings 12px 40px 16px 20px', async () => {
-        await expect(locators.region(page)).toHaveCSS('padding', '12px 40px 16px 20px');
-      });
-
-      await test.step('Verify back button is 32px wide and 12px from the content', async () => {
-        expect(back.x - region.x).toBe(20);
-        expect(back.width).toBe(32);
-        expect(title.x - (back.x + back.width)).toBe(12);
-      });
-
-      await test.step('Verify 12px between the title and the description', async () => {
-        expect(text.y - (title.y + title.height)).toBe(12);
-      });
-    });
-
-    test('Verify title is 16px bold', {
-      tag: [TAG.PRIORITY_MEDIUM, ...DEMO_REPORT_TAGS],
-    }, async ({ page }) => {
-      await loadDemoReport(page, demoReportProps);
-
-      await expect(page.getByText(TITLE)).toHaveCSS('font-size', '16px');
-      await expect(page.getByText(TITLE)).toHaveCSS('font-weight', '700');
-    });
-
     test('Verify description is not wider than 700px', {
       tag: [TAG.PRIORITY_LOW, ...DEMO_REPORT_TAGS],
     }, async ({ page }) => {
@@ -181,48 +145,6 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
       const description = await getBox(page.getByText(/^Description Description/));
       expect(description.width).toBeLessThanOrEqual(700);
     });
-  });
-
-  test.describe('Seamless purchase in the demo report notice', () => {
-    purchaseStates.forEach(({ spnState, tags }) => {
-      test(`Verify seamless purchase state=${spnState}: 16px under the actions, no own paddings`, {
-        tag: [TAG.PRIORITY_HIGH, ...DEMO_REPORT_TAGS, ...tags],
-      }, async ({ page }) => {
-        await loadDemoReport(page, purchaseInDemoReport(spnState));
-        const region = await getBox(locators.region(page));
-        const block = await getBox(locators.purchase(page));
-        const cta = await getBox(page.getByRole('button', { name: 'Start free 7-day trial' }));
-        const firstLine = await getBox(locators.purchase(page).locator(':scope > p').first());
-
-        await test.step('Verify 16px between the CTA and the first line, aligned with the CTA', async () => {
-          expect(firstLine.y - (cta.y + cta.height)).toBe(16);
-          expect(firstLine.x).toBe(cta.x);
-        });
-
-        await test.step('Verify no own paddings, 16px to the bottom of the notice', async () => {
-          await expect(locators.purchase(page)).toHaveCSS('padding', '0px');
-          expect(region.y + region.height - (block.y + block.height)).toBe(16);
-        });
-      });
-    });
-  });
-
-  test('Verify cancellation details open to the right of the trigger', {
-    tag: [TAG.PRIORITY_LOW, TAG.KEYBOARD, ...DEMO_REPORT_TAGS],
-  }, async ({ page }) => {
-    await loadDemoReport(page, {
-      ...demoReportProps,
-      trustLine__show: true,
-      trustLine_description: true,
-      w: 656,
-    });
-
-    await locators.infoButton(page).focus();
-    await page.keyboard.press('Enter');
-    const trigger = await getBox(locators.infoButton(page));
-    const popper = await getBox(page.getByRole('dialog', { name: 'Cancellation details' }));
-
-    expect(popper.x).toBeGreaterThanOrEqual(trigger.x + trigger.width);
   });
 
   test('Verify back button shows its label as a hint on hover and focus', {

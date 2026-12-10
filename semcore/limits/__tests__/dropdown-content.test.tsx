@@ -25,7 +25,7 @@ describe('LimitsDropdownContent', () => {
     const { container } = render(
       <LimitsDropdownContent
         {...contentProps}
-        usage={{ feature: 'Audit', value: 100, max: 100, withMeterIndicator: true }}
+        usage={{ feature: 'Audit', value: 100, max: 100 }}
         secondaryCta={{ text: 'See plans', href: '#plans', viewType: 'link' }}
         trustLine={{ description: 'Cancel in your profile settings' }}
       />,
