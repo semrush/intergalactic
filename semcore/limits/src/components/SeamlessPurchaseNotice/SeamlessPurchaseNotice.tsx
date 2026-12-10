@@ -48,7 +48,7 @@ class SeamlessPurchaseNoticeRoot extends Component<
             <Text use='primary' size={200} semibold>{getI18nText('seamlessPurchaseNotice.processingState.title')}</Text>
           </STitle>
           <SDescription tag='p' use='secondary' size={200}>
-            {processingDescription ?? getI18nText('seamlessPurchaseNotice.processingState.description', { b: (chunk: React.ReactNode[]) => <b>{chunk}</b> })}
+            {processingDescription ?? getI18nText('seamlessPurchaseNotice.processingState.description', { b: (chunk: React.ReactNode[]) => <b key=''>{chunk}</b> })}
           </SDescription>
         </SContainer>,
       );
