@@ -32,7 +32,7 @@ SSpot {
   width: 6px;
   height: 6px;
   background-color: var(--intergalactic-text-primary, oklch(0.23 0.009 245));
-  border-radius: var(--intergalactic-popper-rounded, 6px);
+  border-radius: 6px;
 
   &[animated] {
     width: 9px;
