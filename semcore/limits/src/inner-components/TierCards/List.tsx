@@ -1,19 +1,16 @@
-import { Flex } from '@semcore/base-components';
 import { createBaseComponent, type Intergalactic, Root } from '@semcore/core';
+import { List as TypographyList } from '@semcore/typography';
 import React from 'react';
 
 import type { NSLimitsTierCards } from './Cards.type';
 import Item from './Item';
 
-function ListRoot(
-  props: Intergalactic.InternalTypings.InferComponentProps<NSLimitsTierCards.List.Component>,
-  ref: React.Ref<HTMLUListElement>,
-) {
+function ListRoot(props: Intergalactic.InternalTypings.InferComponentProps<NSLimitsTierCards.List.Component>) {
   const SList = Root;
-  const { items, ...listProps } = props;
+  const { items } = props;
 
   return (
-    <SList render={Flex} tag='ul' direction='column' gap={2} m={0} p={0} {...listProps} ref={ref}>
+    <SList render={TypographyList}>
       {items.map((item) => {
         return (
           <List.Item key={item.description} {...item} />

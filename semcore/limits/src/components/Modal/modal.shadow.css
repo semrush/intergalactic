@@ -68,7 +68,7 @@ SModal {
     }
 
     SImageWrapper {
-      border-radius: var(--intergalactic-surface-rounded, 8px);
+      border-radius: var(--intergalactic-modal-rounded, 14px);
 
       padding: var(--intergalactic-spacing-3x, 12px);
       flex-direction: column;
@@ -89,7 +89,7 @@ SModal {
 
       SImageContent {
         background: #fff;
-        border-radius: var(--intergalactic-modal-rounded, 14px);
+        border-radius: var(--intergalactic-surface-rounded, 8px);
         overflow: hidden;
       }
     }

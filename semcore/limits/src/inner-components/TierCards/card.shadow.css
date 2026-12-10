@@ -55,12 +55,3 @@ SCard {
   }
 }
 
-SItem {
-  gap: var(--intergalactic-spacing-2x, 8px);
-  align-items: flex-start;
-  text-align: left;
-
-  > svg {
-    margin-top: var(--intergalactic-spacing-05x, 2px);
-  }
-}

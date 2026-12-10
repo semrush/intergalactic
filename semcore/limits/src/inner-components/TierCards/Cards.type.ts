@@ -1,5 +1,6 @@
 import type { NSBox, NSFlex } from '@semcore/base-components';
 import type { Intergalactic } from '@semcore/core';
+import type { NSList } from '@semcore/typography';
 
 import type { NSSeamlessPurchaseNotice } from '../../components/SeamlessPurchaseNotice/SeamlessPurchaseNotice.type';
 import type { NextHeadingLevel } from '../../utils';
@@ -24,14 +25,14 @@ declare namespace NSLimitsTierCards {
       count?: never;
     };
 
-    type Component = Intergalactic.Component<'li', NSBox.Props & Props>;
+    type Component = Intergalactic.Component<'li', NSList.Item.Props & Props>;
   }
   namespace List {
     type Props = {
       items: Item.Props[];
     };
 
-    type Component = Intergalactic.Component<'ul', NSFlex.Props & Props> & {
+    type Component = Intergalactic.Component<'ul', NSList.Props & Props> & {
       Item: NSLimitsTierCards.Item.Component;
     };
   }
