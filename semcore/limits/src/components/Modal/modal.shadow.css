@@ -202,3 +202,9 @@ SModal {
     transform: scale(1);
   }
 }
+
+@media (prefers-reduced-motion) {
+  SModal SModalAdvanced SImageWrapper {
+    animation: unset;
+  }
+}

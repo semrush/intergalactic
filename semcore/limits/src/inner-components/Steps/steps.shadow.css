@@ -83,7 +83,11 @@ SSpot {
 }
 
 @media (prefers-reduced-motion) {
-  SLine, SSpot::before {
-    animation-name: none;
+  SLine[animated], SSpot[animated]::before {
+    animation: none;
+  }
+
+  SLine[animated] {
+    height: 20px;
   }
 }
