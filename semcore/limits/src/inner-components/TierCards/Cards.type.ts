@@ -4,6 +4,7 @@ import type { NSList } from '@semcore/typography';
 
 import type { NSSeamlessPurchaseNotice } from '../../components/SeamlessPurchaseNotice/SeamlessPurchaseNotice.type';
 import type { NextHeadingLevel } from '../../utils';
+import type { NSLimitsActions } from '../Actions/Actions.type';
 
 declare namespace NSLimitsTierCards {
   type Theme = 'default' | 'accent';
@@ -59,15 +60,7 @@ declare namespace NSLimitsTierCards {
     };
 
     type ActionCard = Card.BaseProps & {
-      cta: {
-        text: string;
-        action: (event: React.SyntheticEvent) => void;
-        href?: never;
-      } | {
-        text: string;
-        href: string;
-        action?: never;
-      };
+      cta: NSLimitsActions.BaseCta;
       seamlessPurchase?: NSSeamlessPurchaseNotice.Props;
     };
 

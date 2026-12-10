@@ -51,7 +51,6 @@ class NoticeBaseRoot extends Component<
     } = this.asProps;
 
     const titleId = `igc-${uid}-title`;
-    const isProcessing = seamlessPurchase?.state === 'processing';
     const hasAside = Boolean(aside) && !isProcessing;
 
     return sstyled(styles)(
@@ -72,8 +71,8 @@ class NoticeBaseRoot extends Component<
           <SNoticeActions>
             <SNoticeCtas>
               {beforeActions}
-              <Action {...primaryCta} use='primary' size='m' disabled={isProcessing} />
-              {secondaryCta && (<Action {...secondaryCta} use='secondary' size='m' disabled={isProcessing} />)}
+              <Action {...primaryCta} use='primary' size='m' />
+              {secondaryCta && (<Action {...secondaryCta} use='secondary' size='m' />)}
             </SNoticeCtas>
             {secondaryCta && trustLine && <SNoticeDivider orientation='vertical' />}
             {trustLine && <TrustLine locale={locale} {...(typeof trustLine === 'object' ? trustLine : {})} />}

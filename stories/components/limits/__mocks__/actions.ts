@@ -7,8 +7,10 @@ import { ArgsHelper } from '../../../utils/ArgsHelper';
 export type ActionsProps = {
   primaryCtaText: string;
   primaryViewType: 'buttonLink' | 'button';
+  primaryDisabled: boolean;
   secondaryCtaText: string;
   secondaryViewType: 'buttonLink' | 'link' | 'button' | 'none';
+  secondaryDisabled: boolean;
 };
 
 type ResultActionProps = {
@@ -22,26 +24,34 @@ type OptionalSecondaryActionProps = Pick<ResultActionProps, 'primaryCta'> & Part
 const defaults: ActionsProps = {
   primaryCtaText: 'Start free 7-day trial',
   primaryViewType: 'button',
+  primaryDisabled: false,
   secondaryCtaText: 'View demo',
   secondaryViewType: 'button',
+  secondaryDisabled: false,
 };
 
 class Actions<R extends OptionalSecondaryActionProps = ResultActionProps> extends ArgsHelper<'actions', ActionsProps, R> {
   public override readonly defaultShow = true;
 
   public override getProps(args: Args<ActionsProps, 'actions'>): R {
-    let primaryCta: NSLimits.Actions.BaseCta = { text: args.actions_primaryCtaText, action: fn() };
+    const primaryCta: NSLimits.Actions.BaseCta = { text: args.actions_primaryCtaText, action: fn(), disabled: args.actions_primaryDisabled };
 
     if (args.actions_primaryViewType === 'buttonLink') {
-      primaryCta = { text: args.actions_primaryCtaText, viewType: 'button', href: '#' };
+      primaryCta.action = undefined;
+      primaryCta.href = '#';
+      primaryCta.viewType = 'button';
     }
 
-    let secondaryCta: NSLimits.Actions.BaseCta = { text: args.actions_secondaryCtaText, action: fn() };
+    const secondaryCta: NSLimits.Actions.BaseCta = { text: args.actions_secondaryCtaText, action: fn(), disabled: args.actions_secondaryDisabled };
 
     if (args.actions_secondaryViewType === 'link') {
-      secondaryCta = { text: args.actions_secondaryCtaText, viewType: 'link', href: '#' };
+      secondaryCta.action = undefined;
+      secondaryCta.href = '#';
+      secondaryCta.viewType = 'link';
     } else if (args.actions_secondaryViewType === 'buttonLink') {
-      secondaryCta = { text: args.actions_secondaryCtaText, viewType: 'button', href: '#' };
+      secondaryCta.action = undefined;
+      secondaryCta.href = '#';
+      secondaryCta.viewType = 'button';
     }
 
     return {

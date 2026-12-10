@@ -82,12 +82,10 @@ class ModalRoot extends Component<
     const hasActionCards = cards?.some((card) => Boolean(card.cta));
     const advanced = hasCards ? null : advancedSteps ?? advancedImage ?? advancedCustom;
     const cardHeadingLevel = LimitsUtils.getNextLevel(headingLevel);
-    const isProcessing = seamlessPurchase?.state === 'processing';
 
     return sstyled(styles)(
       <SModal
         render={UiKitModal}
-        closable={!isProcessing}
         p={0}
         sh:withAdvanced={Boolean(advanced)}
         sh:hasCards={hasCards}
@@ -111,7 +109,7 @@ class ModalRoot extends Component<
         {!hasActionCards && primaryCta && (
           <SModalActions>
             {primaryCta && (
-              <Actions primaryCta={primaryCta} secondaryCta={secondaryCta} size='l' disabled={isProcessing} />
+              <Actions primaryCta={primaryCta} secondaryCta={secondaryCta} size='l' />
             )}
             <SModalAdditionActions>
               {trustLine && <TrustLine locale={locale} {...(typeof trustLine === 'object' ? trustLine : {})} />}

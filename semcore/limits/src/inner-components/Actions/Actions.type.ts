@@ -11,11 +11,13 @@ declare namespace NSLimitsActions {
     action: (event: React.SyntheticEvent) => void;
     href?: never;
     viewType?: never;
+    disabled?: boolean;
   } | {
     text: string;
     href: string;
     viewType?: 'button' | 'link';
     action?: never;
+    disabled?: boolean;
   };
 
   type Cta = {
@@ -46,7 +48,6 @@ declare namespace NSLimitsActions {
     type Props = BaseCta & NSBox.Props & {
       size: NSButton.Size;
       use: NSButton.Use;
-      disabled?: boolean;
     };
 
     type Component = Intergalactic.Component<'button' | 'a', Props>;

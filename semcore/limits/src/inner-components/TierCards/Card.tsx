@@ -20,7 +20,7 @@ class CardRoot extends Component<
   static enhance = [uniqueIDEnhancement('limits-tier-card')] as const;
 
   render() {
-    const { theme, title, price, cta, items, seamlessPurchase, promoLabel, uid, headingLevel = 4, disabled } = this.asProps;
+    const { theme, title, price, cta, items, seamlessPurchase, promoLabel, uid, headingLevel = 4 } = this.asProps;
     const SCard = Root;
     const SPromoLabel = Text;
     const STierPrice = Flex;
@@ -50,7 +50,7 @@ class CardRoot extends Component<
         </Flex>
         <Card.List items={items} />
 
-        {cta && (<Action {...cta} use={use} size='l' mt='auto' disabled={seamlessPurchase?.state === 'processing'} />)}
+        {cta && (<Action {...cta} use={use} size='l' mt='auto' />)}
 
         {seamlessPurchase && (<SeamlessPurchaseNotice {...seamlessPurchase} />)}
       </SCard>,
