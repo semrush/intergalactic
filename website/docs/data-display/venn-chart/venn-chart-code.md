@@ -20,18 +20,6 @@ A Venn chart allows you to see all kinds of intersections between two or three d
 
 :::
 
-## Custom intersection styles
-
-If you want to change the intersection styles, you can add additional styles to the selected intersection.
-
-::: sandbox
-
-<script lang="tsx">
-  export Demo from 'stories/components/d3-chart/docs/examples/venn-chart/custom-intersection-styles.tsx';
-</script>
-
-:::
-
 ## Setting orientation
 
 You can also change the orientation and stacking order of the circles.

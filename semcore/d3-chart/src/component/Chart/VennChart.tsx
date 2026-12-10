@@ -109,6 +109,16 @@ class VennChartComponent extends AbstractChart<
 
     const intersectionKey = intersectionName.join(this.KEY_DELIMITER);
 
+    const intersections = Object.keys(data).reduce<string[]>((result, dataKey) => {
+      const isIntersection = /\//.test(dataKey);
+
+      if (isIntersection) {
+        result.push(dataKey);
+      }
+
+      return result;
+    }, []);
+
     return (
       <Venn onClick={onClickVennItem} orientation={orientation} orientationOrder={orientationOrder} minRadius={minRadius}>
         {checkedLegendItems.map((item, index) => {
@@ -123,35 +133,35 @@ class VennChartComponent extends AbstractChart<
           );
         })}
 
-        {intersectionName.length > 0 && (
-          <Venn.Intersection
-            key={intersectionKey}
-            dataKey={intersectionKey}
-            name={intersectionName.map((id) => {
-              return dataDefinitions.find((legendItem) => legendItem.id === id)?.label || '';
-            }).join(' & ')}
-          />
-        )}
-
-        {/* {intersections.map((intersectionKey) => { */}
-        {/*  const intersectionKeys = intersectionKey.split('/'); */}
-
-        {/*  const hasDisabledItems = intersectionKeys.some((key) => { */}
-        {/*    return checkedLegendItemsMap[key] === undefined; */}
-        {/*  }); */}
-
-        {/*  if (hasDisabledItems) { */}
-        {/*    return null; */}
-        {/*  } */}
-
-        {/*  const name = intersectionKeys */}
-        {/*    .map((id) => { */}
+        {/* {intersectionName.length > 0 && ( */}
+        {/*  <Venn.Intersection */}
+        {/*    key={intersectionKey} */}
+        {/*    dataKey={intersectionKey} */}
+        {/*    name={intersectionName.map((id) => { */}
         {/*      return dataDefinitions.find((legendItem) => legendItem.id === id)?.label || ''; */}
-        {/*    }) */}
-        {/*    .join(' & '); */}
+        {/*    }).join(' & ')} */}
+        {/*  /> */}
+        {/* )} */}
 
-        {/*  return <Venn.Intersection key={intersectionKey} dataKey={intersectionKey} name={name} />; */}
-        {/* })} */}
+        {intersections.map((intersectionKey) => {
+          const intersectionKeys = intersectionKey.split('/');
+
+          const hasDisabledItems = intersectionKeys.some((key) => {
+            return checkedLegendItemsMap[key] === undefined;
+          });
+
+          if (hasDisabledItems) {
+            return null;
+          }
+
+          const name = intersectionKeys
+            .map((id) => {
+              return dataDefinitions.find((legendItem) => legendItem.id === id)?.label || '';
+            })
+            .join(' & ');
+
+          return <Venn.Intersection key={intersectionKey} dataKey={intersectionKey} name={name} />;
+        })}
 
       </Venn>
     );
