@@ -10,7 +10,7 @@ declare namespace NSLimitsDropdownNotice {
       /**
        * Notice title.
        */
-      title?: React.ReactNode;
+      title: React.ReactNode;
       /**
        * Notice description.
        */

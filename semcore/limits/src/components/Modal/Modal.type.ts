@@ -79,7 +79,7 @@ declare namespace NSLimitsModal {
     /**
      * Text under the title that explains the limitation
      */
-    description?: React.ReactNode;
+    description: React.ReactNode;
     /**
      * Heading level of the title. Should match the page outline
      * @default 3

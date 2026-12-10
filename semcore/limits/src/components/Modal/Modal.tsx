@@ -96,7 +96,7 @@ class ModalRoot extends Component<
         <SModalContent>
           {usage && <SContentUsageMeter locale={locale} {...usage} />}
           <UiKitModal.Title tag={`h${headingLevel}`} mb={0} mr={usage || Boolean(advanced) ? 0 : undefined}>{title}</UiKitModal.Title>
-          <SModalDescription size={300}>{description}</SModalDescription>
+          <SModalDescription size={300} tag='div'>{description}</SModalDescription>
 
           {hasCards && cards
             ? (<Cards cards={cards} headingLevel={cardHeadingLevel} />)
@@ -105,8 +105,6 @@ class ModalRoot extends Component<
         {Boolean(advanced) && (
           <SModalAdvanced>
             {this.renderAdvanced()}
-
-            <SModalFooter />
           </SModalAdvanced>
         )}
 
