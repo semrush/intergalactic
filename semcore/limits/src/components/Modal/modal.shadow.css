@@ -13,6 +13,7 @@ SModal {
     padding-top: var(--intergalactic-spacing-10x, 40px);
     padding-left: var(--intergalactic-spacing-10x, 40px);
     padding-right: var(--intergalactic-spacing-10x, 40px);
+    padding-bottom: var(--intergalactic-spacing-6x, 24px);
 
     SContentUsageMeter {
       margin-bottom: var(--intergalactic-spacing-2x, 8px);
@@ -124,6 +125,7 @@ SModal {
 
     SModalContent {
       max-width: 320px;
+      padding-bottom: 0;
     }
 
     SModalActions {
