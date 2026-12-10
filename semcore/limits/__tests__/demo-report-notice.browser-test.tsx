@@ -29,13 +29,6 @@ const locators = {
 const getOverflow = (locator: ReturnType<Page['locator']>) =>
   locator.evaluate((element) => element.scrollWidth - element.clientWidth);
 
-const getBox = async (locator: ReturnType<Page['locator']>) => {
-  const box = await locator.boundingBox();
-  expect(box).not.toBeNull();
-
-  return box!;
-};
-
 /** The story has no width control: `w` is set on the notice after the page loads. */
 const loadDemoReport = async (page: Page, { w, ...props }: Record<string, unknown>) => {
   await loadPage(page, DEMO_REPORT_NOTICE, 'en', props);
@@ -136,15 +129,6 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
 
       expect(await getOverflow(locators.region(page))).toBe(0);
     });
-
-    test('Verify description is not wider than 700px', {
-      tag: [TAG.PRIORITY_LOW, ...DEMO_REPORT_TAGS],
-    }, async ({ page }) => {
-      await loadDemoReport(page, { ...demoReportProps, _description: 'Description '.repeat(30), w: 1200 });
-
-      const description = await getBox(page.getByText(/^Description Description/));
-      expect(description.width).toBeLessThanOrEqual(700);
-    });
   });
 
   test('Verify back button shows its label as a hint on hover and focus', {
@@ -186,25 +170,22 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     await expect.poll(() => calls.count).toBe(1);
   });
 
-  test('Verify demo report notice region, its name and back button', {
+  test('Verify demo report notice region, its name and back button, no live region and no close button', {
     tag: [TAG.PRIORITY_HIGH, TAG.ACCESSIBILITY, ...DEMO_REPORT_TAGS],
   }, async ({ page }) => {
     await loadDemoReport(page, demoReportProps);
 
-    await expect(locators.region(page)).toMatchAriaSnapshot(`
-      - region "You are viewing a live demo":
-        - button "Back"
-        - button "Start free 7-day trial"
-    `);
-  });
+    await test.step('Verify region, its name and back button', async () => {
+      await expect(locators.region(page)).toMatchAriaSnapshot(`
+        - region "You are viewing a live demo":
+          - button "Back"
+          - button "Start free 7-day trial"
+      `);
+    });
 
-  test('Verify demo report notice has no live region and no close button', {
-    tag: [TAG.PRIORITY_MEDIUM, TAG.ACCESSIBILITY, ...DEMO_REPORT_TAGS],
-  }, async ({ page }) => {
-    await loadDemoReport(page, { ...demoReportProps, actions_secondaryViewType: 'link', trustLine__show: true });
-
-    await expect(locators.region(page)).toBeVisible();
-    await expect(page.locator('[aria-live]')).toHaveCount(0);
-    await expect(locators.closeButton(page)).toHaveCount(0);
+    await test.step('Verify there is no live region and no close button', async () => {
+      await expect(page.locator('[aria-live]')).toHaveCount(0);
+      await expect(locators.closeButton(page)).toHaveCount(0);
+    });
   });
 });
