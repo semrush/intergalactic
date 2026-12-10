@@ -38,7 +38,7 @@ function Item(props: NSLimitsSteps.Item.Props) {
 function Steps(
   props: Intergalactic.InternalTypings.InferComponentProps<NSLimitsSteps.Component>,
 ) {
-  const { title, normal, current, selected } = props;
+  const { title, normal, current, selected, headingLevel } = props;
   const SWrap = Flex;
   const stepsId = useUID();
 
@@ -50,7 +50,7 @@ function Steps(
       data-ui-name='Limits.Steps'
       aria-labelledby={stepsId}
     >
-      <Text size={400} semibold={true} id={stepsId}>
+      <Text size={400} semibold={true} id={stepsId} tag={`h${headingLevel}`}>
         {title}
       </Text>
       <Flex tag='ol' direction='column' gap={3} wMax='100%' p={0} m={0}>

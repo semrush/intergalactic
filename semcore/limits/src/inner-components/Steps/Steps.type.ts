@@ -1,8 +1,11 @@
 import type { Intergalactic } from '@semcore/core';
 
+import type { NextHeadingLevel } from '../../utils';
+
 declare namespace NSLimitsSteps {
     type Props = {
       title: string;
+      headingLevel: NextHeadingLevel;
       current: [string, string];
       selected: [string, string];
       normal: [string, string];

@@ -33,10 +33,12 @@ class ModalRoot extends Component<
   } as const;
 
   renderAdvanced() {
-    const { styles, advancedSteps, advancedImage, advancedCustom } = this.asProps;
+    const { styles, advancedSteps, advancedImage, advancedCustom, headingLevel } = this.asProps;
 
     if (advancedSteps) {
-      return <Steps {...advancedSteps} />;
+      const nextHeadingLevel = LimitsUtils.getNextLevel(headingLevel);
+
+      return <Steps {...advancedSteps} headingLevel={nextHeadingLevel} />;
     }
 
     if (advancedImage) {
