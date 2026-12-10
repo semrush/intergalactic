@@ -128,7 +128,7 @@ class ModalRoot extends Component<
           </SModalActions>
         )}
 
-        {!advanced && (
+        {!advanced && hasActionCards && (
           <SModalFooter />
         )}
       </SModal>,

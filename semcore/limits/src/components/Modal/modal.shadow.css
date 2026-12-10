@@ -120,6 +120,10 @@ SModal {
     }
   }
 
+  SModalFooter {
+    height: 16px;
+  }
+
   &[withAdvanced] {
     grid-template-areas: 'content advanced' 'actions advanced';
 
