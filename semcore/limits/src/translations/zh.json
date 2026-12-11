@@ -1,3 +1,19 @@
 {
-  "of": "/"
+  "of": "/",
+  "used": "已使用",
+  "cancelAnytime": "随时取消",
+  "cancelAnytimeDetails": "取消详情",
+  "back": "返回",
+  "seamlessPurchaseNotice.title": "今日费用：{price}（含税）",
+  "seamlessPurchaseNotice.description": "单击按钮，即表示您同意将 {name} 添加到您的订阅，价格为 {price}。",
+  "seamlessPurchaseNotice.showDetails:aria-labels": "今日费用的计算方式",
+  "seamlessPurchaseNotice.descriptionDetails": "费用是根据当前日期和下一个账单日之间的时间段计算的。",
+  "seamlessPurchaseNotice.descriptionDetailsAboutPrice": "所有价格均为美元，含<a>税</a>。",
+  "seamlessPurchaseNotice.processingState.title": "正在处理您的付款…",
+  "seamlessPurchaseNotice.processingState.description": "此过程通常需要 <b>15-45 秒</b>才能完成。在此之前请勿关闭该窗口。",
+  "seamlessPurchaseNotice.successModal.gotIdButton": "明白了",
+  "seamlessPurchaseNotice.errorModal.title": "出错了",
+  "seamlessPurchaseNotice.errorModal.description": "请稍后再试。如果问题仍然存在，请联系我们。",
+  "seamlessPurchaseNotice.errorModal.tryAgainButton": "重试",
+  "seamlessPurchaseNotice.errorModal.contactSupportLink": "联系支持团队"
 }

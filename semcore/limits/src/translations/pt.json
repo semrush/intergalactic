@@ -1,3 +1,19 @@
 {
-  "of": "de"
+  "of": "de",
+  "used": "usadas",
+  "cancelAnytime": "Cancele quando quiser",
+  "cancelAnytimeDetails": "Detalhes do cancelamento",
+  "back": "Voltar",
+  "seamlessPurchaseNotice.title": "Cobrança de hoje: {price} (incluindo impostos)",
+  "seamlessPurchaseNotice.description": "Ao clicar no botão, você concorda em adicionar {name} à sua assinatura por {price}.",
+  "seamlessPurchaseNotice.showDetails:aria-labels": "Como é calculado o valor da cobrança de hoje",
+  "seamlessPurchaseNotice.descriptionDetails": "O custo é baseado no período entre a data atual e a próxima data de sua cobrança.",
+  "seamlessPurchaseNotice.descriptionDetailsAboutPrice": "Todos os preços são em dólares norte-americanos e incluem os <a>impostos</a>.",
+  "seamlessPurchaseNotice.processingState.title": "Seu pagamento está sendo processado…",
+  "seamlessPurchaseNotice.processingState.description": "Esse processo geralmente leva de <b>15 a 45 segundos</b>. Não feche a janela antes da conclusão.",
+  "seamlessPurchaseNotice.successModal.gotIdButton": "Entendi",
+  "seamlessPurchaseNotice.errorModal.title": "Algo deu errado",
+  "seamlessPurchaseNotice.errorModal.description": "Tente de novo depois. Se o problema persistir, entre em contato conosco.",
+  "seamlessPurchaseNotice.errorModal.tryAgainButton": "Tentar novamente",
+  "seamlessPurchaseNotice.errorModal.contactSupportLink": "Contate o suporte"
 }
