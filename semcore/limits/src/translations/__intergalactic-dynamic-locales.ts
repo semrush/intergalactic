@@ -8,7 +8,6 @@ import ko from './ko.json';
 import nl from './nl.json';
 import pl from './pl.json';
 import pt from './pt.json';
-import ru from './ru.json';
 import sv from './sv.json';
 import tr from './tr.json';
 import vi from './vi.json';
@@ -24,7 +23,6 @@ export const localizedMessages = {
   ko,
   nl,
   pt,
-  ru,
   tr,
   vi,
   zh,

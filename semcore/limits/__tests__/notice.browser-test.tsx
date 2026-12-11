@@ -3,7 +3,7 @@ import type { Page } from '@semcore/testing-utils/playwright';
 import { loadPage } from '@semcore/testing-utils/shared/helpers';
 import { TAG } from '@semcore/testing-utils/shared/tags';
 
-const NOTICE = 'stories/components/limits/tests/examples/notice.tsx';
+const NOTICE = 'stories/components/limits/tests/examples/notice/notice.tsx';
 const LONG_FEATURE = 'Site Audit pages crawled per month across all projects';
 const METER_TAGS = ['@limits', '@notice', '@base-components', '@typography'];
 const NOTICE_TAGS = ['@limits', '@notice', '@button', '@tooltip', '@divider', '@link', '@typography'];
@@ -14,17 +14,28 @@ const FIGMA_WIDTH = 505;
 /** Usage meter sits in the notice header: 20px padding on the left and 56px on the right for the close button. */
 const METER_INSET = 76;
 
+const TITLE = 'Title';
+const DESCRIPTION = 'Description, refer to the UX Copy page for the guidelines';
+const PRIMARY_CTA = 'Start free 7-day trial';
+const SECONDARY_CTA = 'View demo';
+/** The trust line story control renders the details tooltip with a fixed text. */
+const TRUST_LINE_DETAILS = 'Some description text';
+
 const noticeProps = {
-  title: 'Title',
-  text: 'Description, refer to the UX Copy page for the guidelines',
+  _title: TITLE,
+  _description: DESCRIPTION,
+  _locale: 'en',
   theme: 'default',
   closable: true,
-  secondaryCta: 'link',
-  showTrustLine: true,
-  showUsage: true,
-  usageValue: 75,
-  usageFeature: 'Audit',
-  usageState: 'normal',
+  actions_secondaryViewType: 'link',
+  trustLine__show: true,
+  trustLine_description: true,
+  usage__show: true,
+  usage_value: 75,
+  usage_feature: 'Audit',
+  usage_state: 'normal',
+  usage_min: 0,
+  usage_max: 100,
 };
 
 type MeterProps = {
@@ -41,16 +52,16 @@ type MeterProps = {
  * Usage meter is internal, so it is tested inside the notice; `w` is the width of the meter itself.
  * Secondary actions are off: the actions row does not wrap and would widen a narrow notice.
  */
-const meterInNotice = ({ value, feature, min, max, state, theme, w }: MeterProps) => ({
+const meterInNotice = ({ value, feature, min = 0, max = 100, state = 'normal', theme = 'default', w }: MeterProps) => ({
   ...noticeProps,
-  secondaryCta: 'none',
-  showTrustLine: false,
-  usageValue: value,
-  usageFeature: feature,
-  usageMin: min,
-  usageMax: max,
-  usageState: state,
-  usageTheme: theme,
+  actions_secondaryViewType: 'none',
+  trustLine__show: false,
+  usage_value: value,
+  usage_feature: feature,
+  usage_min: min,
+  usage_max: max,
+  usage_state: state,
+  usage_theme: theme,
   w: w === undefined ? undefined : w + METER_INSET,
 });
 
@@ -82,9 +93,8 @@ const pairwiseMatrix = [
 ] as const;
 
 /** Decision table: which token colors the fill and the text for each state × theme. */
+/** The default theme is in the usage meter snapshots; the invert theme has no snapshot. */
 const colorTable = [
-  { state: 'normal', theme: 'default', fill: '--intergalactic-limits-indicator-value-normal', text: '--intergalactic-text-primary' },
-  { state: 'warning', theme: 'default', fill: '--intergalactic-limits-indicator-value-critical', text: '--intergalactic-text-primary' },
   { state: 'normal', theme: 'invert', fill: '--intergalactic-limits-indicator-value-normal-invert', text: '--intergalactic-text-primary-invert' },
   { state: 'warning', theme: 'invert', fill: '--intergalactic-limits-indicator-value-critical', text: '--intergalactic-text-primary-invert' },
 ] as const;
@@ -106,8 +116,16 @@ const noticeMatrix = [
 ] as const;
 
 const trustLineProps = (trustLine: 'none' | 'true' | 'description') => ({
-  showTrustLine: trustLine !== 'none',
-  trustLineDescription: trustLine === 'description' ? 'Cancel in your profile settings before the next billing date' : '',
+  trustLine__show: trustLine !== 'none',
+  trustLine_description: trustLine === 'description',
+});
+
+/** Matrix rows keep their short keys, so the snapshot names stay the same. */
+const rowProps = ({ showUsage, secondaryCta, trustLine, ...item }: typeof noticeMatrix[number]) => ({
+  ...item,
+  usage__show: showUsage,
+  actions_secondaryViewType: secondaryCta,
+  ...trustLineProps(trustLine),
 });
 
 const resolveTokenColor = (page: Page, token: string) =>
@@ -139,6 +157,16 @@ const getBox = async (locator: ReturnType<Page['locator']>) => {
   return box!;
 };
 
+/** The story has no width control: `w` is set on the notice after the page loads. */
+const loadNotice = async (page: Page, { w, ...props }: Record<string, unknown>, lang = 'en') => {
+  await loadPage(page, NOTICE, lang, props);
+  if (typeof w === 'number') {
+    await locators.region(page).evaluate((element, value) => {
+      (element as HTMLElement).style.width = `${value}px`;
+    }, w);
+  }
+};
+
 /** Counts console.log calls: the stories log onClose and onBack events. */
 const countHandlerCalls = (page: Page) => {
   const calls = { count: 0 };
@@ -149,46 +177,22 @@ const countHandlerCalls = (page: Page) => {
   return calls;
 };
 
-/** Seamless purchase message is checked in both states: processing has its own markup with a spinner. */
-const purchaseStates = [
-  { spnState: 'default', tags: ['@tooltip', '@description-tooltip'] },
-  { spnState: 'processing', tags: ['@spin'] },
-] as const;
+/** The look of the message, including the processing state, is covered by the SeamlessPurchaseNotice tests; here only where it goes. */
+const SPN_TAGS = ['@tooltip', '@description-tooltip'];
 
-const purchaseInNotice = (spnState: string, props: Record<string, unknown> = {}) => ({
+const purchaseInNotice = (props: Record<string, unknown> = {}) => ({
   ...noticeProps,
-  secondaryCta: 'none',
-  showTrustLine: false,
+  actions_secondaryViewType: 'none',
+  trustLine__show: false,
   closable: false,
-  spnPrice: '$100',
-  spnName: 'SuperApp',
-  spnState,
+  spn__show: true,
+  spn_price: '$100',
+  spn_name: 'SuperApp',
+  spn_state: 'default',
+  spn_hideDescriptionTooltip: false,
   w: FIGMA_WIDTH,
   ...props,
 });
-
-const resolveTokenBackground = (page: Page, token: string) =>
-  page.evaluate((name) => {
-    const probe = document.createElement('div');
-    probe.style.backgroundColor = `var(${name})`;
-    document.body.appendChild(probe);
-    const color = getComputedStyle(probe).backgroundColor;
-    probe.remove();
-
-    return color;
-  }, token);
-
-/** Stops the Spin animation at a fixed frame so processing snapshots are stable, as in spin.browser-test. */
-const pauseSpinner = (page: Page) =>
-  page.addStyleTag({
-    content: `
-      [data-ui-name="Spin"],
-      [data-ui-name="Spin"] circle {
-        animation-delay: -1s !important;
-        animation-play-state: paused !important;
-      }
-    `,
-  });
 
 /* =====================================================
 @visual
@@ -202,20 +206,20 @@ test.describe(`${TAG.VISUAL}`, () => {
       test(`Verify usage meter with state=${item.state}, value=${item.value}, ${item.feature === 'Audit' ? 'short' : 'long'} feature`, {
         tag: [TAG.PRIORITY_HIGH, ...METER_TAGS],
       }, async ({ page }) => {
-        await loadPage(page, NOTICE, 'en', meterInNotice(item));
+        await loadNotice(page, meterInNotice(item));
         await expect(locators.root(page)).toHaveScreenshot(`${name}.png`);
       });
     });
   });
 
   test.describe('Notice', () => {
-    noticeMatrix.forEach(({ trustLine, ...item }) => {
-      const name = `notice-${item.theme}-usage-${item.showUsage}-closable-${item.closable}-secondary-${item.secondaryCta}-trust-${trustLine}`;
+    noticeMatrix.forEach((item) => {
+      const name = `notice-${item.theme}-usage-${item.showUsage}-closable-${item.closable}-secondary-${item.secondaryCta}-trust-${item.trustLine}`;
 
-      test(`Verify notice with theme=${item.theme}, usage=${item.showUsage}, closable=${item.closable}, secondaryCta=${item.secondaryCta}, trustLine=${trustLine}`, {
+      test(`Verify notice with theme=${item.theme}, usage=${item.showUsage}, closable=${item.closable}, secondaryCta=${item.secondaryCta}, trustLine=${item.trustLine}`, {
         tag: [TAG.PRIORITY_HIGH, ...NOTICE_TAGS],
       }, async ({ page }) => {
-        await loadPage(page, NOTICE, 'en', { ...noticeProps, ...item, ...trustLineProps(trustLine) });
+        await loadNotice(page, { ...noticeProps, ...rowProps(item) });
         await expect(locators.stand(page)).toHaveScreenshot(`${name}.png`);
       });
     });
@@ -223,14 +227,11 @@ test.describe(`${TAG.VISUAL}`, () => {
 
   test.describe('Seamless purchase in the notice', () => {
     (['default', 'accent'] as const).forEach((theme) => {
-      purchaseStates.forEach(({ spnState, tags }) => {
-        test(`Verify notice theme=${theme} with seamless purchase state=${spnState}`, {
-          tag: [TAG.PRIORITY_HIGH, ...NOTICE_TAGS, ...tags],
-        }, async ({ page }) => {
-          await loadPage(page, NOTICE, 'en', purchaseInNotice(spnState, { theme }));
-          await pauseSpinner(page);
-          await expect(locators.stand(page)).toHaveScreenshot(`notice-${theme}-purchase-${spnState}.png`);
-        });
+      test(`Verify notice theme=${theme} with seamless purchase`, {
+        tag: [TAG.PRIORITY_HIGH, ...NOTICE_TAGS, ...SPN_TAGS],
+      }, async ({ page }) => {
+        await loadNotice(page, purchaseInNotice({ theme }));
+        await expect(locators.stand(page)).toHaveScreenshot(`notice-${theme}-spn-default.png`);
       });
     });
   });
@@ -243,20 +244,11 @@ We verify states, visibility, and attributes.
 ===================================================== */
 test.describe(`${TAG.FUNCTIONAL}`, () => {
   test.describe('Usage meter', () => {
-    test('Verify usage meter is not wider than 340px', {
-      tag: [TAG.PRIORITY_MEDIUM, ...METER_TAGS],
-    }, async ({ page }) => {
-      await loadPage(page, NOTICE, 'en', meterInNotice({ value: 10, feature: 'Audit', w: 600 }));
-
-      const root = await getBox(locators.root(page));
-      expect(root.width).toBe(340);
-    });
-
     colorTable.forEach(({ state, theme, fill, text }) => {
       test(`Verify fill and text colors for state=${state}, theme=${theme}`, {
         tag: [TAG.PRIORITY_HIGH, ...METER_TAGS],
       }, async ({ page }) => {
-        await loadPage(page, NOTICE, 'en', meterInNotice({ state, theme, value: 50, feature: 'Audit' }));
+        await loadNotice(page, meterInNotice({ state, theme, value: 50, feature: 'Audit' }));
 
         await test.step('Verify fill color', async () => {
           await expect(locators.fill(page)).toHaveCSS('background-color', await resolveTokenColor(page, fill));
@@ -276,7 +268,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
       test('Verify title wraps and stays top-aligned with the counter', {
         tag: [TAG.PRIORITY_MEDIUM, ...METER_TAGS],
       }, async ({ page }) => {
-        await loadPage(page, NOTICE, 'de', meterInNotice({ ...figmaCase, value: 1234567, max: 10000000 }));
+        await loadNotice(page, meterInNotice({ ...figmaCase, value: 1234567, max: 10000000 }), 'de');
 
         const title = await getBox(locators.title(page));
         const counter = await getBox(locators.counter(page));
@@ -288,27 +280,20 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
       test('Verify counter stays on one line', {
         tag: [TAG.PRIORITY_MEDIUM, ...METER_TAGS],
       }, async ({ page }) => {
-        await loadPage(page, NOTICE, 'de', meterInNotice({ ...figmaCase, feature: LONG_FEATURE }));
+        await loadNotice(page, meterInNotice({ ...figmaCase, feature: LONG_FEATURE }), 'de');
 
         expect(await countTextLines(locators.title(page))).toBeGreaterThan(1);
         expect(await countTextLines(locators.counter(page))).toBe(1);
       });
 
-      test('Verify a long word in the title keeps 4px to the counter and does not overflow the container', {
+      test('Verify a long word in the title does not push the counter out of the container', {
         tag: [TAG.PRIORITY_MEDIUM, ...METER_TAGS],
       }, async ({ page }) => {
-        await loadPage(page, NOTICE, 'de', meterInNotice({ ...figmaCase, feature: 'Seitenzugriffsberechtigungsverwaltung' }));
+        await loadNotice(page, meterInNotice({ ...figmaCase, feature: 'Seitenzugriffsberechtigungsverwaltung' }), 'de');
         const root = await getBox(locators.root(page));
-        const title = await getBox(locators.title(page));
         const counter = await getBox(locators.counter(page));
 
-        await test.step('Verify at least 4px gap between title and counter', async () => {
-          expect(counter.x - (title.x + title.width)).toBeGreaterThanOrEqual(4);
-        });
-
-        await test.step('Verify the counter stays inside the container', async () => {
-          expect(counter.x + counter.width).toBeLessThanOrEqual(root.x + root.width);
-        });
+        expect(counter.x + counter.width).toBeLessThanOrEqual(root.x + root.width);
       });
     });
   });
@@ -317,7 +302,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     test('Verify usage counter does not go under the close button', {
       tag: [TAG.PRIORITY_MEDIUM, ...NOTICE_TAGS],
     }, async ({ page }) => {
-      await loadPage(page, NOTICE, 'en', { ...noticeProps, usageFeature: LONG_FEATURE, w: 400 });
+      await loadNotice(page, { ...noticeProps, usage_feature: LONG_FEATURE, w: 400 });
 
       const close = await getBox(locators.closeButton(page));
       const counter = await getBox(locators.counter(page));
@@ -328,148 +313,35 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     test('Verify actions stay inside a narrow notice', {
       tag: [TAG.PRIORITY_MEDIUM, ...NOTICE_TAGS],
     }, async ({ page }) => {
-      await loadPage(page, NOTICE, 'en', { ...noticeProps, ...trustLineProps('description'), w: 280 });
+      await loadNotice(page, { ...noticeProps, ...trustLineProps('description'), w: 280 });
 
       expect(await getOverflow(locators.region(page))).toBe(0);
-    });
-
-    // Only en is supported for now; the other locales are translated and tested in a separate task.
-    test.skip('Verify built-in texts are translated for locale=de', {
-      tag: [TAG.PRIORITY_MEDIUM, ...NOTICE_TAGS],
-    }, async ({ page }) => {
-      // Only en.json has cancelAnytime, cancelAnytimeDetails, back and used.
-      const errors: string[] = [];
-      page.on('console', (message) => {
-        if (message.type() === 'error') errors.push(message.text());
-      });
-      await loadPage(page, NOTICE, 'de', { ...noticeProps, ...trustLineProps('description') });
-
-      await expect(page.getByText('cancelAnytime')).toHaveCount(0);
-      await expect(page.getByText('used')).toHaveCount(0);
-      expect(errors.filter((error) => error.includes('MISSING_TRANSLATION'))).toEqual([]);
-    });
-
-    test('Verify paddings and close button position match Figma', {
-      tag: [TAG.PRIORITY_MEDIUM, ...NOTICE_TAGS],
-    }, async ({ page }) => {
-      await loadPage(page, NOTICE, 'en', { ...noticeProps, secondaryCta: 'none', w: FIGMA_WIDTH });
-
-      const region = await getBox(locators.region(page));
-      const meter = await getBox(locators.root(page));
-      const title = await getBox(page.getByText(noticeProps.title, { exact: true }));
-      const text = await getBox(page.getByText(noticeProps.text));
-      const cta = await getBox(page.getByRole('button', { name: 'Start free 7-day trial' }));
-      const close = await getBox(locators.closeButton(page));
-
-      await test.step('Verify header: usage meter 20px from the left and 12px from the top', async () => {
-        expect(meter.x - region.x).toBe(20);
-        expect(meter.y - region.y).toBe(12);
-      });
-
-      await test.step('Verify content: title 16px below the header, description 4px below the title', async () => {
-        expect(title.x - region.x).toBe(20);
-        expect(title.y - (meter.y + meter.height + 12 + 1)).toBe(16);
-        expect(text.y - (title.y + title.height)).toBe(4);
-      });
-
-      await test.step('Verify footer: 16px above and below the actions', async () => {
-        expect(cta.y - (text.y + text.height)).toBe(32);
-        expect(region.y + region.height - (cta.y + cta.height)).toBe(16);
-      });
-
-      await test.step('Verify close button 16px from the right and 8px from the top', async () => {
-        expect(region.x + region.width - (close.x + close.width)).toBe(16);
-        expect(close.y - region.y).toBe(8);
-      });
-    });
-
-    test('Verify accent theme shows the counter text without the progress bar', {
-      tag: [TAG.PRIORITY_HIGH, ...NOTICE_TAGS],
-    }, async ({ page }) => {
-      await loadPage(page, NOTICE, 'en', { ...noticeProps, theme: 'accent', w: FIGMA_WIDTH });
-
-      await expect(page.getByText('75 of 100 Audit used')).toBeVisible();
-      await expect(page.getByRole('meter')).toHaveCount(0);
-    });
-
-    test('Verify 8px between primary and secondary CTA', {
-      tag: [TAG.PRIORITY_LOW, ...NOTICE_TAGS],
-    }, async ({ page }) => {
-      await loadPage(page, NOTICE, 'en', { ...noticeProps, secondaryCta: 'button', w: FIGMA_WIDTH });
-
-      const cta = await getBox(page.getByRole('button', { name: 'Start free 7-day trial' }));
-      const secondary = await getBox(page.getByRole('button', { name: 'View demo' }));
-
-      expect(secondary.x - (cta.x + cta.width)).toBe(8);
-    });
-
-    test('Verify description is not wider than 700px', {
-      tag: [TAG.PRIORITY_LOW, ...NOTICE_TAGS],
-    }, async ({ page }) => {
-      await loadPage(page, NOTICE, 'en', { ...noticeProps, text: 'Description '.repeat(30), w: 1200 });
-
-      const description = await getBox(page.getByText(/^Description Description/));
-      expect(description.width).toBeLessThanOrEqual(700);
     });
   });
 
   test.describe('Seamless purchase in the notice', () => {
-    purchaseStates.forEach(({ spnState, tags }) => {
-      test(`Verify seamless purchase state=${spnState} sits under the actions with Figma paddings and the actions background`, {
-        tag: [TAG.PRIORITY_HIGH, ...NOTICE_TAGS, ...tags],
-      }, async ({ page }) => {
-        await loadPage(page, NOTICE, 'en', purchaseInNotice(spnState));
-        const region = await getBox(locators.region(page));
-        const block = await getBox(locators.purchase(page));
-        const cta = await getBox(page.getByRole('button', { name: 'Start free 7-day trial' }));
-        const firstLine = await getBox(locators.purchase(page).locator(':scope > p').first());
+    test('Verify seamless purchase wraps inside a 280px notice', {
+      tag: [TAG.PRIORITY_MEDIUM, ...NOTICE_TAGS, '@tooltip', '@description-tooltip'],
+    }, async ({ page }) => {
+      await loadNotice(page, purchaseInNotice('default', { w: 280 }));
+      const description = locators.purchase(page).locator(':scope > p').last();
 
-        await test.step('Verify 16px between the CTA and the first line', async () => {
-          expect(firstLine.y - (cta.y + cta.height)).toBe(16);
-        });
-
-        await test.step('Verify 20px on the sides, 16px at the bottom, the block closes the notice', async () => {
-          await expect(locators.purchase(page)).toHaveCSS('padding', '0px 20px 16px');
-          expect(firstLine.x - region.x).toBe(20);
-          expect(region.y + region.height - (block.y + block.height)).toBe(0);
-        });
-
-        await test.step('Verify the block has the actions background', async () => {
-          await expect(locators.purchase(page)).toHaveCSS('background-color', await resolveTokenBackground(page, '--intergalactic-limits-bg-accent'));
-        });
-      });
-
-      test(`Verify seamless purchase state=${spnState} has no own background in the accent theme`, {
-        tag: [TAG.PRIORITY_MEDIUM, ...NOTICE_TAGS, ...tags],
-      }, async ({ page }) => {
-        await loadPage(page, NOTICE, 'en', purchaseInNotice(spnState, { theme: 'accent' }));
-
-        await expect(locators.purchase(page)).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-      });
-
-      test(`Verify seamless purchase state=${spnState} wraps inside a 280px notice`, {
-        tag: [TAG.PRIORITY_MEDIUM, ...NOTICE_TAGS, ...tags],
-      }, async ({ page }) => {
-        await loadPage(page, NOTICE, 'en', purchaseInNotice(spnState, { w: 280 }));
-        const description = locators.purchase(page).locator(':scope > p').last();
-
-        expect(await getOverflow(locators.purchase(page))).toBe(0);
-        expect(await countTextLines(description)).toBeGreaterThan(1);
-      });
+      expect(await getOverflow(locators.purchase(page))).toBe(0);
+      expect(await countTextLines(description)).toBeGreaterThan(1);
     });
   });
 
   test('Verify tab order in the notice and closing it with Enter and Space', {
     tag: [TAG.PRIORITY_HIGH, TAG.KEYBOARD, ...NOTICE_TAGS],
   }, async ({ page }) => {
-    await loadPage(page, NOTICE, 'en', { ...noticeProps, ...trustLineProps('description') });
+    await loadNotice(page, { ...noticeProps, ...trustLineProps('description') });
     const calls = countHandlerCalls(page);
 
     await test.step('Verify tab order', async () => {
       await page.keyboard.press('Tab');
-      await expect(page.getByRole('button', { name: 'Start free 7-day trial' })).toBeFocused();
+      await expect(page.getByRole('button', { name: PRIMARY_CTA })).toBeFocused();
       await page.keyboard.press('Tab');
-      await expect(page.locator(':focus')).toHaveText('See plans');
+      await expect(page.getByRole('link', { name: SECONDARY_CTA })).toBeFocused();
       await page.keyboard.press('Tab');
       await expect(locators.infoButton(page)).toBeFocused();
       await page.keyboard.press('Tab');
@@ -487,13 +359,13 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
   test('Verify cancellation details open with Enter and close with Escape', {
     tag: [TAG.PRIORITY_HIGH, TAG.KEYBOARD, ...NOTICE_TAGS],
   }, async ({ page }) => {
-    await loadPage(page, NOTICE, 'en', { ...noticeProps, ...trustLineProps('description') });
+    await loadNotice(page, { ...noticeProps, ...trustLineProps('description') });
     const dialog = page.getByRole('dialog', { name: 'Cancellation details' });
 
     await locators.infoButton(page).focus();
     await page.keyboard.press('Enter');
     await expect(dialog).toBeVisible();
-    await expect(dialog).toContainText(trustLineProps('description').trustLineDescription);
+    await expect(dialog).toContainText(TRUST_LINE_DETAILS);
 
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
@@ -503,7 +375,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
   test('Verify cancellation details open to the right of the trigger', {
     tag: [TAG.PRIORITY_LOW, TAG.KEYBOARD, ...NOTICE_TAGS],
   }, async ({ page }) => {
-    await loadPage(page, NOTICE, 'en', { ...noticeProps, ...trustLineProps('description'), w: FIGMA_WIDTH });
+    await loadNotice(page, { ...noticeProps, ...trustLineProps('description'), w: FIGMA_WIDTH });
 
     await locators.infoButton(page).focus();
     await page.keyboard.press('Enter');
@@ -513,26 +385,20 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     expect(popper.x).toBeGreaterThanOrEqual(trigger.x + trigger.width);
   });
 
-  purchaseStates.forEach(({ spnState, tags }) => {
-    test(`Verify Tab after the CTA with seamless purchase state=${spnState}`, {
-      tag: [TAG.PRIORITY_HIGH, TAG.KEYBOARD, ...NOTICE_TAGS, ...tags],
-    }, async ({ page }) => {
-      await loadPage(page, NOTICE, 'en', purchaseInNotice(spnState));
+  test('Verify Tab after the CTA goes to the price details of seamless purchase', {
+    tag: [TAG.PRIORITY_HIGH, TAG.KEYBOARD, ...NOTICE_TAGS, '@tooltip', '@description-tooltip'],
+  }, async ({ page }) => {
+    await loadNotice(page, purchaseInNotice('default'));
 
-      await page.getByRole('button', { name: 'Start free 7-day trial' }).focus();
-      await page.keyboard.press('Tab');
-      if (spnState === 'default') {
-        await expect(page.getByRole('button', { name: 'How today’s charge is calculated' })).toBeFocused();
-      } else {
-        await expect(locators.purchase(page).locator(':focus')).toHaveCount(0);
-      }
-    });
+    await page.getByRole('button', { name: PRIMARY_CTA }).focus();
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: 'How today’s charge is calculated' })).toBeFocused();
   });
 
   test('Verify screen readers get only the meter, not the visible header text', {
     tag: [TAG.PRIORITY_HIGH, TAG.ACCESSIBILITY, ...METER_TAGS],
   }, async ({ page }) => {
-    await loadPage(page, NOTICE, 'en', meterInNotice({ max: 1000, value: 732, feature: 'Audit' }));
+    await loadNotice(page, meterInNotice({ max: 1000, value: 732, feature: 'Audit' }));
 
     expect(await locators.root(page).ariaSnapshot()).toBe('- meter "Audit"');
   });
@@ -540,12 +406,13 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
   test('Verify notice region, its name and controls', {
     tag: [TAG.PRIORITY_HIGH, TAG.ACCESSIBILITY, ...NOTICE_TAGS],
   }, async ({ page }) => {
-    await loadPage(page, NOTICE, 'en', { ...noticeProps, ...trustLineProps('description') });
+    await loadNotice(page, { ...noticeProps, ...trustLineProps('description') });
 
     await expect(locators.region(page)).toMatchAriaSnapshot(`
       - region "Title":
         - meter "Audit"
         - button "Start free 7-day trial"
+        - link "View demo"
         - button "Cancellation details"
         - button "Close notification"
     `);

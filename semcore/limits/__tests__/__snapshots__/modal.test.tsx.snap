@@ -1,0 +1,219 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`LimitsModal > Verify data-ui-name 1`] = `
+{
+  "children": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [],
+                      "uiName": null,
+                    },
+                  ],
+                  "uiName": "Close",
+                },
+              ],
+              "uiName": "Button.Addon",
+            },
+          ],
+          "uiName": "Modal.Close.InnerWrapper",
+        },
+      ],
+      "uiName": "Modal.Close",
+    },
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [],
+                  "uiName": "Text",
+                },
+                {
+                  "children": [
+                    {
+                      "children": [],
+                      "uiName": "Text",
+                    },
+                  ],
+                  "uiName": "Text",
+                },
+              ],
+              "uiName": "Flex",
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "uiName": "Flex",
+                },
+              ],
+              "uiName": "Flex",
+            },
+          ],
+          "uiName": "Flex",
+        },
+        {
+          "children": [],
+          "uiName": "Modal.Title",
+        },
+        {
+          "children": [],
+          "uiName": "Text",
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "children": [],
+                          "uiName": null,
+                        },
+                      ],
+                      "uiName": "Check",
+                    },
+                  ],
+                  "uiName": null,
+                },
+                {
+                  "children": [
+                    {
+                      "children": [],
+                      "uiName": null,
+                    },
+                    {
+                      "children": [],
+                      "uiName": null,
+                    },
+                  ],
+                  "uiName": null,
+                },
+              ],
+              "uiName": "Item",
+            },
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "children": [],
+                          "uiName": null,
+                        },
+                      ],
+                      "uiName": "Check",
+                    },
+                  ],
+                  "uiName": null,
+                },
+                {
+                  "children": [
+                    {
+                      "children": [],
+                      "uiName": null,
+                    },
+                  ],
+                  "uiName": null,
+                },
+              ],
+              "uiName": "Item",
+            },
+          ],
+          "uiName": "Limits.TierCard.List",
+        },
+      ],
+      "uiName": "Box",
+    },
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [],
+                      "uiName": "Button.Text",
+                    },
+                  ],
+                  "uiName": "Button.InnerWrapper",
+                },
+              ],
+              "uiName": "Button",
+            },
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [],
+                      "uiName": "Button.Text",
+                    },
+                  ],
+                  "uiName": "Button.InnerWrapper",
+                },
+              ],
+              "uiName": "Button",
+            },
+          ],
+          "uiName": "Limits.Actions",
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [],
+                  "uiName": "Text",
+                },
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "children": [],
+                                  "uiName": null,
+                                },
+                              ],
+                              "uiName": "Info",
+                            },
+                          ],
+                          "uiName": "Link.Addon",
+                        },
+                      ],
+                      "uiName": "DescriptionTooltip.Trigger.InnerWrapper",
+                    },
+                  ],
+                  "uiName": "DescriptionTooltip.Trigger",
+                },
+              ],
+              "uiName": "Limits.TrustLine",
+            },
+          ],
+          "uiName": "Box",
+        },
+      ],
+      "uiName": "Box",
+    },
+  ],
+  "uiName": "Limits.Modal",
+}
+`;

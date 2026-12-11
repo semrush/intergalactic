@@ -2149,7 +2149,9 @@
     "name": "--intergalactic-limits-bg-gradient",
     "value": "linear-gradient(180deg, oklch(0.93 0.019 185) 0%, oklch(0.9 0.065 303) 106.09%, #fff 151.56%)",
     "description": "Background gradient for Limits surfaces.",
-    "components": []
+    "components": [
+      "limits"
+    ]
   },
   {
     "name": "--intergalactic-limits-bg-neutral",
@@ -2163,13 +2165,17 @@
     "name": "--intergalactic-limits-card-label-accent",
     "value": "oklch(0.22 0.008 245)",
     "description": "Accent label color on Limits cards.",
-    "components": []
+    "components": [
+      "limits"
+    ]
   },
   {
     "name": "--intergalactic-limits-card-label-light",
     "value": "oklch(0.93 0.007 233.2)",
     "description": "Light label color on Limits cards.",
-    "components": []
+    "components": [
+      "limits"
+    ]
   },
   {
     "name": "--intergalactic-limits-indicator-bg-base",
@@ -3318,6 +3324,7 @@
       "dropdown",
       "dropdown-menu",
       "flags",
+      "limits",
       "pills",
       "radio-cards",
       "slider",
@@ -3736,6 +3743,7 @@
     "value": "14px",
     "description": "Use for rounding all kinds of big modal dialogs (e.g., Modal, Wizard).",
     "components": [
+      "limits",
       "modal",
       "wizard"
     ]
@@ -3798,6 +3806,7 @@
     "value": "24px",
     "description": "Corner radius for Tag (including removable tags) in dense UI.",
     "components": [
+      "limits",
       "tag"
     ]
   },

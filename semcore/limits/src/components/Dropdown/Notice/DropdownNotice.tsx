@@ -1,11 +1,14 @@
 import { Flex } from '@semcore/base-components';
 import { Component, createComponent, Root, sstyled, type Intergalactic } from '@semcore/core';
+import Divider from '@semcore/divider';
 import { Text } from '@semcore/typography';
 import React from 'react';
 
 import style from './dropdown-notice.shadow.css';
 import type { NSLimitsDropdownNotice } from './DropdownNotice.type';
+import Actions from '../../../inner-components/Actions/Actions';
 import TrustLine from '../../../inner-components/TrustLine/TrustLine';
+import SeamlessPurchaseNotice from '../../SeamlessPurchaseNotice/SeamlessPurchaseNotice';
 
 class DropdownNoticeRoot extends Component<
   Intergalactic.InternalTypings.InferComponentProps<NSLimitsDropdownNotice.Component>
@@ -19,9 +22,8 @@ class DropdownNoticeRoot extends Component<
     const SDropdownNoticeTitle = Text;
     const SDropdownNoticeText = Text;
     const SDropdownNoticeFooter = Flex;
-    const SDropdownNoticeActions = Flex;
 
-    const { title, text, primaryCta, secondaryCta, trustLine, locale, styles } = this.asProps;
+    const { title, description, primaryCta, secondaryCta, trustLine, locale, styles, seamlessPurchase } = this.asProps;
 
     return sstyled(styles)(
       <SDropdownNotice render={Flex} __excludeProps={['title']}>
@@ -32,15 +34,20 @@ class DropdownNoticeRoot extends Component<
             </SDropdownNoticeTitle>
           )}
           <SDropdownNoticeText tag='div' size={200}>
-            {text}
+            {description}
           </SDropdownNoticeText>
         </SDropdownNoticeBody>
         <SDropdownNoticeFooter>
-          <SDropdownNoticeActions>
-            {primaryCta}
-            {secondaryCta}
-          </SDropdownNoticeActions>
+          <Actions gap={2} primaryCta={primaryCta} secondaryCta={secondaryCta} size='m' />
+
           {trustLine && <TrustLine locale={locale} {...(typeof trustLine === 'object' ? trustLine : {})} />}
+
+          {seamlessPurchase && (
+            <>
+              <Divider orientation='horizontal' />
+              <SeamlessPurchaseNotice {...seamlessPurchase} />
+            </>
+          )}
         </SDropdownNoticeFooter>
       </SDropdownNotice>,
     );

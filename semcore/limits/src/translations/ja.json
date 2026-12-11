@@ -1,3 +1,19 @@
 {
-  "of": "/"
+  "of": "/",
+  "used": "使用済み",
+  "cancelAnytime": "いつでも解約可能です",
+  "cancelAnytimeDetails": "解約の詳細",
+  "back": "戻る",
+  "seamlessPurchaseNotice.title": "本日のご請求額：{price}（税込）",
+  "seamlessPurchaseNotice.description": "ボタンをクリックすると、{price}で{name}をサブスクリプションに追加することに同意したことになります。",
+  "seamlessPurchaseNotice.showDetails:aria-labels": "「本日のご請求額」の算出方法",
+  "seamlessPurchaseNotice.descriptionDetails": "現在の日付から次の請求日までの期間に応じて費用が発生します。",
+  "seamlessPurchaseNotice.descriptionDetailsAboutPrice": "価格はすべて米ドルで、<a>税込</a>です。",
+  "seamlessPurchaseNotice.processingState.title": "支払処理中...",
+  "seamlessPurchaseNotice.processingState.description": "この処理が完了するまで、通常<b>15～45秒</b>かかります。完了するまでウィンドウを閉じないでください。",
+  "seamlessPurchaseNotice.successModal.gotIdButton": "了解",
+  "seamlessPurchaseNotice.errorModal.title": "エラーが発生しました",
+  "seamlessPurchaseNotice.errorModal.description": "後でもう一度お試しください。問題が解決しない場合は、当社までお問い合わせください。",
+  "seamlessPurchaseNotice.errorModal.tryAgainButton": "再試行",
+  "seamlessPurchaseNotice.errorModal.contactSupportLink": "サポートに連絡"
 }

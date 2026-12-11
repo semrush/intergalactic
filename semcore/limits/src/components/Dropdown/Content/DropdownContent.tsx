@@ -1,12 +1,15 @@
 import { Box, Flex } from '@semcore/base-components';
 import { Component, createComponent, Root, sstyled, type Intergalactic } from '@semcore/core';
+import Divider from '@semcore/divider';
 import { Text } from '@semcore/typography';
 import React from 'react';
 
 import style from './dropdown-content.shadow.css';
 import type { NSLimitsDropdownContent } from './DropdownContent.type';
+import Actions from '../../../inner-components/Actions/Actions';
 import TrustLine from '../../../inner-components/TrustLine/TrustLine';
 import UsageMeter from '../../../inner-components/UsageMeter/UsageMeter';
+import SeamlessPurchaseNotice from '../../SeamlessPurchaseNotice/SeamlessPurchaseNotice';
 
 class DropdownContentRoot extends Component<
   Intergalactic.InternalTypings.InferComponentProps<NSLimitsDropdownContent.Component>
@@ -23,19 +26,18 @@ class DropdownContentRoot extends Component<
     const SDropdownContentText = Text;
     const SDropdownContentUsageList = Flex;
     const SDropdownContentFooter = Flex;
-    const SDropdownContentActions = Flex;
 
     const {
       title,
-      text,
+      description,
       primaryCta,
       secondaryCta,
       trustLine,
       usage,
       locale,
       styles,
+      seamlessPurchase,
     } = this.asProps;
-
     const usageList = Array.isArray(usage) ? usage : undefined;
     const usageHeader = usage && !Array.isArray(usage) ? usage : undefined;
 
@@ -52,7 +54,7 @@ class DropdownContentRoot extends Component<
               {title}
             </SDropdownContentTitle>
             <SDropdownContentText tag='div' size={200}>
-              {text}
+              {description}
             </SDropdownContentText>
             {usageList && usageList.length > 0 && (
               <SDropdownContentUsageList>
@@ -64,11 +66,15 @@ class DropdownContentRoot extends Component<
           </SDropdownContentContent>
         </SDropdownContentBody>
         <SDropdownContentFooter>
-          <SDropdownContentActions>
-            {primaryCta}
-            {secondaryCta}
-          </SDropdownContentActions>
+          <Actions primaryCta={primaryCta} secondaryCta={secondaryCta} size='m' />
           {trustLine && <TrustLine locale={locale} {...(typeof trustLine === 'object' ? trustLine : {})} />}
+
+          {seamlessPurchase && (
+            <>
+              <Divider orientation='horizontal' />
+              <SeamlessPurchaseNotice {...seamlessPurchase} />
+            </>
+          )}
         </SDropdownContentFooter>
       </SDropdownContent>,
     );

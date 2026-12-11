@@ -813,6 +813,9 @@ importers:
       '@semcore/icon':
         specifier: workspace:*
         version: link:../icon
+      '@semcore/limits':
+        specifier: workspace:*
+        version: link:../limits
       '@semcore/progress-bar':
         specifier: workspace:*
         version: link:../progress-bar

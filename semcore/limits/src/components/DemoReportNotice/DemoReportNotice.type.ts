@@ -18,6 +18,10 @@ declare namespace NSLimitsDemoReportNotice {
       backLabel?: string;
       /** Actions before primary button. It might be anything, e.g input/list. */
       beforeActions?: React.ReactNode;
+      /**
+       * Props of seamless purchase notice. If not set, the seamless purchase notice isn't rendered
+       */
+      seamlessPurchase?: NSSeamlessPurchaseNotice.Props;
     };
 
     type Component = Intergalactic.Component<'div', Props>;

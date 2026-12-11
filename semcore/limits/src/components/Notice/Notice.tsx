@@ -22,7 +22,7 @@ class NoticeRoot extends Component<NSLimitsNotice.Props, [], never, {}, {}, NSLi
     return (
       <SNotice
         render={NoticeBase}
-        header={usage && <UsageMeter locale={locale} {...usage} withMeterIndicator={theme === 'default'} />}
+        header={usage && <UsageMeter locale={locale} {...usage} hideMeterIndicator={theme === 'accent'} />}
         aside={closable && <SNoticeClose m={0} onClick={onClose} />}
       />
     );

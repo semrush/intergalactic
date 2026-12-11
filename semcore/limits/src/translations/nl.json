@@ -1,3 +1,19 @@
 {
-  "of": "van"
+  "of": "van",
+  "used": "gebruikt",
+  "cancelAnytime": "Op elk moment opzegbaar",
+  "cancelAnytimeDetails": "Opzeggingsdetails",
+  "back": "Terug",
+  "seamlessPurchaseNotice.title": "Kosten vandaag: {price} (incl. btw)",
+  "seamlessPurchaseNotice.description": "Door op de knop te klikken ga je akkoord met het toevoegen van {name} aan je abonnement voor {price}.",
+  "seamlessPurchaseNotice.showDetails:aria-labels": "Hoe de kosten van vandaag worden berekend",
+  "seamlessPurchaseNotice.descriptionDetails": "De kosten zijn gebaseerd op de periode tussen de huidige datum en je volgende factuurdatum.",
+  "seamlessPurchaseNotice.descriptionDetailsAboutPrice": "Alle prijzen zijn in Amerikaanse dollar en inclusief <a>btw</a>.",
+  "seamlessPurchaseNotice.processingState.title": "Je betaling wordt verwerkt...",
+  "seamlessPurchaseNotice.processingState.description": "Dit proces duurt meestal <b>15-45 seconden</b>. Sluit het venster niet voordat het proces is voltooid.",
+  "seamlessPurchaseNotice.successModal.gotIdButton": "Ik snap het",
+  "seamlessPurchaseNotice.errorModal.title": "Er is iets fout gegaan",
+  "seamlessPurchaseNotice.errorModal.description": "Probeer het later nog eens. Neem contact met ons op als het probleem aanhoudt.",
+  "seamlessPurchaseNotice.errorModal.tryAgainButton": "Opnieuw proberen",
+  "seamlessPurchaseNotice.errorModal.contactSupportLink": "Contact opnemen met support"
 }

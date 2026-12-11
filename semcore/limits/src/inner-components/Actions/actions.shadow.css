@@ -1,0 +1,10 @@
+SContainer {
+  gap: var(--intergalactic-spacing-4x, 16px);
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+SLink, SButton {
+  margin-top: auto;
+  width: fit-content;
+}

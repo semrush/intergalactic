@@ -34,17 +34,20 @@ declare namespace NSLimitsUsageMeter {
        */
       theme?: NSLimitsUsageMeter.Theme;
       /**
-       * Shows the meter indicator. If `false`, only the text "{value} of {max} {feature} used" is rendered
-       * @default false
-       */
-      withMeterIndicator?: boolean;
-      /**
        * Locale for the built-in texts
        */
       locale?: string;
     };
 
-    type Component = Intergalactic.Component<'div', Props>;
+    type InternalProps = {
+      /**
+       * Hide the meter indicator. If `true`, only the text "{value} of {max} {feature} used" is rendered
+       * @default false
+       */
+      hideMeterIndicator?: boolean;
+    };
+
+    type Component = Intergalactic.Component<'div', Props & InternalProps>;
 }
 
 export type { NSLimitsUsageMeter };

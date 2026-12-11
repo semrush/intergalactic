@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render } from '@semcore/testing-utils/testing-libra
 import { afterEach, beforeEach, describe, expect, test, vi } from '@semcore/testing-utils/vitest';
 import React from 'react';
 
-import { getCounter, getMeter, getRegion, ignoreMissingTranslations, noticeProps } from './helpers';
+import { expectOnlyDisabledCtaIsBlocked, getCounter, getMeter, getRegion, ignoreMissingTranslations, noticeProps } from './helpers';
 import { LimitsNotice } from '../src';
 
 describe('LimitsNotice', () => {
@@ -98,6 +98,10 @@ describe('LimitsNotice', () => {
     expect(getCounter(container).textContent).toContain('1.000');
   });
 
+  test('Verify only the CTA with disabled is disabled and does not call its action', () => {
+    expectOnlyDisabledCtaIsBlocked((primaryCta, secondaryCta) => render(<LimitsNotice {...noticeProps} primaryCta={primaryCta} secondaryCta={secondaryCta} />));
+  });
+
   test('Verify close button is rendered only when closable and calls onClose', () => {
     const onClose = vi.fn();
     const { container: notClosable } = render(<LimitsNotice {...noticeProps} onClose={onClose} />);
@@ -110,8 +114,8 @@ describe('LimitsNotice', () => {
 
   const secondaryCtas = {
     none: undefined,
-    link: <a href='#pricing'>View pricing</a>,
-    button: <button type='button'>View sample</button>,
+    link: { text: 'View pricing', href: '#pricing', viewType: 'link' as const },
+    button: { text: 'View sample', action: () => {} },
   };
 
   test.each([

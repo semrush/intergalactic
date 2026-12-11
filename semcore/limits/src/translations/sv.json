@@ -1,3 +1,19 @@
 {
-  "of": "av"
+  "of": "av",
+  "used": "använda",
+  "cancelAnytime": "Avbryt när som helst",
+  "cancelAnytimeDetails": "Information om uppsägning",
+  "back": "Tillbaka",
+  "seamlessPurchaseNotice.title": "Dagens avgift: {price} (inkl. skatter)",
+  "seamlessPurchaseNotice.description": "Genom att klicka på knappen godkänner du att lägga till {name} i ditt abonnemang för {price}.",
+  "seamlessPurchaseNotice.showDetails:aria-labels": "Så beräknar vi beloppet som faktureras idag",
+  "seamlessPurchaseNotice.descriptionDetails": "Kostnaden baseras på perioden mellan det aktuella datumet och nästa faktureringsdatum.",
+  "seamlessPurchaseNotice.descriptionDetailsAboutPrice": "Alla priser är i amerikanska dollar och inkluderar <a>skatt</a>.",
+  "seamlessPurchaseNotice.processingState.title": "Din betalning behandlas...",
+  "seamlessPurchaseNotice.processingState.description": "Den här processen tar vanligtvis <b>15–45 sekunder</b> att slutföra. Stäng inte fönstret innan dess.",
+  "seamlessPurchaseNotice.successModal.gotIdButton": "Jag förstår",
+  "seamlessPurchaseNotice.errorModal.title": "Något gick fel",
+  "seamlessPurchaseNotice.errorModal.description": "Försök igen senare. Om problemet kvarstår, kontakta oss.",
+  "seamlessPurchaseNotice.errorModal.tryAgainButton": "Försök igen",
+  "seamlessPurchaseNotice.errorModal.contactSupportLink": "Kontakta support"
 }

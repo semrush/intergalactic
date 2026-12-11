@@ -54,8 +54,18 @@ exports[`LimitsDemoReportNotice > Verify data-ui-name 1`] = `
                 {
                   "children": [
                     {
-                      "children": [],
-                      "uiName": null,
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "children": [],
+                              "uiName": "Button.Text",
+                            },
+                          ],
+                          "uiName": "Button.InnerWrapper",
+                        },
+                      ],
+                      "uiName": "Button",
                     },
                   ],
                   "uiName": "Flex",
