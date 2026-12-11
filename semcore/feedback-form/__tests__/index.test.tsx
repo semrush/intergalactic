@@ -235,9 +235,7 @@ describe('FeedbackRating - Props and Rendering', () => {
   test('Should use default Illustration when prop not provided', () => {
     const { container } = render(<FeedbackRating {...defaultProps} />);
 
-    // Verify default illustration is rendered (FeedbackIllustration)
-    const illustration = container.querySelector('svg');
-    expect(illustration).toBeTruthy();
+    expect(container.querySelector('[data-ui-name="Feedback"]')).toBeInTheDocument();
   });
 
   test('Should render custom Illustration component', () => {
@@ -245,9 +243,8 @@ describe('FeedbackRating - Props and Rendering', () => {
       <FeedbackRating {...defaultProps} Illustration={CongratsIllustration} />,
     );
 
-    // Verify custom illustration is rendered
-    const illustration = container.querySelector('svg');
-    expect(illustration).toBeTruthy();
+    expect(container.querySelector('[data-ui-name="Congrats"]')).toBeInTheDocument();
+    expect(container.querySelector('[data-ui-name="Feedback"]')).not.toBeInTheDocument();
   });
 
   test('Should call onNotificationClose when close button clicked', async () => {
