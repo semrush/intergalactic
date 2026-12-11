@@ -30,13 +30,26 @@ const validate = {
   },
 };
 
+const libraryValidate = {
+  description: FeedbackForm.validate.description('Your feedback must contain at least 10 characters.'),
+  email: FeedbackForm.validate.email('Please enter valid email.\t'),
+};
+
+type ExampleProps = {
+  libraryValidation: boolean;
+};
+
+export const defaultFeedbackFormProps: ExampleProps = {
+  libraryValidation: false,
+};
+
 type FeedbackProps = {
   status: string;
   onSubmit: (data: any) => void;
   onCancel: () => void;
   onChange: (event: any, trigger: string) => void;
   value: { description: string; email: string };
-
+  libraryValidation: boolean;
 };
 
 class Feedback extends React.PureComponent<FeedbackProps> {
@@ -61,7 +74,8 @@ class Feedback extends React.PureComponent<FeedbackProps> {
   };
 
   render() {
-    const { status, onSubmit, onCancel, value } = this.props;
+    const { status, onSubmit, onCancel, value, libraryValidation } = this.props;
+    const validators = libraryValidation ? libraryValidate : validate;
 
     if (status === 'success') {
       return (
@@ -83,7 +97,7 @@ class Feedback extends React.PureComponent<FeedbackProps> {
             </Text>
             <FeedbackForm.Item
               name='description'
-              validate={validate.description}
+              validate={validators.description}
               initialValue=''
               placement='left-start'
               flip={{
@@ -108,7 +122,7 @@ class Feedback extends React.PureComponent<FeedbackProps> {
             </Text>
             <FeedbackForm.Item
               name='email'
-              validate={validate.email}
+              validate={validators.email}
               initialValue=''
               validateOnBlur={value.email === '' ? false : true}
             >
@@ -156,7 +170,7 @@ class Feedback extends React.PureComponent<FeedbackProps> {
   }
 }
 
-class FeedbackLink extends React.PureComponent {
+class FeedbackLink extends React.PureComponent<ExampleProps> {
   state = { status: 'default', value: { description: '', email: '' } };
   timeout: any;
   onSubmit = () => {
@@ -195,6 +209,7 @@ class FeedbackLink extends React.PureComponent {
               onSubmit={() => this.onSubmit()}
               value={value}
               onChange={this.onChange}
+              libraryValidation={this.props.libraryValidation}
             />
           )}
         </Dropdown.Popper>
@@ -203,8 +218,10 @@ class FeedbackLink extends React.PureComponent {
   }
 }
 
-const Demo = () => {
-  return <FeedbackLink />;
+const Demo = (props: ExampleProps) => {
+  return <FeedbackLink {...props} />;
 };
+
+Demo.defaultProps = defaultFeedbackFormProps;
 
 export default Demo;
