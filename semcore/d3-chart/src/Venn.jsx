@@ -167,13 +167,14 @@ function Circle({
   if (data.radius === 0) return null;
 
   const colorValue = resolveColor(color);
+  const radialGradientId = `${uid}_radial-gradient`;
 
   return (
     <>
       {sstyled(styles)(
         <>
           <defs>
-            <SGradient tag='radialGradient' id={`${uid}_${dataKey}_radial-gradient`} cx='50%' cy='50%' r='50%'>
+            <SGradient tag='radialGradient' id={radialGradientId} cx='50%' cy='50%' r='50%'>
               <stop offset='0%' stopColor='#fff' />
               <stop offset='100%' stopColor={colorValue} />
             </SGradient>
@@ -192,7 +193,7 @@ function Circle({
             aria-hidden
             render='circle'
             color={colorValue}
-            pattern={patterns ? `url(#${uid}-pattern)` : `url(#${uid}_${dataKey}_radial-gradient)`}
+            pattern={patterns ? `url(#${uid}-pattern)` : `url(#${radialGradientId})`}
             withPatterns={Boolean(patterns)}
             cx={data.x}
             cy={data.y}
