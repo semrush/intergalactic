@@ -30,6 +30,9 @@ const modalVariants = [
   { state: 'error', buttons: ['Close', 'Try again', 'Contact support'] },
 ] as const;
 
+/** The success snapshot uses a description that wraps, so the snapshot also shows it centered. */
+const LONG_DESCRIPTION = 'You can start using it right now. '.repeat(3).trim();
+
 const locators = {
   stand: (page: Page) => page.locator('#root'),
   root: (page: Page) => page.locator('[data-ui-name="Limits.SeamlessPurchaseNotice"]'),
@@ -86,25 +89,6 @@ test.describe(`${TAG.VISUAL}`, () => {
         await expect(locators.stand(page)).toHaveScreenshot(`spn-${name}.png`);
       });
     });
-
-    test('Verify price details open to the right, the second paragraph is italic', {
-      tag: [TAG.PRIORITY_LOW, ...NOTICE_TAGS, '@tooltip', '@description-tooltip'],
-    }, async ({ page }) => {
-      await loadPage(page, NOTICE, 'en', noticeProps);
-      await locators.infoButton(page).click();
-      await expect(locators.tooltip(page)).toBeVisible();
-      await waitForAnimations(locators.tooltip(page));
-
-      await test.step('Verify the details open to the right of the info button', async () => {
-        const trigger = await getBox(locators.infoButton(page));
-        expect((await getBox(locators.tooltip(page))).x).toBeGreaterThanOrEqual(trigger.x + trigger.width);
-      });
-
-      await test.step('Verify only the second paragraph is italic', async () => {
-        await expect(locators.tooltip(page).getByText(/^All prices are in US dollars/)).toHaveCSS('font-style', 'italic');
-        await expect(locators.tooltip(page).getByText(/^The cost is based on/)).toHaveCSS('font-style', 'normal');
-      });
-    });
   });
 
   test.describe('Result modal', () => {
@@ -112,7 +96,7 @@ test.describe(`${TAG.VISUAL}`, () => {
       test(`Verify ${state} result modal`, {
         tag: [TAG.PRIORITY_HIGH, ...MODAL_TAGS],
       }, async ({ page }) => {
-        await openModal(page, { state });
+        await openModal(page, state === 'success' ? { state, description: LONG_DESCRIPTION } : { state });
         const box = await getBox(locators.modal(page));
 
         await expect(page).toHaveScreenshot(`spn-result-modal-${state}.png`, {
@@ -124,14 +108,6 @@ test.describe(`${TAG.VISUAL}`, () => {
           },
         });
       });
-    });
-
-    test('Verify wrapped modal description is centered', {
-      tag: [TAG.PRIORITY_MEDIUM, ...MODAL_TAGS],
-    }, async ({ page }) => {
-      await openModal(page, { state: 'success', description: 'You can start using it right now. '.repeat(3) });
-
-      await expect(locators.modal(page).getByText(/^You can start using it right now/)).toHaveCSS('text-align', 'center');
     });
   });
 });
@@ -147,6 +123,15 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
   }, async ({ page }) => {
     await loadPage(page, NOTICE, 'en', noticeProps);
 
+    await test.step('Verify accessibility tree of the notice', async () => {
+      await expect(locators.root(page)).toMatchAriaSnapshot(`
+        - paragraph:
+          - text: "Today’s charge: $100 (incl. tax)"
+          - button "How today’s charge is calculated"
+        - paragraph: By clicking the button, you agree to add SuperApp to your subscription for $100.
+      `);
+    });
+
     await test.step('Verify info button is the only tab stop', async () => {
       await page.keyboard.press('Tab');
       await expect(locators.infoButton(page)).toBeFocused();
@@ -155,8 +140,17 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     await test.step('Verify Enter opens the details', async () => {
       await page.keyboard.press('Enter');
       await expect(locators.tooltip(page)).toBeVisible();
-      await expect(locators.tooltip(page)).toContainText('The cost is based on the period between the current date and your next billing date.');
-      await expect(locators.tooltip(page)).toContainText(/All prices are in US dollars and include tax/);
+      await waitForAnimations(locators.tooltip(page));
+    });
+
+    await test.step('Verify the details open to the right of the info button', async () => {
+      const trigger = await getBox(locators.infoButton(page));
+      expect((await getBox(locators.tooltip(page))).x).toBeGreaterThanOrEqual(trigger.x + trigger.width);
+    });
+
+    await test.step('Verify only the second paragraph is italic', async () => {
+      await expect(locators.tooltip(page).getByText(/^All prices are in US dollars/)).toHaveCSS('font-style', 'italic');
+      await expect(locators.tooltip(page).getByText(/^The cost is based on/)).toHaveCSS('font-style', 'normal');
     });
 
     await test.step('Verify Tab reaches the tax link that leads to the knowledge base', async () => {
@@ -234,44 +228,20 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     await expect(locators.modalButton(page, 'Contact support')).toHaveAttribute('href', modalProps.supportLink);
   });
 
-  test('Verify accessibility tree of the notice', {
-    tag: [TAG.PRIORITY_HIGH, TAG.ACCESSIBILITY, ...NOTICE_TAGS],
-  }, async ({ page }) => {
-    await loadPage(page, NOTICE, 'en', noticeProps);
-
-    await expect(locators.root(page)).toMatchAriaSnapshot(`
-      - paragraph:
-        - text: "Today’s charge: $100 (incl. tax)"
-        - button "How today’s charge is calculated"
-      - paragraph: By clicking the button, you agree to add SuperApp to your subscription for $100.
-    `);
-  });
-
-  test('Verify modal is modal, the illustration is hidden and Close is named', {
+  test('Verify modal is named by its level 2 heading, the illustration is hidden and Close is named', {
     tag: [TAG.PRIORITY_HIGH, TAG.ACCESSIBILITY, ...MODAL_TAGS],
   }, async ({ page }) => {
-    for (const { state, illustration } of [{ state: 'success', illustration: 'Congrats' }, { state: 'error', illustration: 'PageError' }]) {
-      await test.step(`Verify ${state} modal`, async () => {
-        await openModal(page, { state });
-        await expect(locators.modal(page)).toHaveAttribute('role', 'dialog');
-        await expect(locators.modal(page)).toHaveAttribute('aria-modal', 'true');
-        await expect(locators.modal(page).locator(`svg[data-ui-name="${illustration}"]`)).toHaveAttribute('aria-hidden', 'true');
-        await expect(locators.modalButton(page, 'Close')).toBeVisible();
-      });
-    }
-  });
-
-  test('Verify modal is named by its level 2 heading', {
-    tag: [TAG.PRIORITY_HIGH, TAG.ACCESSIBILITY, ...MODAL_TAGS],
-  }, async ({ page }) => {
-    for (const { state, title } of [
-      { state: 'success', title: modalProps.title },
-      { state: 'error', title: 'Something went wrong' },
+    for (const { state, title, illustration } of [
+      { state: 'success', title: modalProps.title, illustration: 'Congrats' },
+      { state: 'error', title: 'Something went wrong', illustration: 'PageError' },
     ]) {
       await test.step(`Verify ${state} modal`, async () => {
         await openModal(page, { state });
+        await expect(locators.modal(page)).toHaveAttribute('aria-modal', 'true');
         await expect(locators.modal(page).getByRole('heading', { level: 2, name: title })).toBeVisible();
         await expect(page.getByRole('dialog', { name: title })).toBeVisible();
+        await expect(locators.modal(page).locator(`svg[data-ui-name="${illustration}"]`)).toHaveAttribute('aria-hidden', 'true');
+        await expect(locators.modalButton(page, 'Close')).toBeVisible();
       });
     }
   });

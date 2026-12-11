@@ -33,4 +33,6 @@ export const defaultProps: Props = {
   w: 310,
 };
 
+Demo.defaultProps = defaultProps;
+
 export default Demo;

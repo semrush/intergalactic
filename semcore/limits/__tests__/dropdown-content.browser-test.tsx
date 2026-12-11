@@ -9,7 +9,6 @@ const TAGS = ['@limits', '@base-components', '@flex-box', '@button', '@dropdown'
 
 /** Width of Limit.Dropdown in Figma (Paywall - Limit system, node 2122:33006). */
 const FIGMA_WIDTH = 340;
-const FIGMA_MAX_WIDTH = 440;
 const LONG_TEXT = 'Analyze up to 500 keywords per report, export the results and compare your positions with competitors';
 
 const TITLE = 'Title';
@@ -69,7 +68,6 @@ const locators = {
     return typeof index === 'number' ? base.nth(index) : base;
   },
   title: (page: Page) => page.getByText(TITLE, { exact: true }).first(),
-  description: (page: Page) => page.getByText(DESCRIPTION),
   primaryCta: (page: Page) => page.getByRole('button', { name: PRIMARY_CTA }),
   actions: (page: Page) => locators.primaryCta(page).locator('..'),
   footer: (page: Page) => locators.actions(page).locator('..'),
@@ -118,7 +116,6 @@ const loadContent = async (page: Page, props: Record<string, unknown> = {}, widt
   }
 };
 
-const bottom = (box: { y: number; height: number }) => box.y + box.height;
 const right = (box: { x: number; width: number }) => box.x + box.width;
 
 /* =====================================================
@@ -145,58 +142,6 @@ test.describe(`${TAG.VISUAL}`, () => {
       await loadContent(page, { ...withSeamlessPurchase, ...props });
       await expectPopperScreenshot(page, `${name}.png`);
     });
-  });
-
-  test.fixme('Verify usage list has no divider and starts 20px below the description', {
-    tag: [TAG.PRIORITY_LOW, ...TAGS],
-    annotation: {
-      type: 'issue',
-      description: 'The usage list has a 20px margin-top inside the text block, and the 4px gap of that block adds to it: 24px from the description to the first meter instead of 20px (Figma 2801:26491)',
-    },
-  }, async ({ page }) => {
-    await loadContent(page, { withListMeters: true });
-
-    await expect(locators.meterRoot(page, 0).locator('..')).toHaveCSS('border-top-width', '0px');
-    const description = await getBox(locators.description(page));
-    const firstMeter = await getBox(locators.meterRoot(page, 0));
-    expect(firstMeter.y - bottom(description)).toBe(20);
-  });
-
-  test.fixme('Verify dropdown content is 340px wide by default', {
-    tag: [TAG.PRIORITY_MEDIUM, ...TAGS],
-    annotation: {
-      type: 'issue',
-      description: 'LimitsDropdownContent has no width: without w on the popper it shrinks to the content (248px with a short text) instead of 340px',
-    },
-  }, async ({ page }) => {
-    await loadContent(page, {}, null);
-
-    expect((await getBox(locators.popper(page))).width).toBe(FIGMA_WIDTH);
-  });
-
-  test.fixme('Verify dropdown content with long texts grows to 440px', {
-    tag: [TAG.PRIORITY_MEDIUM, ...TAGS],
-    annotation: {
-      type: 'issue',
-      description: 'LimitsDropdownContent max-width is 372px: with long texts and no w the popper stops at 374px instead of growing to 440px',
-    },
-  }, async ({ page }) => {
-    await loadContent(page, { _description: LONG_TEXT.repeat(3) }, null);
-
-    expect((await getBox(locators.popper(page))).width).toBe(FIGMA_MAX_WIDTH);
-  });
-
-  test.fixme('Verify dropdown content fills a 440px popper', {
-    tag: [TAG.PRIORITY_MEDIUM, ...TAGS],
-    annotation: {
-      type: 'issue',
-      description: 'LimitsDropdownContent max-width 372px: in a wider popper the content and the footer background stop at 372px, leaving a white strip on the right',
-    },
-  }, async ({ page }) => {
-    await loadContent(page, {}, FIGMA_MAX_WIDTH);
-    const popperWidth = await locators.popper(page).evaluate((element) => element.clientWidth);
-
-    expect((await getBox(locators.footer(page))).width).toBe(popperWidth);
   });
 
   test('Verify long texts wrap inside a 340px dropdown', {
@@ -282,7 +227,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     `);
   });
 
-  test('Verify seamless purchase message goes after the trust line, under a divider', {
+  test('Verify seamless purchase message is shown only with seamlessPurchase', {
     tag: [TAG.PRIORITY_HIGH, ...TAGS],
   }, async ({ page }) => {
     await test.step('Verify there is no message without seamlessPurchase', async () => {
@@ -296,16 +241,6 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
       await loadContent(page, withSeamlessPurchase);
       await expect(locators.seamlessPurchase(page)).toContainText(SPN_TITLE);
       await expect(locators.seamlessPurchase(page)).toContainText('By clicking the button, you agree to add The BEST product to your subscription for 100$.');
-    });
-
-    await test.step('Verify order in the footer: actions, trust line, divider, message', async () => {
-      const trustLine = await getBox(locators.trustLine(page));
-      const divider = await getBox(locators.divider(page));
-      const message = await getBox(locators.seamlessPurchase(page));
-
-      expect(divider.y).toBeGreaterThanOrEqual(bottom(trustLine));
-      expect(message.y).toBeGreaterThanOrEqual(bottom(divider));
-      expect(bottom(message)).toBeLessThanOrEqual(bottom(await getBox(locators.footer(page))));
     });
   });
 

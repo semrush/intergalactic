@@ -51,4 +51,6 @@ export const defaultProps: Props = {
   visible: true,
 };
 
+Demo.defaultProps = defaultProps;
+
 export default Demo;
