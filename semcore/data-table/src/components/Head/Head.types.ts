@@ -5,7 +5,7 @@ import type { ISelectedRows } from '../../store/SelectableRows';
 import type { DataTableCellProps } from '../Body/Cell.types';
 import type { DTRow } from '../Body/Row.types';
 import type { ROW_GROUP } from '../DataTable/DataTable';
-import type { DataTableData, DataTableProps, DTUse } from '../DataTable/DataTable.types';
+import type { DataTableData, DataTableProps, DTUse, DataTableFixedColumnsSizes } from '../DataTable/DataTable.types';
 
 export type DataTableHeadProps = {
   /**
@@ -67,5 +67,5 @@ export type HeadPropsInner<
 
   withAnimation: boolean;
 
-  headerNodesMap: Map<string, React.RefObject<HTMLDivElement>>;
+  headerNodesMap: DataTableFixedColumnsSizes;
 };

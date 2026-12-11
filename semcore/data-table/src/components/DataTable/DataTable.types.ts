@@ -44,6 +44,8 @@ export type DTUse = 'primary' | 'secondary';
 
 export type Sizes = Partial<Pick<NSBox.Props, 'w' | 'wMax' | 'wMin' | 'h' | 'hMax' | 'hMin'>>;
 
+export type DataTableFixedColumnsSizes = Map<string, { width: number; height: number }>;
+
 export type DataTableProps<
   Data extends DataTableData,
   UniqKey extends (Data[number] extends { [ROW_GROUP]: DataTableData } ? keyof Data[number][typeof ROW_GROUP][number] : keyof Data[number]),

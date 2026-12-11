@@ -1,11 +1,13 @@
 import { Flex } from '@semcore/base-components';
 import { ButtonLink } from '@semcore/button';
 import { Component, lastInteraction, Root, sstyled } from '@semcore/core';
+import withLayoutScheduler from '@semcore/core/lib/decorators/withLayoutScheduler';
 import canUseDOM from '@semcore/core/lib/utils/canUseDOM';
 import cssToIntDefault from '@semcore/core/lib/utils/cssToIntDefault';
 import { getFocusableIn } from '@semcore/core/lib/utils/focus-lock/getFocusableIn';
 import { isFocusInside } from '@semcore/core/lib/utils/focus-lock/isFocusInside';
 import { isInteractiveElement } from '@semcore/core/lib/utils/isInteractiveElement';
+import type { ScopedLayoutScheduler } from '@semcore/core/lib/utils/layoutScheduler';
 import SortAsc from '@semcore/icon/SortAsc/m';
 import SortDesc from '@semcore/icon/SortDesc/m';
 import * as React from 'react';
@@ -40,6 +42,7 @@ type State = {
   sortVisible: boolean;
 };
 
+@withLayoutScheduler
 export class Column<
   Data extends DataTableData,
   UniqKey extends (Data[number] extends { [ROW_GROUP]: DataTableData } ? keyof Data[number][typeof ROW_GROUP][number] : keyof Data[number]),
@@ -56,6 +59,8 @@ export class Column<
   static displayName = 'Column';
   static style = style;
 
+  private layoutScheduler!: ScopedLayoutScheduler;
+
   columnRef = React.createRef<HTMLDivElement>();
   sortWrapperRef = React.createRef<HTMLDivElement>();
 
@@ -65,22 +70,37 @@ export class Column<
 
   componentDidMount() {
     const { parent, sticky, changeSortSize, name, sort, scrollDirection, headerNodesMap } = this.asProps;
-    const columnElement = this.columnRef.current;
-    const columnName = columnElement?.getAttribute('name');
 
-    if (columnElement && columnName) {
-      headerNodesMap.set(columnName, this.columnRef);
-    }
+    this.layoutScheduler
+      .task()
+      .read(() => {
+        const columnElement = this.columnRef.current;
+        if (!columnElement) return this.layoutScheduler.skip();
 
-    if (parent && sticky && scrollDirection !== 'horizontal') {
-      const columnElement = this.columnRef.current;
-      const groupElement = columnElement?.parentElement?.children.item(0);
+        const columnName = columnElement.getAttribute('name');
+        const { width, height } = columnElement.getBoundingClientRect();
 
-      const groupRectHeight = groupElement?.getBoundingClientRect().height ?? 0;
-      const topOffset = (groupElement instanceof HTMLElement) ? cssToIntDefault(groupElement.style.top) : 0;
+        let stickyTop: number | null = null;
+        if (parent && sticky && scrollDirection !== 'horizontal') {
+          const groupElement = columnElement.parentElement?.children.item(0);
+          const groupRectHeight = groupElement?.getBoundingClientRect().height ?? 0;
+          const topOffset = (groupElement instanceof HTMLElement) ? cssToIntDefault(groupElement.style.top) : 0;
+          stickyTop = groupRectHeight + topOffset;
+        }
 
-      columnElement?.style.setProperty('top', `${groupRectHeight + topOffset}px`);
-    }
+        return { columnElement, columnName, size: { width, height }, stickyTop };
+      })
+      .write(({ columnElement, columnName, size, stickyTop }) => {
+        if (!columnElement.isConnected) return;
+
+        if (columnName) {
+          headerNodesMap.set(columnName, size);
+        }
+        if (stickyTop !== null) {
+          columnElement.style.setProperty('top', `${stickyTop}px`);
+        }
+      })
+      .schedule();
 
     if (canUseDOM() && changeSortSize && sort?.[0] === name) {
       this.changeTemplateColumnBySort();
