@@ -89,7 +89,7 @@ Textarea gets `invalid` state when:
 - The user entered nothing.
 - The user entered less than 10 symbols / 3 words.
 
-Message text for the tooltip: "Your feedback must contain at least 10 characters."
+Message text for the tooltip: "Your feedback must contain at least 3 words (10 characters)".
 
 ![](static/validation-1.png)
 
