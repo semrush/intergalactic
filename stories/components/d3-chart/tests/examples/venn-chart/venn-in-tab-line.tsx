@@ -4,7 +4,6 @@ import TabLine from '@semcore/ui/tab-line';
 import React from 'react';
 
 import VennMockData from '../../../__mocks__/venn';
-
 const Demo = () => {
   const [value, setValue] = React.useState(2);
 
