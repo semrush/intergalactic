@@ -152,7 +152,18 @@ class Feedback extends React.PureComponent<FeedbackProps> {
             </>
           )}
         />
-        <FeedbackForm.Notice hidden={status !== 'failed'} theme='danger' text='Your message has not been sent.' />
+        <FeedbackForm.Notice
+          hidden={status !== 'failed'}
+          theme='danger'
+          text={(
+            <>
+              Your message has not been sent. Please try again or
+              {' '}
+              <Link href='https://www.semrush.com/company/contacts/'>contact us</Link>
+              .
+            </>
+          )}
+        />
       </FeedbackForm>
     );
   }

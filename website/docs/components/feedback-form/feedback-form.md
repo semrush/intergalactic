@@ -109,11 +109,10 @@ Message text for the tooltip: "Your feedback must contain at least 3 words (10 c
 
 ### Backend error
 
-- If an error occurred after submitting the form, show the message instead of the message with `mailto` link under the submitting button.
-- If `mailto` link already exists, change its color into red and replace the message text.
+If an error occurred after submitting the form, show the following message under the submitting button:
 
 <!-- vale DevDocs.Please = NO -->
-Message text for this case: "Your message hasn’t been sent. Please try again or contact us at {mail address}".
+"Your message hasn’t been sent. Please try again or contact us".
 <!-- vale DevDocs.Please = YES -->
 
 ![](static/error.png)
