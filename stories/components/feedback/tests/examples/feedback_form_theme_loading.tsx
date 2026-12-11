@@ -30,9 +30,16 @@ const validate = {
   },
 };
 
+// `static validate` exists at runtime but is missing from NSFeedbackForm.Component
+type FeedbackFormValidate = {
+  description: (error: string) => (value?: string) => string | undefined;
+  email: (error: string) => (value?: string) => string | undefined;
+};
+const builtInValidate = (FeedbackForm as typeof FeedbackForm & { validate: FeedbackFormValidate }).validate;
+
 const libraryValidate = {
-  description: FeedbackForm.validate.description('Your feedback must contain at least 10 characters.'),
-  email: FeedbackForm.validate.email('Please enter valid email.\t'),
+  description: builtInValidate.description('Your feedback must contain at least 10 characters.'),
+  email: builtInValidate.email('Please enter valid email.\t'),
 };
 
 type ExampleProps = {
