@@ -37,10 +37,12 @@ const libraryValidate = {
 
 type ExampleProps = {
   libraryValidation: boolean;
+  submitStatus: 'success' | 'failed';
 };
 
 export const defaultFeedbackFormProps: ExampleProps = {
   libraryValidation: false,
+  submitStatus: 'success',
 };
 
 type FeedbackProps = {
@@ -174,7 +176,7 @@ class FeedbackLink extends React.PureComponent<ExampleProps> {
   state = { status: 'default', value: { description: '', email: '' } };
   timeout: any;
   onSubmit = () => {
-    this.requestServer('success', 1000);
+    this.requestServer(this.props.submitStatus, 1000);
     this.setState({ status: 'loading' });
   };
 

@@ -17,6 +17,11 @@ export const Basic: StoryObj<typeof defaultFeedbackFormProps> = {
       control: { type: 'boolean' },
       description: 'Use built-in FeedbackForm.validate.description / FeedbackForm.validate.email instead of the example validators',
     },
+    submitStatus: {
+      control: { type: 'select' },
+      options: ['success', 'failed'],
+      description: 'Status the mocked server returns after submit',
+    },
   },
   args: defaultFeedbackFormProps,
 };
