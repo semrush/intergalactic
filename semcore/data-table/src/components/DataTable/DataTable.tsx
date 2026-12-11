@@ -2,10 +2,11 @@ import type { NSScrollArea } from '@semcore/base-components';
 import { Box, ScrollArea } from '@semcore/base-components';
 import { Component, createComponent, lastInteraction, Root, sstyled } from '@semcore/core';
 import propsObserver from '@semcore/core/lib/decorators/propsObserver';
+import withLayoutScheduler from '@semcore/core/lib/decorators/withLayoutScheduler';
 import canUseDOM from '@semcore/core/lib/utils/canUseDOM';
 import i18nEnhance from '@semcore/core/lib/utils/enhances/i18nEnhance';
 import { hasParent } from '@semcore/core/lib/utils/hasParent';
-import trottle from '@semcore/core/lib/utils/rafTrottle';
+import type { ScopedLayoutScheduler } from '@semcore/core/lib/utils/layoutScheduler';
 import { forkRef } from '@semcore/core/lib/utils/ref';
 import uniqueIDEnhancement from '@semcore/core/lib/utils/uniqueID';
 import { isFocusInside, hasFocusableIn } from '@semcore/core/lib/utils/use/useFocusLock';
@@ -22,7 +23,10 @@ import type {
   DataTableType,
   ColumnGroupConfig,
   ColumnItemConfig,
-  DataRowItem, ColumnsConfig, FixedColumnsConfig,
+  DataRowItem,
+  ColumnsConfig,
+  FixedColumnsConfig,
+  DataTableFixedColumnsSizes,
 } from './DataTable.types';
 import { ScrollBars } from './ScrollBars';
 import type { ISelectedRows } from '../../store/SelectableRows';
@@ -46,6 +50,8 @@ export const IS_EMPTY_DATA_ROW = Symbol('IS_EMPTY_DATA_ROW');
 export const SELECT_ALL = 'SELECT_ALL_ROWS';
 export const ROW_INDEX = Symbol('ROW_INDEX');
 export const GRID_ROW_INDEX = Symbol('GRID_ROW_INDEX');
+
+const RESIZE_END_DELAY = 50;
 
 type State<
   Data extends DataTableData,
@@ -71,6 +77,7 @@ type DefaultProps = {
 };
 
 @propsObserver(['data', 'columns'])
+@withLayoutScheduler
 class DataTableRoot<
   Data extends DataTableData,
   UniqKey extends (Data[number] extends { [ROW_GROUP]: DataTableData } ? keyof Data[number][typeof ROW_GROUP][number] : keyof Data[number]),
@@ -133,6 +140,7 @@ class DataTableRoot<
   private headerRef = React.createRef<HTMLDivElement>();
   private spinnerRef = React.createRef<HTMLDivElement>();
   private containerResizeEndTimeoutId: ReturnType<typeof setTimeout> | null = null;
+  private layoutScheduler!: ScopedLayoutScheduler;
 
   private headerShadowLeftRef = React.createRef<HTMLDivElement>();
   private headerShadowRightRef = React.createRef<HTMLDivElement>();
@@ -153,7 +161,7 @@ class DataTableRoot<
     gridTemplateAreas: [],
   };
 
-  private headerNodesMap = new Map<string, React.RefObject<HTMLDivElement>>();
+  private headerNodesMap: DataTableFixedColumnsSizes = new Map();
 
   private selectedRowsContainer: ISelectedRows<UniqKeyType>;
   private lastSelectedRowKey: UniqKeyType | undefined;
@@ -187,13 +195,9 @@ class DataTableRoot<
   componentDidMount() {
     const { headerProps, loading } = this.asProps;
     if ((headerProps?.sticky && !headerProps.h) || loading || this.hasFixedColumn) {
-      requestAnimationFrame(() => {
-        this.setState({
-          scrollOffset: this.getScrollOffsetValue(),
-        }, () => {
-          this.calculateVerticalShadow();
-          this.calculateContainerHeight();
-        });
+      this.scheduleScrollOffset(() => {
+        this.scheduleHorizontalShadow();
+        this.scheduleContainerHeight();
       });
     }
 
@@ -201,7 +205,7 @@ class DataTableRoot<
       if (!this.withAnimation) {
         document.addEventListener('scroll', this.handleDocumentScroll, { passive: true });
       } else {
-        this.calculateStickyHeaderAnimation();
+        this.scheduleStickyHeaderAnimation();
       }
     }
   }
@@ -216,13 +220,9 @@ class DataTableRoot<
       this.fixedCellsData.right.gridColumnStart = '';
 
       if (this.hasFixedColumn) {
-        this.calculateVerticalShadow();
+        this.scheduleHorizontalShadow();
       }
-      setTimeout(() => {
-        this.setState({
-          scrollOffset: this.getScrollOffsetValue(),
-        });
-      });
+      this.scheduleScrollOffset();
     }
     if (prevProps.selectedRows !== selectedRows && selectedRows !== undefined && !Array.isArray(selectedRows)) {
       this.selectedRowsContainer = selectedRows;
@@ -230,6 +230,10 @@ class DataTableRoot<
   }
 
   componentWillUnmount() {
+    if (this.containerResizeEndTimeoutId) {
+      clearTimeout(this.containerResizeEndTimeoutId);
+    }
+
     if (canUseDOM()) {
       document.removeEventListener('scroll', this.handleDocumentScroll);
     }
@@ -250,30 +254,85 @@ class DataTableRoot<
     }
   }
 
-  calculateStickyHeaderAnimation() {
-    const { headerProps } = this.asProps;
-    const scrollArea = this.scrollAreaRef.current;
-    const table = this.tableContainerRef.current;
-    if (scrollArea && table) {
-      const currentHeaderHeight = scrollArea.style.getPropertyValue('--global-header-height');
-      const newHeaderHeight = `${this.getHeaderHeight()}px`;
+  scheduleStickyHeaderAnimation() {
+    this.layoutScheduler
+      .task('sticky-header')
+      .read(() => {
+        const scrollArea = this.scrollAreaRef.current;
+        const table = this.tableContainerRef.current;
+        if (!scrollArea || !table) return this.layoutScheduler.skip();
 
-      scrollArea.style.setProperty('--global-scroll-to', `${table.offsetHeight}px`);
-      scrollArea.style.setProperty('--global-header-top', `${headerProps?.top ?? 0}px`);
-      scrollArea.style.setProperty('--global-header-height', newHeaderHeight);
+        return {
+          scrollArea,
+          tableHeight: table.offsetHeight,
+          currentHeaderHeight: scrollArea.style.getPropertyValue('--global-header-height'),
+          newHeaderHeight: `${this.getHeaderHeight()}px`,
+        };
+      })
+      .write(({ scrollArea, tableHeight, currentHeaderHeight, newHeaderHeight }) => {
+        scrollArea.style.setProperty('--global-scroll-to', `${tableHeight}px`);
+        scrollArea.style.setProperty('--global-header-top', `${this.asProps.headerProps?.top ?? 0}px`);
+        scrollArea.style.setProperty('--global-header-height', newHeaderHeight);
 
-      if (currentHeaderHeight && currentHeaderHeight !== newHeaderHeight) {
-        this.forceUpdate();
-      }
-    }
+        if (currentHeaderHeight && currentHeaderHeight !== newHeaderHeight) {
+          this.forceUpdate();
+        }
+      })
+      .schedule();
   }
 
-  calculateContainerHeight() {
-    const scrollArea = this.scrollAreaRef.current;
-    const table = this.tableContainerRef.current;
-    if (scrollArea && table) {
-      scrollArea.style.setProperty('--global-table-height', `${table.offsetHeight}px`);
-    }
+  scheduleContainerHeight() {
+    this.layoutScheduler
+      .task('container-height')
+      .read(() => {
+        const scrollArea = this.scrollAreaRef.current;
+        const table = this.tableContainerRef.current;
+        if (!scrollArea || !table) return this.layoutScheduler.skip();
+
+        return { scrollArea, tableHeight: table.offsetHeight };
+      })
+      .write(({ scrollArea, tableHeight }) => {
+        scrollArea.style.setProperty('--global-table-height', `${tableHeight}px`);
+      })
+      .schedule();
+  }
+
+  scheduleHorizontalShadow() {
+    this.layoutScheduler
+      .task('horizontal-shadow')
+      .read(() => {
+        const table = this.tableContainerRef.current;
+
+        if (!table) return this.layoutScheduler.skip();
+
+        const { scrollLeft, scrollWidth, clientWidth } = table;
+        const roundedScroll = Math.round(scrollLeft);
+        const roundedMaxScroll = Math.round(scrollWidth - clientWidth);
+
+        if (roundedMaxScroll <= 0) return '';
+        if (roundedScroll <= 0) return 'end';
+        if (roundedScroll >= roundedMaxScroll) return 'start';
+        return 'median';
+      })
+      .write((shadow) => {
+        if (this.tableRef.current) {
+          this.tableRef.current.dataset.shadow = shadow;
+        }
+        if (this.headerRef.current) {
+          this.headerRef.current.dataset.shadow = shadow;
+        }
+      })
+      .schedule();
+  }
+
+  scheduleScrollOffset(onCommit?: () => void) {
+    this.layoutScheduler
+      .task('scroll-offset')
+      .read(() => this.measureFixedColumns())
+      .write((sizes) => {
+        this.setState({ scrollOffset: this.getScrollOffsetValue(sizes) }, onCommit);
+      })
+      .schedule();
   }
 
   get withAnimation() {
@@ -456,43 +515,52 @@ class DataTableRoot<
     };
   }
 
-  handleDocumentScroll = trottle(() => {
-    const tableContainer = this.tableContainerRef.current;
-    if (!tableContainer) return;
+  handleDocumentScroll = () => {
+    this.layoutScheduler
+      .task('document-scroll')
+      .read(() => {
+        const tableContainer = this.tableContainerRef.current;
+        if (!tableContainer) return this.layoutScheduler.skip();
 
-    const tableRect = tableContainer.getBoundingClientRect();
-    const tableContainerTop = tableRect.top;
-    const { headerProps } = this.asProps;
-    const headerContainer = this.headerRef.current;
-    const top = tableContainerTop - (headerProps?.top ?? 0);
-    const headerScrollBar = headerProps?.withScrollBar
-      ? this.scrollAreaRef.current?.querySelector(`[role=scrollbar][aria-orientation=horizontal]`)
-      : undefined;
+        const { headerProps } = this.asProps;
+        const tableRect = tableContainer.getBoundingClientRect();
+        const top = tableRect.top - (headerProps?.top ?? 0);
+        const isHeaderStuck = Boolean(top) && top < 0 && Math.abs(top) <= tableContainer.clientHeight;
+        const headerHeight = isHeaderStuck ? this.getHeaderHeight() : 0;
 
-    if (top && top < 0 && Math.abs(top) <= tableContainer.clientHeight) {
-      let translate = `translateY(${Math.abs(top)}px)`;
+        let translate = `translateY(${Math.abs(top)}px)`;
+        if (isHeaderStuck && tableRect.bottom <= headerHeight) {
+          translate = `translateY(${Math.abs(top) - headerHeight - tableRect.bottom}px)`;
+        }
 
-      if (tableRect.bottom <= this.getHeaderHeight()) {
-        translate = `translateY(${Math.abs(top) - this.getHeaderHeight() - tableRect.bottom}px)`;
-      }
+        return { top, isHeaderStuck, translate };
+      })
+      .write(({ top, isHeaderStuck, translate }) => {
+        const headerContainer = this.headerRef.current;
+        const headerScrollBar = this.asProps.headerProps?.withScrollBar
+          ? this.scrollAreaRef.current?.querySelector(`[role=scrollbar][aria-orientation=horizontal]`)
+          : undefined;
 
-      if (headerContainer instanceof HTMLElement) {
-        headerContainer.style.setProperty('--global-scroll-translate', `${Math.abs(top)}px`);
-      }
+        if (isHeaderStuck) {
+          if (headerContainer instanceof HTMLElement) {
+            headerContainer.style.setProperty('--global-scroll-translate', `${Math.abs(top)}px`);
+          }
 
-      if (headerScrollBar instanceof HTMLElement) {
-        headerScrollBar.style.setProperty('transform', translate);
-      }
-    } else {
-      if (headerContainer instanceof HTMLElement) {
-        headerContainer.style.removeProperty('--global-scroll-translate');
-      }
+          if (headerScrollBar instanceof HTMLElement) {
+            headerScrollBar.style.setProperty('transform', translate);
+          }
+        } else {
+          if (headerContainer instanceof HTMLElement) {
+            headerContainer.style.removeProperty('--global-scroll-translate');
+          }
 
-      if (headerScrollBar instanceof HTMLElement) {
-        headerScrollBar.style.removeProperty('transform');
-      }
-    }
-  });
+          if (headerScrollBar instanceof HTMLElement) {
+            headerScrollBar.style.removeProperty('transform');
+          }
+        }
+      })
+      .schedule();
+  };
 
   handleCellClick = (e: React.SyntheticEvent<HTMLElement>, opt: { rowIndex: number; colIndex: number; row?: DTRow<UniqKeyType> }) => {
     if (lastInteraction.isMouse()) {
@@ -799,49 +867,24 @@ class DataTableRoot<
     }
   };
 
-  handleScroll = trottle((e) => {
+  handleScroll = (e: React.SyntheticEvent<HTMLElement>) => {
     if (this.asProps.virtualScroll) {
-      const scrollTop = e.target.scrollTop;
+      const target = e.target as HTMLElement;
 
-      if (scrollTop !== this.state.scrollTop) {
-        const scrollDirection = scrollTop > this.state.scrollTop ? 'down' : 'up';
-        this.setState({ scrollTop, scrollDirection });
-      }
+      this.layoutScheduler
+        .task('virtual-scroll')
+        .read(() => target.scrollTop)
+        .write((scrollTop) => {
+          if (scrollTop !== this.state.scrollTop) {
+            const scrollDirection = scrollTop > this.state.scrollTop ? 'down' : 'up';
+            this.setState({ scrollTop, scrollDirection });
+          }
+        })
+        .schedule();
     }
 
     if (this.hasFixedColumn || this.scrollDirection === 'both' || this.scrollDirection === 'horizontal') {
-      this.calculateVerticalShadow();
-    }
-  });
-
-  calculateVerticalShadow = () => {
-    if (!this.tableContainerRef.current) return;
-
-    const { scrollWidth, clientWidth, scrollLeft } =
-            this.tableContainerRef.current;
-    const maxScrollRight = scrollWidth - clientWidth;
-
-    const roundedScroll = Math.round(scrollLeft);
-    const roundedMaxScroll = Math.round(maxScrollRight);
-    let shadow = '';
-    // not scroll
-    if (roundedMaxScroll <= 0) {
-      // start scroll
-    } else if (roundedScroll <= 0) {
-      shadow = 'end';
-      // end scroll
-    } else if (roundedScroll >= roundedMaxScroll) {
-      shadow = 'start';
-      // median scroll
-    } else if (roundedScroll > 0) {
-      shadow = 'median';
-    }
-
-    if (this.tableRef.current) {
-      this.tableRef.current.dataset.shadow = shadow;
-    }
-    if (this.headerRef.current) {
-      this.headerRef.current.dataset.shadow = shadow;
+      this.scheduleHorizontalShadow();
     }
   };
 
@@ -940,13 +983,13 @@ class DataTableRoot<
     }
 
     this.containerResizeEndTimeoutId = setTimeout(() => {
-      this.calculateVerticalShadow();
-      this.calculateStickyHeaderAnimation();
-      this.calculateContainerHeight();
-      this.setState({
-        scrollOffset: this.getScrollOffsetValue(),
-      });
-    }, 0);
+      this.containerResizeEndTimeoutId = null;
+
+      this.scheduleHorizontalShadow();
+      this.scheduleStickyHeaderAnimation();
+      this.scheduleContainerHeight();
+      this.scheduleScrollOffset();
+    }, RESIZE_END_DELAY);
 
     this.asProps.onResize?.(entries, observer);
   };
@@ -1093,14 +1136,40 @@ class DataTableRoot<
     );
   }
 
-  private getScrollOffsetValue = (): [number, number] => {
+  private measureFixedColumns(): DataTableFixedColumnsSizes {
+    const sizes: DataTableFixedColumnsSizes = new Map();
+    const header = this.headerRef.current;
+
+    if (!header) return sizes;
+
+    for (const column of this.columns) {
+      if (!column.fixed) continue;
+
+      const node = header.querySelector(`[role="columnheader"][data-cell-name="${CSS.escape(column.name)}"]`);
+
+      if (node) {
+        const { width, height } = node.getBoundingClientRect();
+        sizes.set(column.name, { width, height });
+      }
+    }
+
+    sizes.forEach((size, name) => {
+      this.headerNodesMap.set(name, size);
+    });
+
+    return sizes;
+  }
+
+  private getScrollOffsetValue = (sizes?: DataTableFixedColumnsSizes): [number, number] => {
     if (!this.headerRef.current) {
       return [0, 0];
     }
 
     const offsets = this.columns.reduce(
       (acc, column) => {
-        const { width, height } = this.headerNodesMap.get(column.name)?.current?.getBoundingClientRect() ?? { width: 0, height: 0 };
+        const { width, height } = sizes?.get(column.name) ??
+          this.headerNodesMap.get(column.name) ??
+          { width: 0, height: 0 };
 
         if (column.fixed === 'left') {
           acc[0] += width;

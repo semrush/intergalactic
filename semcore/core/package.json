@@ -290,6 +290,16 @@
       "types": "./lib/decorators/propsObserver.d.ts",
       "import": "./lib/decorators/propsObserver.mjs",
       "require": "./lib/decorators/propsObserver.js"
+    },
+    "./lib/decorators/withLayoutScheduler": {
+      "types": "./lib/decorators/withLayoutScheduler.d.ts",
+      "import": "./lib/decorators/withLayoutScheduler.mjs",
+      "require": "./lib/decorators/withLayoutScheduler.js"
+    },
+    "./lib/utils/layoutScheduler": {
+      "types": "./lib/utils/layoutScheduler.d.ts",
+      "import": "./lib/utils/layoutScheduler.mjs",
+      "require": "./lib/utils/layoutScheduler.js"
     }
   },
   "dependencies": {
