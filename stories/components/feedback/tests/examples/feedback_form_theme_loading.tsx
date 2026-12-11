@@ -18,8 +18,8 @@ const validate = {
       }
       return acc;
     }, 0);
-    if ([...value].length - numberSpaces < 10) {
-      return 'Your feedback must contain at least 10 characters.';
+    if ([...value].length - numberSpaces < 10 || splitText.length <= 2) {
+      return 'Your feedback must contain at least 3 words (10 characters).';
     }
   },
   email: (value = '') => {
@@ -38,7 +38,7 @@ type FeedbackFormValidate = {
 const builtInValidate = (FeedbackForm as typeof FeedbackForm & { validate: FeedbackFormValidate }).validate;
 
 const libraryValidate = {
-  description: builtInValidate.description('Your feedback must contain at least 10 characters.'),
+  description: builtInValidate.description('Your feedback must contain at least 3 words (10 characters).'),
   email: builtInValidate.email('Please enter valid email.\t'),
 };
 

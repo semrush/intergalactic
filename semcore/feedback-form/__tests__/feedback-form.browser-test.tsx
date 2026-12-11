@@ -82,7 +82,7 @@ test.describe(`${TAG.VISUAL}`, () => {
       await expect(locators.button(page, 1)).toBeFocused();
       await page.keyboard.press('Enter');
       await expect(locators.inputs(page).first()).toBeFocused();
-      await page.getByRole('tooltip', { name: 'Your feedback must contain at least 10 characters.' }).waitFor({ state: 'visible' });
+      await page.getByRole('tooltip', { name: 'Your feedback must contain at least 3 words (10 characters).' }).waitFor({ state: 'visible' });
       await expect(page).toHaveScreenshot();
 
       await locators.inputs(page, 0).fill('Your feedback must contain at least 10 characters. our feedback must contain at least 10 characters');
@@ -239,7 +239,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
       await page.keyboard.press('Space');
       await expect(locators.inputs(page, 0)).toBeFocused();
 
-      await page.getByRole('tooltip', { name: 'Your feedback must contain at least 10 characters.' }).waitFor({ state: 'visible' });
+      await page.getByRole('tooltip', { name: 'Your feedback must contain at least 3 words (10 characters).' }).waitFor({ state: 'visible' });
       await expect(locators.inputs(page, 0)).toBeFocused();
       await expectInputsInvalid(page);
 
@@ -316,7 +316,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
       await expect(locators.button(page, 1)).toBeFocused();
 
       await page.keyboard.press('Enter');
-      await page.getByRole('tooltip', { name: 'Your feedback must contain at least 10 characters.' }).waitFor({ state: 'visible' });
+      await page.getByRole('tooltip', { name: 'Your feedback must contain at least 3 words (10 characters).' }).waitFor({ state: 'visible' });
       await expect(locators.inputs(page, 0)).toBeFocused();
       await expect(locators.inputs(page, 0)).toHaveAttribute('aria-invalid', 'true');
       await expect(locators.inputs(page, 0)).toHaveAttribute('aria-describedby');
@@ -376,7 +376,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
       await locators.feedbackForm(page).waitFor({ state: 'visible' });
       await expect(submit).toHaveAttribute('type', 'submit');
       await submit.click();
-      await page.getByRole('tooltip', { name: 'Your feedback must contain at least 10 characters.' }).waitFor({ state: 'visible' });
+      await page.getByRole('tooltip', { name: 'Your feedback must contain at least 3 words (10 characters).' }).waitFor({ state: 'visible' });
       await expect(locators.inputs(page, 0)).toBeFocused();
       await expectInputsInvalid(page);
     });
