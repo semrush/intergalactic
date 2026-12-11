@@ -27,6 +27,7 @@ import {
   // @ts-expect-error src/index.js has no declarations, and DATA_TYPE/FORECAST/HIGHLIGHT_DOT are missing from src/types
 } from '../src';
 import { PlotA11yView } from '../src/a11y/PlotA11yView';
+import type { VennChartProps } from '../src/component/Chart/VennChart.type';
 import { calculateBubbleDomain, getBubbleChartValueScale, getIndexFromData } from '../src/utils';
 import { TextMeasurer } from '../src/utils/TextMeasurer';
 
@@ -1502,6 +1503,96 @@ describe('Chart.Venn', () => {
     expect(circles.length).toBe(Object.keys(ChartOptions.venn.legendMap).length);
 
     await userEvent.click(circles[0]);
+  });
+
+  describe('layout props', () => {
+    const uniqIndex = Object.keys(ChartOptions.venn.legendMap).indexOf('U');
+    // venn.js layout differs between runs by ~1e-6, so positions are compared to 0.01px.
+    const round = (value: number) => Math.round(value * 100) / 100;
+
+    const renderVenn = (
+      props: Partial<Pick<VennChartProps, 'data' | 'legendProps' | 'minRadius' | 'orientation' | 'orientationOrder'>> = {},
+    ) => {
+      const { container, unmount } = render(
+        <Chart.Venn
+          data={ChartOptions.venn.data}
+          plotWidth={width}
+          plotHeight={height}
+          legendProps={{ legendMap: ChartOptions.venn.legendMap }}
+          aria-label='Venn chart'
+          {...props}
+        />,
+      );
+      const circles = queryAllByAttribute('data-ui-name', container, 'Venn.Circle').map((circle) => ({
+        cx: round(Number(circle.getAttribute('cx'))),
+        cy: round(Number(circle.getAttribute('cy'))),
+        r: round(Number(circle.getAttribute('r'))),
+      }));
+      unmount();
+      expect(circles.length, 'no Venn.Circle rendered').toBeGreaterThan(0);
+      return circles;
+    };
+
+    test('Verify minRadius above the natural radius enlarges the small set', () => {
+      const natural = renderVenn({ minRadius: 0 })[uniqIndex].r;
+      const minRadius = Math.ceil(natural) + 20;
+
+      const circles = renderVenn({ minRadius });
+
+      expect(circles[uniqIndex].r).toBe(minRadius);
+    });
+
+    test('Verify minRadius below the natural radius keeps it', () => {
+      const natural = renderVenn({ minRadius: 0 })[uniqIndex].r;
+
+      const circles = renderVenn({ minRadius: natural - 1 });
+
+      expect(natural).toBeGreaterThan(1);
+      expect(circles[uniqIndex].r).toBe(natural);
+    });
+
+    test('Verify minRadius does not change large sets', () => {
+      const natural = renderVenn({ minRadius: 0 });
+      const smallSetRadius = natural[uniqIndex].r;
+
+      const circles = renderVenn({ minRadius: Math.ceil(smallSetRadius) + 20 });
+
+      circles.forEach((circle, index) => {
+        if (index !== uniqIndex) expect(circle.r).toBe(natural[index].r);
+      });
+    });
+
+    test('Verify set with zero size is not drawn even with minRadius', () => {
+      const legendMap = { ...ChartOptions.venn.legendMap, Z: { label: 'Zero' } };
+
+      const circles = renderVenn({
+        data: { ...ChartOptions.venn.data, Z: 0 },
+        legendProps: { legendMap },
+        minRadius: 30,
+      });
+
+      expect(circles.length).toBe(Object.keys(ChartOptions.venn.legendMap).length);
+    });
+
+    test('Verify layout is stable for the same props', () => {
+      expect(renderVenn()).toEqual(renderVenn());
+    });
+
+    test('Verify orientationOrder changes the layout', () => {
+      const byDefault = renderVenn();
+
+      const reversed = renderVenn({ orientationOrder: (c1, c2) => c1.radius - c2.radius });
+
+      expect(reversed).not.toEqual(byDefault);
+    });
+
+    test('Verify orientation changes the layout', () => {
+      const byDefault = renderVenn();
+
+      const rotated = renderVenn({ orientation: Math.PI });
+
+      expect(rotated).not.toEqual(byDefault);
+    });
   });
 });
 

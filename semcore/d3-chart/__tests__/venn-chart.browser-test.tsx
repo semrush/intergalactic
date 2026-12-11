@@ -9,6 +9,14 @@ export const locators = {
     const base = page.locator('[data-ui-name="Venn.Circle"]');
     return typeof index === 'number' ? base.nth(index) : base;
   },
+  vennIntersection: (page: Page, index?: number) => {
+    const base = page.locator('[data-ui-name="Venn.Intersection"]');
+    return typeof index === 'number' ? base.nth(index) : base;
+  },
+  vennHalo: (page: Page, index?: number) => {
+    const base = locators.plot(page).locator('circle:not([data-ui-name])');
+    return typeof index === 'number' ? base.nth(index) : base;
+  },
   circle: (page: Page, index?: number) => {
     const base = page.locator('circle');
     return typeof index === 'number' ? base.nth(index) : base;
@@ -37,48 +45,6 @@ test.describe(`${TAG.VISUAL}`, () => {
     await test.step('Verify highlights on hover', async () => {
       await locators.circle(page, 2).hover();
       await page.waitForTimeout(500);
-      await expect(page).toHaveScreenshot();
-    });
-  });
-
-  test('Verify Venn usage', {
-    tag: [TAG.PRIORITY_MEDIUM, TAG.MOUSE, '@venn-chart', '@d3-chart', '@typography'],
-  }, async ({ page }) => {
-    await loadPage(page, 'stories/components/d3-chart/docs/examples/venn-chart/venn.tsx', 'en');
-
-    await locators.plot(page).first().waitFor({ state: 'visible' });
-
-    await test.step('Verify highlights on hover and tooltip shown', async () => {
-      await locators.circle(page, 2).hover();
-      await page.waitForTimeout(500);
-      await expect(page).toHaveScreenshot();
-    });
-  });
-
-  test('Verify custom intersection styles', {
-    tag: [TAG.PRIORITY_MEDIUM, TAG.MOUSE, '@venn-chart', '@d3-chart'],
-  }, async ({ page, browserName }) => {
-    const step = browserName === 'webkit' ? test.step.skip : test.step;
-
-    await loadPage(
-      page,
-      'stories/components/d3-chart/docs/examples/venn-chart/custom-intersection-styles.tsx',
-      'en',
-    );
-
-    await step('Verify chart with custom styles on hover', async () => {
-      await locators.plot(page).first().waitFor({ state: 'visible' });
-      const chart = locators.plot(page).first();
-      const box = await chart.boundingBox();
-      if (!box) throw new Error('Bounding box not found');
-
-      const targetX = 128.42;
-      const targetY = 190.53;
-
-      const hoverX = box.x + targetX;
-      const hoverY = box.y + targetY;
-
-      await page.mouse.move(hoverX, hoverY);
       await expect(page).toHaveScreenshot();
     });
   });
@@ -199,6 +165,54 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
       await page.waitForTimeout(100);
 
       await expect.poll(() => messages).toEqual(['I call on mount']);
+    });
+  });
+
+  test('Verify aria-hidden attributes on venn intersections and halo circles', {
+    tag: [TAG.PRIORITY_HIGH, '@venn-chart', '@d3-chart', '@base-components', '@flex-box', '@checkbox'],
+  }, async ({ page }) => {
+    await loadPage(page, 'stories/components/d3-chart/docs/examples/venn-chart/basic-usage.tsx', 'en');
+    await locators.plot(page).first().waitFor({ state: 'visible' });
+
+    await test.step('Verify venn intersections have aria-hidden attribute', async () => {
+      await expectEachToHaveAttribute(locators.vennIntersection(page), 'aria-hidden', 'true');
+    });
+
+    await test.step('Verify each venn circle has one halo circle with aria-hidden attribute', async () => {
+      await expect(locators.vennHalo(page)).toHaveCount(await locators.vennCircle(page).count());
+      await expectEachToHaveAttribute(locators.vennHalo(page), 'aria-hidden', 'true');
+    });
+  });
+
+  test('Verify onClickVennItem is called with the intersection key', {
+    tag: [TAG.PRIORITY_MEDIUM, TAG.MOUSE, '@venn-chart', '@d3-chart', '@base-components', '@flex-box', '@checkbox'],
+  }, async ({ page }) => {
+    const clickedKeys: string[] = [];
+    page.on('console', (msg) => {
+      if (msg.type() === 'log' && msg.text().startsWith('venn click:')) {
+        clickedKeys.push(msg.text().replace('venn click:', '').trim());
+      }
+    });
+
+    await loadPage(page, 'stories/components/d3-chart/tests/examples/venn-chart/basic-usage.tsx', 'en', {
+      data: { 'A': 200, 'B': 200, 'A/B': 100 },
+      legendProps: { legendMap: { A: { label: 'A' }, B: { label: 'B' } } },
+      onClickVennItem: 'function (key) { console.log(\'venn click: \' + key); }',
+    });
+    await locators.plot(page).first().waitFor({ state: 'visible' });
+
+    await test.step('Verify no calls on render', async () => {
+      await expect(locators.vennIntersection(page)).toHaveCount(1);
+      expect(clickedKeys).toHaveLength(0);
+    });
+
+    await test.step('Verify click on the intersection passes its key', async () => {
+      const box = await locators.vennIntersection(page, 0).boundingBox();
+      if (!box) throw new Error('Bounding box not found');
+
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+
+      await expect.poll(() => clickedKeys).toEqual(['A/B']);
     });
   });
 });

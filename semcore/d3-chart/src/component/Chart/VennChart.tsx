@@ -22,13 +22,16 @@ class VennChartComponent extends AbstractChart<
 > {
   static displayName = 'Chart.Venn';
 
-  static defaultProps = {
+  static defaultProps: VennChartDefaultProps = {
     direction: 'row-reverse',
     alignItems: 'flex-start',
     marginY: 0,
     marginX: 0,
     locale: 'en',
-  } as const;
+    orientation: Math.PI / 2,
+    orientationOrder: (c1, c2) => c2.radius - c1.radius,
+    minRadius: 6,
+  };
 
   static enhance = [i18nEnhance(localizedMessages)] as const;
 
@@ -71,7 +74,7 @@ class VennChartComponent extends AbstractChart<
   }
 
   renderChart() {
-    const { data, onClickVennItem } = this.asProps;
+    const { onClickVennItem, orientation, orientationOrder, minRadius } = this.asProps;
     const { dataDefinitions, highlightedItem } = this.state;
 
     const checkedLegendItems = dataDefinitions.filter((item) => item.checked);
@@ -84,7 +87,7 @@ class VennChartComponent extends AbstractChart<
       {},
     );
 
-    const intersections = Object.keys(data).reduce<string[]>((result, dataKey) => {
+    const intersections = Object.keys(this.data).reduce<string[]>((result, dataKey) => {
       const isIntersection = /\//.test(dataKey);
 
       if (isIntersection) {
@@ -95,8 +98,12 @@ class VennChartComponent extends AbstractChart<
     }, []);
 
     return (
-      <Venn onClick={onClickVennItem}>
+      <Venn onClick={onClickVennItem} orientation={orientation} orientationOrder={orientationOrder} minRadius={minRadius}>
         {checkedLegendItems.map((item, index) => {
+          if (this.data[item.id] === undefined) {
+            return null;
+          }
+
           return (
             <Venn.Circle
               key={item.id}
@@ -112,7 +119,7 @@ class VennChartComponent extends AbstractChart<
           const intersectionKeys = intersectionKey.split('/');
 
           const hasDisabledItems = intersectionKeys.some((key) => {
-            return checkedLegendItemsMap[key] === undefined;
+            return checkedLegendItemsMap[key] === undefined || this.data[key] === undefined;
           });
 
           if (hasDisabledItems) {
@@ -127,6 +134,7 @@ class VennChartComponent extends AbstractChart<
 
           return <Venn.Intersection key={intersectionKey} dataKey={intersectionKey} name={name} />;
         })}
+
       </Venn>
     );
   }

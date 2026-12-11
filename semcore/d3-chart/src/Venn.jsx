@@ -6,8 +6,9 @@ import uniqueIDEnhancement from '@semcore/core/lib/utils/uniqueID';
 import { venn, normalizeSolution, scaleSolution, intersectionAreaPath } from '@upsetjs/venn.js';
 import React from 'react';
 
+import { SvgElement } from './component/SvgElement';
 import createElement from './createElement';
-import { PatternFill } from './Pattern';
+import { ForecastGradient, PatternFill, StrokeMask } from './Pattern';
 import style from './style/venn.shadow.css';
 import Tooltip from './Tooltip';
 import { getChartDefaultColorName } from './utils';
@@ -42,10 +43,22 @@ class VennRoot extends Component {
   getVennData() {
     const { data, orientation, orientationOrder, size } = this.asProps;
     const [width, height] = size;
-    const vennData = Object.entries(data).map(([dataKey, size]) => ({
-      sets: dataKey.split('/'),
-      size,
-    }));
+    const vennData = Object.entries(data).map(([dataKey, size]) => {
+      const intersectionKeys = dataKey.split('/');
+
+      const hasRemovedParts = intersectionKeys.some((key) => {
+        return data[key] === undefined;
+      });
+
+      if (hasRemovedParts) {
+        return null;
+      }
+
+      return {
+        sets: intersectionKeys,
+        size,
+      };
+    }).filter(Boolean);
     return scaleSolution(
       normalizeSolution(venn(vennData), orientation, orientationOrder),
       width,
@@ -86,7 +99,7 @@ class VennRoot extends Component {
     };
   }
 
-  getIntersectionProps(props) {
+  getIntersectionProps(props, index) {
     const { duration, transparent } = this.asProps;
     const dataKeys = props.dataKey.split('/');
     const tooltipProps = {
@@ -100,6 +113,7 @@ class VennRoot extends Component {
     return {
       duration,
       delay: duration,
+      uid: `${this.asProps.uid}-${index}`,
       data: Object.values(this.vennData).filter((d) => dataKeys.includes(d.setid)),
       originalData: this.asProps.data[props.dataKey],
       onMouseMove: this.bindHandlerTooltip(true, props, tooltipProps),
@@ -130,6 +144,7 @@ class VennRoot extends Component {
     const Element = this.Element;
     this.asProps.dataHintsHandler.establishDataType('values-set');
     this.vennData = this.getVennData();
+
     return (
       <Element
         aria-hidden
@@ -160,24 +175,48 @@ function Circle({
 }) {
   dataHintsHandler.describeValueEntity(dataKey, name);
 
+  const SGradient = SvgElement;
+
   const radius = data.radius < minRadius ? minRadius : data.radius;
   if (data.radius === 0) return null;
+
+  const colorValue = resolveColor(color);
+  const radialGradientId = `${uid}_radial-gradient`;
 
   return (
     <>
       {sstyled(styles)(
-        <SCircle
-          aria-hidden
-          render='circle'
-          color={resolveColor(color)}
-          pattern={patterns ? `url(#${uid}-pattern)` : undefined}
-          cx={data.x}
-          cy={data.y}
-          r={radius}
-          transparent={transparent}
-          use:duration={`${duration}ms`}
-          onClickCapture={callAllEventHandlers(onClickCircleRoot, onClick)}
-        />,
+        <>
+          <defs>
+            <SGradient tag='radialGradient' id={radialGradientId} cx='50%' cy='50%' r='50%'>
+              <stop offset='0%' stopColor='#fff' />
+              <stop offset='100%' stopColor={colorValue} />
+            </SGradient>
+          </defs>
+          <circle
+            aria-hidden
+            pointerEvents='none'
+            cx={data.x}
+            cy={data.y}
+            r={radius + 1}
+            fill='none'
+            stroke='#fff'
+            strokeWidth={2}
+          />
+          <SCircle
+            aria-hidden
+            render='circle'
+            color={colorValue}
+            pattern={patterns ? `url(#${uid}-pattern)` : `url(#${radialGradientId})`}
+            withPatterns={Boolean(patterns)}
+            cx={data.x}
+            cy={data.y}
+            r={radius}
+            transparent={transparent}
+            use:duration={`${duration}ms`}
+            onClickCapture={callAllEventHandlers(onClickCircleRoot, onClick)}
+          />
+        </>,
       )}
       {patterns && (
         <PatternFill
@@ -202,6 +241,9 @@ function Intersection(props) {
     transparent,
     onClick,
     onClickIntersectionRoot,
+    uid,
+    color,
+    resolveColor,
   } = props;
   dataHintsHandler.describeValueEntity(dataKey, name);
 
@@ -211,14 +253,23 @@ function Intersection(props) {
     }),
     [props],
   );
+
+  const colorValue = resolveColor(color);
+
   return sstyled(styles)(
-    <SIntersection
-      aria-hidden
-      render={renderIntersection}
-      d={intersectionAreaPath(data)}
-      transparent={transparent}
-      onClickCapture={callAllEventHandlers(onClickIntersectionRoot, onClick)}
-    />,
+    <>
+      <SIntersection
+        aria-hidden
+        render={renderIntersection}
+        d={intersectionAreaPath(data)}
+        transparent={transparent}
+        onClickCapture={callAllEventHandlers(onClickIntersectionRoot, onClick)}
+        pattern={`url(#${uid}-forecast-gradient)`}
+        mask={`url(#${uid}-forecast-mask)`}
+      />
+      <ForecastGradient id={`${uid}-forecast-gradient`} color={colorValue} />
+      <StrokeMask id={`${uid}-forecast-mask`} color={colorValue} />
+    </>,
   );
 }
 
