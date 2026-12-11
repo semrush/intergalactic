@@ -43,10 +43,22 @@ class VennRoot extends Component {
   getVennData() {
     const { data, orientation, orientationOrder, size } = this.asProps;
     const [width, height] = size;
-    const vennData = Object.entries(data).map(([dataKey, size]) => ({
-      sets: dataKey.split('/'),
-      size,
-    }));
+    const vennData = Object.entries(data).map(([dataKey, size]) => {
+      const intersectionKeys = dataKey.split('/');
+
+      const hasRemovedParts = intersectionKeys.some((key) => {
+        return data[key] === undefined;
+      });
+
+      if (hasRemovedParts) {
+        return null;
+      }
+
+      return {
+        sets: intersectionKeys,
+        size,
+      };
+    }).filter(Boolean);
     return scaleSolution(
       normalizeSolution(venn(vennData), orientation, orientationOrder),
       width,
@@ -131,6 +143,7 @@ class VennRoot extends Component {
     const Element = this.Element;
     this.asProps.dataHintsHandler.establishDataType('values-set');
     this.vennData = this.getVennData();
+
     return (
       <Element
         aria-hidden

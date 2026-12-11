@@ -74,7 +74,7 @@ class VennChartComponent extends AbstractChart<
   }
 
   renderChart() {
-    const { data, onClickVennItem, orientation, orientationOrder, minRadius } = this.asProps;
+    const { onClickVennItem, orientation, orientationOrder, minRadius } = this.asProps;
     const { dataDefinitions, highlightedItem } = this.state;
 
     const checkedLegendItems = dataDefinitions.filter((item) => item.checked);
@@ -87,7 +87,7 @@ class VennChartComponent extends AbstractChart<
       {},
     );
 
-    const intersections = Object.keys(data).reduce<string[]>((result, dataKey) => {
+    const intersections = Object.keys(this.data).reduce<string[]>((result, dataKey) => {
       const isIntersection = /\//.test(dataKey);
 
       if (isIntersection) {
@@ -100,6 +100,10 @@ class VennChartComponent extends AbstractChart<
     return (
       <Venn onClick={onClickVennItem} orientation={orientation} orientationOrder={orientationOrder} minRadius={minRadius}>
         {checkedLegendItems.map((item, index) => {
+          if (this.data[item.id] === undefined) {
+            return null;
+          }
+
           return (
             <Venn.Circle
               key={item.id}
@@ -115,7 +119,7 @@ class VennChartComponent extends AbstractChart<
           const intersectionKeys = intersectionKey.split('/');
 
           const hasDisabledItems = intersectionKeys.some((key) => {
-            return checkedLegendItemsMap[key] === undefined;
+            return checkedLegendItemsMap[key] === undefined || this.data[key] === undefined;
           });
 
           if (hasDisabledItems) {
