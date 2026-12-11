@@ -21,6 +21,9 @@ When the link that triggers the feedback form is placed in the [ProductHead](/co
 - Textarea for feedback.
 - Buttons for submitting and cancelling the entered message.
 - Information on GDPR is obligatory only for European users. Show the following text before the submitting buttons: "We will only use this email to respond to you on your feedback". Don’t forget the link to the Privacy Policy at the end of this text.
+<!-- vale DevDocs.Please = NO -->
+- Message about the alternative way to send feedback with the link to the common support form page: "Need help? Contact us".
+<!-- vale DevDocs.Please = YES -->
 
 ![](static/default.png)
 
@@ -28,8 +31,6 @@ When the link that triggers the feedback form is placed in the [ProductHead](/co
 
 <!-- vale DevDocs.Please = NO -->
 - `reply-to` input. The input may be made obligatory for submitting.
-- Checkbox "I need help, please contact me".
-- Message about the alternative way to send feedback with the `mailto` link: "You can also send us an email at comand_name@semrush.com".
 <!-- vale DevDocs.Please = YES -->
 
 ![](static/options.png)
@@ -60,23 +61,14 @@ Label this textarea with the text: "Tell us your suggestion or report an issue".
 
 ![](static/scroll.png)
 
-### Checkbox's behavior
-
-If the user checked the checkbox "I need help...", the message should be automatically sent either to the product team, and to the Customer Success team, so they could help the user.
-
-<!-- vale DevDocs.Please = NO -->
-Label for this checkbox: "I need help, please contact me".
-<!-- vale DevDocs.Please = YES -->
-
 ### Button's behavior
 
-- The form's trigger should get the `active` state if the form is opened.
 - After validation of the inputs and submitting the message, show message: "Thank you for your feedback!". After `2500ms` the form smoothly closes with a fade of `500ms`.
 - After clicking the `Cancel` button the form closes.
 
 ### Message submitting
 
-To show loading state after submitting the form, wrap the form into the [SpinContainer](/components/spin-container/spin-container) with the [XL size Spin](/components/spin/spin).
+To show loading state after submitting the form, wrap the form into the [SpinContainer](/components/spin-container/spin-container).
 
 ![](static/loading.png)
 
@@ -117,11 +109,10 @@ Message text for the tooltip: "Your feedback must contain at least 3 words (10 c
 
 ### Backend error
 
-- If an error occurred after submitting the form, show the message instead of the message with `mailto` link under the submitting button.
-- If `mailto` link already exists, change its color into red and replace the message text.
+If an error occurred after submitting the form, show the following message under the submitting button:
 
 <!-- vale DevDocs.Please = NO -->
-Message text for this case: "Your message hasn’t been sent. Please try again or contact us at at {mail address}".
+"Your message hasn’t been sent. Please try again or contact us".
 <!-- vale DevDocs.Please = YES -->
 
 ![](static/error.png)

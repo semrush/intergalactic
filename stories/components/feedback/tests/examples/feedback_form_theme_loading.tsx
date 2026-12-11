@@ -18,8 +18,8 @@ const validate = {
       }
       return acc;
     }, 0);
-    if ([...value].length - numberSpaces < 10) {
-      return 'Your feedback must contain at least 10 characters.';
+    if ([...value].length - numberSpaces < 10 || splitText.length <= 2) {
+      return 'Your feedback must contain at least 3 words (10 characters).';
     }
   },
   email: (value = '') => {
@@ -30,13 +30,35 @@ const validate = {
   },
 };
 
+// `static validate` exists at runtime but is missing from NSFeedbackForm.Component
+type FeedbackFormValidate = {
+  description: (error: string) => (value?: string) => string | undefined;
+  email: (error: string) => (value?: string) => string | undefined;
+};
+const builtInValidate = (FeedbackForm as typeof FeedbackForm & { validate: FeedbackFormValidate }).validate;
+
+const libraryValidate = {
+  description: builtInValidate.description('Your feedback must contain at least 3 words (10 characters).'),
+  email: builtInValidate.email('Please enter valid email.\t'),
+};
+
+type ExampleProps = {
+  libraryValidation: boolean;
+  submitStatus: 'success' | 'failed';
+};
+
+export const defaultFeedbackFormProps: ExampleProps = {
+  libraryValidation: false,
+  submitStatus: 'success',
+};
+
 type FeedbackProps = {
   status: string;
   onSubmit: (data: any) => void;
   onCancel: () => void;
   onChange: (event: any, trigger: string) => void;
   value: { description: string; email: string };
-
+  libraryValidation: boolean;
 };
 
 class Feedback extends React.PureComponent<FeedbackProps> {
@@ -61,7 +83,8 @@ class Feedback extends React.PureComponent<FeedbackProps> {
   };
 
   render() {
-    const { status, onSubmit, onCancel, value } = this.props;
+    const { status, onSubmit, onCancel, value, libraryValidation } = this.props;
+    const validators = libraryValidation ? libraryValidate : validate;
 
     if (status === 'success') {
       return (
@@ -83,7 +106,7 @@ class Feedback extends React.PureComponent<FeedbackProps> {
             </Text>
             <FeedbackForm.Item
               name='description'
-              validate={validate.description}
+              validate={validators.description}
               initialValue=''
               placement='left-start'
               flip={{
@@ -108,7 +131,7 @@ class Feedback extends React.PureComponent<FeedbackProps> {
             </Text>
             <FeedbackForm.Item
               name='email'
-              validate={validate.email}
+              validate={validators.email}
               initialValue=''
               validateOnBlur={value.email === '' ? false : true}
             >
@@ -150,17 +173,28 @@ class Feedback extends React.PureComponent<FeedbackProps> {
             </>
           )}
         />
-        <FeedbackForm.Notice hidden={status !== 'failed'} theme='danger' text='Your message has not been sent.' />
+        <FeedbackForm.Notice
+          hidden={status !== 'failed'}
+          theme='danger'
+          text={(
+            <>
+              Your message has not been sent. Please try again or
+              {' '}
+              <Link href='https://www.semrush.com/company/contacts/'>contact us</Link>
+              .
+            </>
+          )}
+        />
       </FeedbackForm>
     );
   }
 }
 
-class FeedbackLink extends React.PureComponent {
+class FeedbackLink extends React.PureComponent<ExampleProps> {
   state = { status: 'default', value: { description: '', email: '' } };
   timeout: any;
   onSubmit = () => {
-    this.requestServer('success', 1000);
+    this.requestServer(this.props.submitStatus, 1000);
     this.setState({ status: 'loading' });
   };
 
@@ -195,6 +229,7 @@ class FeedbackLink extends React.PureComponent {
               onSubmit={() => this.onSubmit()}
               value={value}
               onChange={this.onChange}
+              libraryValidation={this.props.libraryValidation}
             />
           )}
         </Dropdown.Popper>
@@ -203,8 +238,10 @@ class FeedbackLink extends React.PureComponent {
   }
 }
 
-const Demo = () => {
-  return <FeedbackLink />;
+const Demo = (props: ExampleProps) => {
+  return <FeedbackLink {...props} />;
 };
+
+Demo.defaultProps = defaultFeedbackFormProps;
 
 export default Demo;
