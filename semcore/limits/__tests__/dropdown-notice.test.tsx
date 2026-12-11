@@ -3,7 +3,7 @@ import { cleanup, render } from '@semcore/testing-utils/testing-library';
 import { afterEach, beforeEach, describe, expect, test, vi } from '@semcore/testing-utils/vitest';
 import React from 'react';
 
-import { ignoreMissingTranslations } from './helpers';
+import { expectOnlyDisabledCtaIsBlocked, ignoreMissingTranslations } from './helpers';
 import { LimitsDropdownNotice } from '../src';
 
 const noticeProps = {
@@ -83,6 +83,10 @@ describe('LimitsDropdownNotice', () => {
       expect(queryByText('Cancel anytime') !== null).toBe(trustLine !== undefined);
       expect(queryByRole('button', { name: 'Cancellation details' }) !== null).toBe(typeof trustLine === 'object');
     });
+  });
+
+  test('Verify only the CTA with disabled is disabled and does not call its action', () => {
+    expectOnlyDisabledCtaIsBlocked((primaryCta, secondaryCta) => render(<LimitsDropdownNotice {...noticeProps} primaryCta={primaryCta} secondaryCta={secondaryCta} />));
   });
 
   test('Verify title prop does not become a native tooltip on the root', () => {

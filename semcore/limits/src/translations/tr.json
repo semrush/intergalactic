@@ -1,3 +1,19 @@
 {
-  "of": "-den"
+  "of": "/",
+  "used": "kullanıldı",
+  "cancelAnytime": "İstediğiniz zaman iptal edin",
+  "cancelAnytimeDetails": "İptal detayları",
+  "back": "Geri",
+  "seamlessPurchaseNotice.title": "Bugünün ücreti: {price} (vergi dahil)",
+  "seamlessPurchaseNotice.description": "Düğmeye tıklayarak {price} karşılığında aboneliğinize {name} eklemeyi kabul edersiniz.",
+  "seamlessPurchaseNotice.showDetails:aria-labels": "Bugünkü ücret nasıl hesaplanıyor?",
+  "seamlessPurchaseNotice.descriptionDetails": "Ücret, geçerli tarih ile bir sonraki fatura tarihiniz arasındaki süreye dayanmaktadır.",
+  "seamlessPurchaseNotice.descriptionDetailsAboutPrice": "Tüm fiyatlar ABD doları cinsindendir ve <a>vergi</a> içerir.",
+  "seamlessPurchaseNotice.processingState.title": "Ödemeniz işleniyor...",
+  "seamlessPurchaseNotice.processingState.description": "Bu işlemin tamamlanması genellikle <b>15-45 saniye</b> sürer. Lütfen bu süre dolmadan pencereyi kapatmayın.",
+  "seamlessPurchaseNotice.successModal.gotIdButton": "Anladım",
+  "seamlessPurchaseNotice.errorModal.title": "Bir şeyler ters gitti",
+  "seamlessPurchaseNotice.errorModal.description": "Lütfen daha sonra tekrar deneyin. Sorun devam ederse bize ulaşın.",
+  "seamlessPurchaseNotice.errorModal.tryAgainButton": "Tekrar dene",
+  "seamlessPurchaseNotice.errorModal.contactSupportLink": "Destek ile iletişime geç"
 }

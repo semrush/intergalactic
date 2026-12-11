@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render } from '@semcore/testing-utils/testing-libra
 import { afterEach, beforeEach, describe, expect, test, vi } from '@semcore/testing-utils/vitest';
 import React from 'react';
 
-import { ignoreMissingTranslations } from './helpers';
+import { expectOnlyDisabledCtaIsBlocked, ignoreMissingTranslations } from './helpers';
 import { LimitsOverlay } from '../src';
 
 const features = [
@@ -149,6 +149,10 @@ describe('LimitsOverlay', () => {
     expect(cta).toHaveAttribute('data-ui-name', 'Button');
   });
 
+  test('Verify only the CTA with disabled is disabled and does not call its action', () => {
+    expectOnlyDisabledCtaIsBlocked((primaryCta, secondaryCta) => render(<LimitsOverlay {...overlayProps} features={features} primaryCta={primaryCta} secondaryCta={secondaryCta} />));
+  });
+
   test('Verify footer and card CTAs call their own actions', () => {
     const primary = vi.fn();
     const secondary = vi.fn();
@@ -175,6 +179,36 @@ describe('LimitsOverlay', () => {
     fireEvent.click(cards.getByText('Get Guru'));
     expect(guru).toHaveBeenCalledTimes(1);
     expect(basic).not.toHaveBeenCalled();
+  });
+
+  test('Verify a card CTA with disabled is disabled and does not call its action', () => {
+    const basic = vi.fn();
+    const guru = vi.fn();
+    const { getByRole } = render(
+      <LimitsOverlay
+        title='Title'
+        description='Description'
+        cards={[{ ...basicCard, cta: { text: 'Get Basic', action: basic, disabled: true } }, { ...guruCard, cta: { text: 'Get Guru', action: guru } }]}
+      />,
+    );
+
+    expect(getByRole('button', { name: 'Get Basic' })).toHaveProperty('disabled', true);
+    expect(getByRole('button', { name: 'Get Guru' })).toHaveProperty('disabled', false);
+    fireEvent.click(getByRole('button', { name: 'Get Basic' }));
+    fireEvent.click(getByRole('button', { name: 'Get Guru' }));
+    expect(basic).not.toHaveBeenCalled();
+    expect(guru).toHaveBeenCalledTimes(1);
+  });
+
+  (['link', 'button'] as const).forEach((viewType) => {
+    test.fails(`Verify a CTA with href, viewType=${viewType} and disabled is marked as disabled`, () => {
+      const { getByText } = render(
+        <LimitsOverlay {...overlayProps} features={features} secondaryCta={{ text: 'See plans', href: '#plans', viewType, disabled: true }} />,
+      );
+      const cta = getByText('See plans').closest('a')!;
+
+      expect(cta.hasAttribute('disabled') || cta.getAttribute('aria-disabled') === 'true').toBe(true);
+    });
   });
 
   test('Verify info cards have no CTA and no footer CTA is rendered in action cards', () => {
@@ -228,12 +262,12 @@ describe('LimitsOverlay', () => {
     }
   });
 
-  test.each(['default', 'processing'] as const)('Verify seamlessPurchase of an action card with state=%s is rendered in the card', (state) => {
+  test('Verify seamlessPurchase of an action card is rendered in the card', () => {
     const { getByRole } = render(
       <LimitsOverlay
         title='Title'
         description='Description'
-        cards={[{ ...basicCard, cta: { text: 'Get Basic', action: () => {} } }, { ...guruCard, cta: { text: 'Get Guru', action: () => {} }, seamlessPurchase: { price: '$200', name: 'Guru', state } }]}
+        cards={[{ ...basicCard, cta: { text: 'Get Basic', action: () => {} } }, { ...guruCard, cta: { text: 'Get Guru', action: () => {} }, seamlessPurchase: { price: '$200', name: 'Guru' } }]}
       />,
     );
     const card = getByRole('group', { name: 'Guru' });

@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@semcore/testing-utils/testi
 import { afterEach, beforeEach, describe, expect, test, vi } from '@semcore/testing-utils/vitest';
 import React from 'react';
 
-import { ignoreMissingTranslations } from './helpers';
+import { expectOnlyDisabledCtaIsBlocked, ignoreMissingTranslations } from './helpers';
 import type { NSLimits } from '../src';
 import { LimitsModal } from '../src';
 
@@ -94,6 +94,28 @@ describe('LimitsModal', () => {
     render(<LimitsModal {...modalProps} features={features} />);
 
     expect(screen.getByRole('heading', { level: 3, name: 'Title' })).toBeTruthy();
+  });
+
+  test('Verify only the CTA with disabled is disabled and does not call its action', () => {
+    expectOnlyDisabledCtaIsBlocked((primaryCta, secondaryCta) => render(<LimitsModal {...modalProps} features={features} primaryCta={primaryCta} secondaryCta={secondaryCta} />));
+  });
+
+  test('Verify a card CTA with disabled is disabled and does not call its action', () => {
+    const basic = vi.fn();
+    const guru = vi.fn();
+    render(
+      <LimitsModal
+        {...modalProps}
+        cards={[{ ...basicCard, cta: { text: 'Get Basic', action: basic, disabled: true } }, { ...guruCard, cta: { text: 'Get Guru', action: guru } }]}
+      />,
+    );
+
+    expect(screen.getByRole('button', { name: 'Get Basic' })).toHaveProperty('disabled', true);
+    expect(screen.getByRole('button', { name: 'Get Guru' })).toHaveProperty('disabled', false);
+    fireEvent.click(screen.getByRole('button', { name: 'Get Basic' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Get Guru' }));
+    expect(basic).not.toHaveBeenCalled();
+    expect(guru).toHaveBeenCalledTimes(1);
   });
 
   test('Verify list modal renders the list and the footer CTAs', () => {

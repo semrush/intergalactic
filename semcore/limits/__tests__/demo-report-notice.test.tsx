@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render } from '@semcore/testing-utils/testing-libra
 import { afterEach, beforeEach, describe, expect, test, vi } from '@semcore/testing-utils/vitest';
 import React from 'react';
 
-import { getRegion, ignoreMissingTranslations, noticeProps } from './helpers';
+import { expectOnlyDisabledCtaIsBlocked, getRegion, ignoreMissingTranslations, noticeProps } from './helpers';
 import { LimitsDemoReportNotice } from '../src';
 
 describe('LimitsDemoReportNotice', () => {
@@ -11,6 +11,10 @@ describe('LimitsDemoReportNotice', () => {
   afterEach(() => {
     cleanup();
     vi.restoreAllMocks();
+  });
+
+  test('Verify only the CTA with disabled is disabled and does not call its action', () => {
+    expectOnlyDisabledCtaIsBlocked((primaryCta, secondaryCta) => render(<LimitsDemoReportNotice {...noticeProps} primaryCta={primaryCta} secondaryCta={secondaryCta} />));
   });
 
   test('Verify data-ui-name', () => {

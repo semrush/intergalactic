@@ -3,7 +3,7 @@ import { cleanup, render } from '@semcore/testing-utils/testing-library';
 import { afterEach, beforeEach, describe, expect, test, vi } from '@semcore/testing-utils/vitest';
 import React from 'react';
 
-import { ignoreMissingTranslations } from './helpers';
+import { expectOnlyDisabledCtaIsBlocked, ignoreMissingTranslations } from './helpers';
 import { LimitsDropdownContent } from '../src';
 
 const contentProps = {
@@ -53,6 +53,10 @@ describe('LimitsDropdownContent', () => {
     expect(root).toHaveStyle('margin-top: 10px');
     expect(root).toHaveAttribute('id', 'custom-id');
     expect(root).toHaveAttribute('data-testid', 'dropdown-content');
+  });
+
+  test('Verify only the CTA with disabled is disabled and does not call its action', () => {
+    expectOnlyDisabledCtaIsBlocked((primaryCta, secondaryCta) => render(<LimitsDropdownContent {...contentProps} primaryCta={primaryCta} secondaryCta={secondaryCta} />));
   });
 
   test('Verify title prop does not become a native tooltip on the root', () => {

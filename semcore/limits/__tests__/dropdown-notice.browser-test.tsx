@@ -121,7 +121,6 @@ test.describe(`${TAG.VISUAL}`, () => {
 
   [
     { name: 'spn-default', props: {} },
-    { name: 'spn-processing', props: { spn_state: 'processing' } },
   ].forEach(({ name, props }) => {
     test(`Verify dropdown notice with seamless purchase message: ${name}`, {
       tag: [TAG.PRIORITY_MEDIUM, ...TAGS],

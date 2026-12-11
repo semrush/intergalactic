@@ -20,7 +20,6 @@ const NARROW = 375;
 const withUsage = { usage__show: true } as const;
 const withTrustLine = { trustLine__show: true } as const;
 const withSeamlessPurchase = { spn__show: true } as const;
-const processing = { ...withSeamlessPurchase, spn_state: 'processing' } as const;
 const secondaryLink = { actions_secondaryViewType: 'link' } as const;
 const withAdditionalLink = { additionalLink__show: true } as const;
 

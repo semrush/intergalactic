@@ -49,32 +49,17 @@ const countHandlerCalls = (page: Page) => {
   return calls;
 };
 
-/** Seamless purchase message is checked in both states: processing has its own markup with a spinner. */
-const purchaseStates = [
-  { spnState: 'default', tags: ['@tooltip', '@description-tooltip'] },
-  { spnState: 'processing', tags: ['@spin'] },
-] as const;
+/** The look of the message, including the processing state, is covered by the SeamlessPurchaseNotice tests; here only where it goes. */
+const SPN_TAGS = ['@tooltip', '@description-tooltip'];
 
-const purchaseInDemoReport = (spnState: string) => ({
+const purchaseInDemoReport = {
   ...demoReportProps,
   spn__show: true,
   spn_price: '$100',
   spn_name: 'SuperApp',
-  spn_state: spnState,
+  spn_state: 'default',
   spn_hideDescriptionTooltip: false,
-});
-
-/** Stops the Spin animation at a fixed frame so processing snapshots are stable, as in spin.browser-test. */
-const pauseSpinner = (page: Page) =>
-  page.addStyleTag({
-    content: `
-      [data-ui-name="Spin"],
-      [data-ui-name="Spin"] circle {
-        animation-delay: -1s !important;
-        animation-play-state: paused !important;
-      }
-    `,
-  });
+};
 
 /* =====================================================
 @visual
@@ -97,14 +82,11 @@ test.describe(`${TAG.VISUAL}`, () => {
   });
 
   test.describe('Seamless purchase in the demo report notice', () => {
-    purchaseStates.forEach(({ spnState, tags }) => {
-      test(`Verify demo report notice with seamless purchase state=${spnState}`, {
-        tag: [TAG.PRIORITY_HIGH, ...DEMO_REPORT_TAGS, ...tags],
-      }, async ({ page }) => {
-        await loadDemoReport(page, purchaseInDemoReport(spnState));
-        await pauseSpinner(page);
-        await expect(locators.stand(page)).toHaveScreenshot(`demo-report-spn-${spnState}.png`);
-      });
+    test('Verify demo report notice with seamless purchase', {
+      tag: [TAG.PRIORITY_HIGH, ...DEMO_REPORT_TAGS, ...SPN_TAGS],
+    }, async ({ page }) => {
+      await loadDemoReport(page, purchaseInDemoReport);
+      await expect(locators.stand(page)).toHaveScreenshot('demo-report-spn-default.png');
     });
   });
 });
