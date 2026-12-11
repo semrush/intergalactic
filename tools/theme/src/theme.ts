@@ -26,6 +26,9 @@ import {
   L_BG_SECONDARY,
   L_BG_SECONDARY_ACTIVE,
   L_BG_SECONDARY_HOVER,
+  L_BG_SECONDARY_STRONG,
+  L_BG_SECONDARY_STRONG_ACTIVE,
+  L_BG_SECONDARY_STRONG_HOVER,
   L_BG_SELECTED,
   L_BG_SELECTED_HOVER,
   L_BG_SKELETON,
@@ -554,6 +557,18 @@ export const theme: Theme = {
       bg_secondary_warning_hover: {
         value: warning.at(L_BG_SECONDARY_HOVER),
         description: 'Hover state of the secondary background of the message with warning information you want to accent.',
+      },
+      bg_secondary_neutral_strong_DEFAULT: {
+        value: neutral.at(L_BG_SECONDARY_STRONG),
+        description: 'Shade for the secondary background of the interface which contains the main data and information.',
+      },
+      bg_secondary_neutral_strong_active: {
+        value: neutral.at(L_BG_SECONDARY_STRONG_ACTIVE),
+        description: 'Active (selected) state of the shade for the secondary background of the interface which contains the main data and information.',
+      },
+      bg_secondary_neutral_strong_hover: {
+        value: neutral.at(L_BG_SECONDARY_STRONG_HOVER),
+        description: 'Hover state of the secondary strong background of the interface which contains the main data and information.',
       },
       border_critical_DEFAULT: {
         value: error.opaqueAt(L_BORDER_PRIMARY_DIMMED),
@@ -2623,6 +2638,11 @@ type SemanticColors = {
         DEFAULT: Value;
         hover: Value;
         active: Value;
+        strong: {
+          DEFAULT: Value;
+          hover: Value;
+          active: Value;
+        };
       };
       info: {
         DEFAULT: Value;

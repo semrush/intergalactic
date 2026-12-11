@@ -184,6 +184,11 @@ export const L_BG_SECONDARY = 0.98;
 export const L_BG_SECONDARY_HOVER = 0.97;
 export const L_BG_SECONDARY_ACTIVE = 0.96;
 
+/** Secondary strong bg */
+export const L_BG_SECONDARY_STRONG = 0.97;
+export const L_BG_SECONDARY_STRONG_HOVER = 0.96;
+export const L_BG_SECONDARY_STRONG_ACTIVE = 0.95;
+
 /** Selected bg */
 export const L_BG_SELECTED = 0.96;
 export const L_BG_SELECTED_HOVER = 0.9;

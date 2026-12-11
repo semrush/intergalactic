@@ -4,6 +4,7 @@ import Divider from '@semcore/ui/divider';
 import { Text } from '@semcore/ui/typography';
 import React from 'react';
 
+import { OpenSidePanel } from './OpenSidePanel';
 import { PaywallMessage } from './PaywallMessage';
 import HeadingTagAccordion from '../../../../../components/accordion/docs/examples/heading_tag';
 import PrimaryAccordion from '../../../../../components/accordion/docs/examples/primary_accordion';
@@ -108,6 +109,7 @@ export function Components() {
           <Text tag='h3' size={400} id='components-surface-heading'>
             Surface
           </Text>
+          <OpenSidePanel />
           <CardWithHoverExample />
           <BasicNoticeExample />
         </Flex>

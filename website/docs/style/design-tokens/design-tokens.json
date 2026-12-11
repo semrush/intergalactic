@@ -425,6 +425,24 @@
     "components": []
   },
   {
+    "name": "--intergalactic-bg-secondary-neutral-strong",
+    "value": "oklch(0.97 0.005 232.2)",
+    "description": "Shade for the secondary background of the interface which contains the main data and information.",
+    "components": []
+  },
+  {
+    "name": "--intergalactic-bg-secondary-neutral-strong-active",
+    "value": "oklch(0.95 0.006 232.7)",
+    "description": "Active (selected) state of the shade for the secondary background of the interface which contains the main data and information.",
+    "components": []
+  },
+  {
+    "name": "--intergalactic-bg-secondary-neutral-strong-hover",
+    "value": "oklch(0.96 0.005 232.5)",
+    "description": "Hover state of the secondary strong background of the interface which contains the main data and information.",
+    "components": []
+  },
+  {
     "name": "--intergalactic-border-critical",
     "value": "oklch(0.63 0.255 24.3 / 0.104)",
     "description": "Subtle secondary border in the critical message and invalid input field.",
