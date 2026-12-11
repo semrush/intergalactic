@@ -99,7 +99,7 @@ class VennRoot extends Component {
     };
   }
 
-  getIntersectionProps(props) {
+  getIntersectionProps(props, index) {
     const { duration, transparent } = this.asProps;
     const dataKeys = props.dataKey.split('/');
     const tooltipProps = {
@@ -113,6 +113,7 @@ class VennRoot extends Component {
     return {
       duration,
       delay: duration,
+      uid: `${this.asProps.uid}-${index}`,
       data: Object.values(this.vennData).filter((d) => dataKeys.includes(d.setid)),
       originalData: this.asProps.data[props.dataKey],
       onMouseMove: this.bindHandlerTooltip(true, props, tooltipProps),
