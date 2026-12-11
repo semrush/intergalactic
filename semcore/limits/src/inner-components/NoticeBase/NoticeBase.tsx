@@ -51,7 +51,7 @@ class NoticeBaseRoot extends Component<
     } = this.asProps;
 
     const titleId = `igc-${uid}-title`;
-    const hasAside = Boolean(aside) && !isProcessing;
+    const hasAside = Boolean(aside);
 
     return sstyled(styles)(
       <SNotice
