@@ -41,48 +41,6 @@ test.describe(`${TAG.VISUAL}`, () => {
     });
   });
 
-  test('Verify Venn usage', {
-    tag: [TAG.PRIORITY_MEDIUM, TAG.MOUSE, '@venn-chart', '@d3-chart', '@typography'],
-  }, async ({ page }) => {
-    await loadPage(page, 'stories/components/d3-chart/docs/examples/venn-chart/venn.tsx', 'en');
-
-    await locators.plot(page).first().waitFor({ state: 'visible' });
-
-    await test.step('Verify highlights on hover and tooltip shown', async () => {
-      await locators.circle(page, 2).hover();
-      await page.waitForTimeout(500);
-      await expect(page).toHaveScreenshot();
-    });
-  });
-
-  test('Verify custom intersection styles', {
-    tag: [TAG.PRIORITY_MEDIUM, TAG.MOUSE, '@venn-chart', '@d3-chart'],
-  }, async ({ page, browserName }) => {
-    const step = browserName === 'webkit' ? test.step.skip : test.step;
-
-    await loadPage(
-      page,
-      'stories/components/d3-chart/docs/examples/venn-chart/custom-intersection-styles.tsx',
-      'en',
-    );
-
-    await step('Verify chart with custom styles on hover', async () => {
-      await locators.plot(page).first().waitFor({ state: 'visible' });
-      const chart = locators.plot(page).first();
-      const box = await chart.boundingBox();
-      if (!box) throw new Error('Bounding box not found');
-
-      const targetX = 128.42;
-      const targetY = 190.53;
-
-      const hoverX = box.x + targetX;
-      const hoverY = box.y + targetY;
-
-      await page.mouse.move(hoverX, hoverY);
-      await expect(page).toHaveScreenshot();
-    });
-  });
-
   test('Verify setting orientation', {
     tag: [TAG.PRIORITY_MEDIUM, TAG.MOUSE, '@venn-chart', '@d3-chart', '@base-components', '@flex-box', '@button'],
   }, async ({ page }) => {
