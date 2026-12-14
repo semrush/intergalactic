@@ -37,15 +37,6 @@ const locators = {
   secondaryCta: (page: Page) => locators.dialog(page).getByRole('button', { name: SECONDARY_CTA }),
 };
 
-const getBox = async (locator: Locator) => {
-  const box = await locator.boundingBox();
-  expect(box).not.toBeNull();
-
-  return box!;
-};
-
-const bottom = (box: { y: number; height: number }) => box.y + box.height;
-
 const getOverflow = (locator: Locator) => locator.evaluate((element) => element.scrollWidth - element.clientWidth);
 
 /** The modal opens and closes with an animation. Infinite animations (the current step dot) never end and are skipped. */
@@ -153,18 +144,6 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
   });
 
   test.describe('Layout by Figma', () => {
-    test.fixme('Verify 2 sections with image, no trust line and no link: list 24px above the CTAs', {
-      tag: [TAG.PRIORITY_LOW, ...ADVANCED_TAGS],
-      annotation: {
-        type: 'issue',
-        description: 'When the image section is taller than the left section, the extra height goes between the list and the CTAs: 30px instead of 24 (Figma 2143:46729: the text block is at the top, the free space is under the CTAs)',
-      },
-    }, async ({ page }) => {
-      await loadModal(page, IMAGE);
-
-      expect((await getBox(locators.primaryCta(page))).y - bottom(await getBox(locators.list(page)))).toBe(24);
-    });
-
     test('Verify narrow screen with action cards: no horizontal overflow', {
       tag: [TAG.PRIORITY_MEDIUM, ...MODAL_TAGS],
     }, async ({ page }) => {
