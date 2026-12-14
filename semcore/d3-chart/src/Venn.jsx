@@ -8,7 +8,7 @@ import React from 'react';
 
 import { SvgElement } from './component/SvgElement';
 import createElement from './createElement';
-import { ForecastGradient, PatternFill, StrokeMask } from './Pattern';
+import { PatternFill } from './Pattern';
 import style from './style/venn.shadow.css';
 import Tooltip from './Tooltip';
 import { getChartDefaultColorName } from './utils';
@@ -241,9 +241,6 @@ function Intersection(props) {
     transparent,
     onClick,
     onClickIntersectionRoot,
-    uid,
-    color,
-    resolveColor,
   } = props;
   dataHintsHandler.describeValueEntity(dataKey, name);
 
@@ -254,22 +251,14 @@ function Intersection(props) {
     [props],
   );
 
-  const colorValue = resolveColor(color);
-
   return sstyled(styles)(
-    <>
-      <SIntersection
-        aria-hidden
-        render={renderIntersection}
-        d={intersectionAreaPath(data)}
-        transparent={transparent}
-        onClickCapture={callAllEventHandlers(onClickIntersectionRoot, onClick)}
-        pattern={`url(#${uid}-forecast-gradient)`}
-        mask={`url(#${uid}-forecast-mask)`}
-      />
-      <ForecastGradient id={`${uid}-forecast-gradient`} color={colorValue} />
-      <StrokeMask id={`${uid}-forecast-mask`} color={colorValue} />
-    </>,
+    <SIntersection
+      aria-hidden
+      render={renderIntersection}
+      d={intersectionAreaPath(data)}
+      transparent={transparent}
+      onClickCapture={callAllEventHandlers(onClickIntersectionRoot, onClick)}
+    />,
   );
 }
 
