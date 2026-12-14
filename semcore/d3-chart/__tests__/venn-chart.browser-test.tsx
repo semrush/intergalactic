@@ -17,10 +17,6 @@ export const locators = {
     const base = locators.plot(page).locator('circle:not([data-ui-name])');
     return typeof index === 'number' ? base.nth(index) : base;
   },
-  circle: (page: Page, index?: number) => {
-    const base = page.locator('circle');
-    return typeof index === 'number' ? base.nth(index) : base;
-  },
   button: (page: Page, index?: number) => {
     const base = page.locator('[data-ui-name="Button"]');
     return typeof index === 'number' ? base.nth(index) : base;
@@ -43,7 +39,7 @@ test.describe(`${TAG.VISUAL}`, () => {
     await locators.plot(page).first().waitFor({ state: 'visible' });
 
     await test.step('Verify highlights on hover', async () => {
-      await locators.circle(page, 2).hover();
+      await locators.vennCircle(page, 2).hover();
       await page.waitForTimeout(500);
       await expect(page).toHaveScreenshot();
     });
@@ -158,7 +154,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     });
 
     await test.step('Verify callback triggered on circle click', async () => {
-      const box = await locators.circle(page).first().boundingBox();
+      const box = await locators.vennCircle(page, 0).boundingBox();
       if (!box) throw new Error('Bounding box not found');
 
       await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
