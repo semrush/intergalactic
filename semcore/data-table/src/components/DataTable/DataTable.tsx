@@ -2,11 +2,10 @@ import type { NSScrollArea } from '@semcore/base-components';
 import { Box, ScrollArea } from '@semcore/base-components';
 import { Component, createComponent, lastInteraction, Root, sstyled } from '@semcore/core';
 import propsObserver from '@semcore/core/lib/decorators/propsObserver';
-import withLayoutScheduler from '@semcore/core/lib/decorators/withLayoutScheduler';
 import canUseDOM from '@semcore/core/lib/utils/canUseDOM';
 import i18nEnhance from '@semcore/core/lib/utils/enhances/i18nEnhance';
 import { hasParent } from '@semcore/core/lib/utils/hasParent';
-import type { ScopedLayoutScheduler } from '@semcore/core/lib/utils/layoutScheduler';
+import { LayoutScheduler } from '@semcore/core/lib/utils/layoutScheduler';
 import { forkRef } from '@semcore/core/lib/utils/ref';
 import uniqueIDEnhancement from '@semcore/core/lib/utils/uniqueID';
 import { isFocusInside, hasFocusableIn } from '@semcore/core/lib/utils/use/useFocusLock';
@@ -53,6 +52,8 @@ export const GRID_ROW_INDEX = Symbol('GRID_ROW_INDEX');
 
 const RESIZE_END_DELAY = 50;
 
+const layoutScheduler = LayoutScheduler.getInstance();
+
 type State<
   Data extends DataTableData,
   UniqKey extends (Data[number] extends { [ROW_GROUP]: DataTableData } ? keyof Data[number][typeof ROW_GROUP][number] : keyof Data[number]),
@@ -77,7 +78,6 @@ type DefaultProps = {
 };
 
 @propsObserver(['data', 'columns'])
-@withLayoutScheduler
 class DataTableRoot<
   Data extends DataTableData,
   UniqKey extends (Data[number] extends { [ROW_GROUP]: DataTableData } ? keyof Data[number][typeof ROW_GROUP][number] : keyof Data[number]),
@@ -140,7 +140,6 @@ class DataTableRoot<
   private headerRef = React.createRef<HTMLDivElement>();
   private spinnerRef = React.createRef<HTMLDivElement>();
   private containerResizeEndTimeoutId: ReturnType<typeof setTimeout> | null = null;
-  private layoutScheduler!: ScopedLayoutScheduler;
 
   private headerShadowLeftRef = React.createRef<HTMLDivElement>();
   private headerShadowRightRef = React.createRef<HTMLDivElement>();
@@ -230,6 +229,8 @@ class DataTableRoot<
   }
 
   componentWillUnmount() {
+    layoutScheduler.cancel(this);
+
     if (this.containerResizeEndTimeoutId) {
       clearTimeout(this.containerResizeEndTimeoutId);
     }
@@ -255,12 +256,12 @@ class DataTableRoot<
   }
 
   scheduleStickyHeaderAnimation() {
-    this.layoutScheduler
-      .task('sticky-header')
+    layoutScheduler
+      .task(this, 'sticky-header')
       .read(() => {
         const scrollArea = this.scrollAreaRef.current;
         const table = this.tableContainerRef.current;
-        if (!scrollArea || !table) return this.layoutScheduler.skip();
+        if (!scrollArea || !table) return layoutScheduler.skip();
 
         return {
           scrollArea,
@@ -282,12 +283,12 @@ class DataTableRoot<
   }
 
   scheduleContainerHeight() {
-    this.layoutScheduler
-      .task('container-height')
+    layoutScheduler
+      .task(this, 'container-height')
       .read(() => {
         const scrollArea = this.scrollAreaRef.current;
         const table = this.tableContainerRef.current;
-        if (!scrollArea || !table) return this.layoutScheduler.skip();
+        if (!scrollArea || !table) return layoutScheduler.skip();
 
         return { scrollArea, tableHeight: table.offsetHeight };
       })
@@ -298,12 +299,12 @@ class DataTableRoot<
   }
 
   scheduleHorizontalShadow() {
-    this.layoutScheduler
-      .task('horizontal-shadow')
+    layoutScheduler
+      .task(this, 'horizontal-shadow')
       .read(() => {
         const table = this.tableContainerRef.current;
 
-        if (!table) return this.layoutScheduler.skip();
+        if (!table) return layoutScheduler.skip();
 
         const { scrollLeft, scrollWidth, clientWidth } = table;
         const roundedScroll = Math.round(scrollLeft);
@@ -326,8 +327,8 @@ class DataTableRoot<
   }
 
   scheduleScrollOffset(onCommit?: () => void) {
-    this.layoutScheduler
-      .task('scroll-offset')
+    layoutScheduler
+      .task(this, 'scroll-offset')
       .read(() => this.measureFixedColumns())
       .write((sizes) => {
         this.setState({ scrollOffset: this.getScrollOffsetValue(sizes) }, onCommit);
@@ -516,11 +517,11 @@ class DataTableRoot<
   }
 
   handleDocumentScroll = () => {
-    this.layoutScheduler
-      .task('document-scroll')
+    layoutScheduler
+      .task(this, 'document-scroll')
       .read(() => {
         const tableContainer = this.tableContainerRef.current;
-        if (!tableContainer) return this.layoutScheduler.skip();
+        if (!tableContainer) return layoutScheduler.skip();
 
         const { headerProps } = this.asProps;
         const tableRect = tableContainer.getBoundingClientRect();
@@ -871,8 +872,8 @@ class DataTableRoot<
     if (this.asProps.virtualScroll) {
       const target = e.target as HTMLElement;
 
-      this.layoutScheduler
-        .task('virtual-scroll')
+      layoutScheduler
+        .task(this, 'virtual-scroll')
         .read(() => target.scrollTop)
         .write((scrollTop) => {
           if (scrollTop !== this.state.scrollTop) {

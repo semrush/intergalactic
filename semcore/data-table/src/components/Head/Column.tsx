@@ -1,13 +1,12 @@
 import { Flex } from '@semcore/base-components';
 import { ButtonLink } from '@semcore/button';
 import { Component, lastInteraction, Root, sstyled } from '@semcore/core';
-import withLayoutScheduler from '@semcore/core/lib/decorators/withLayoutScheduler';
 import canUseDOM from '@semcore/core/lib/utils/canUseDOM';
 import cssToIntDefault from '@semcore/core/lib/utils/cssToIntDefault';
 import { getFocusableIn } from '@semcore/core/lib/utils/focus-lock/getFocusableIn';
 import { isFocusInside } from '@semcore/core/lib/utils/focus-lock/isFocusInside';
 import { isInteractiveElement } from '@semcore/core/lib/utils/isInteractiveElement';
-import type { ScopedLayoutScheduler } from '@semcore/core/lib/utils/layoutScheduler';
+import { LayoutScheduler } from '@semcore/core/lib/utils/layoutScheduler';
 import SortAsc from '@semcore/icon/SortAsc/m';
 import SortDesc from '@semcore/icon/SortDesc/m';
 import * as React from 'react';
@@ -33,6 +32,8 @@ const SORT_ICON_WIDTH = 20;
 
 const DEFAULT_DIRECTION = 'desc';
 
+const layoutScheduler = LayoutScheduler.getInstance();
+
 const reversedSortDirection: { [direction in SortDirection]: SortDirection } = {
   desc: 'asc',
   asc: 'desc',
@@ -42,7 +43,6 @@ type State = {
   sortVisible: boolean;
 };
 
-@withLayoutScheduler
 export class Column<
   Data extends DataTableData,
   UniqKey extends (Data[number] extends { [ROW_GROUP]: DataTableData } ? keyof Data[number][typeof ROW_GROUP][number] : keyof Data[number]),
@@ -59,8 +59,6 @@ export class Column<
   static displayName = 'Column';
   static style = style;
 
-  private layoutScheduler!: ScopedLayoutScheduler;
-
   columnRef = React.createRef<HTMLDivElement>();
   sortWrapperRef = React.createRef<HTMLDivElement>();
 
@@ -71,11 +69,11 @@ export class Column<
   componentDidMount() {
     const { parent, sticky, changeSortSize, name, sort, scrollDirection, headerNodesMap } = this.asProps;
 
-    this.layoutScheduler
-      .task()
+    layoutScheduler
+      .task(this)
       .read(() => {
         const columnElement = this.columnRef.current;
-        if (!columnElement) return this.layoutScheduler.skip();
+        if (!columnElement) return layoutScheduler.skip();
 
         const columnName = columnElement.getAttribute('name');
         const { width, height } = columnElement.getBoundingClientRect();
@@ -118,6 +116,8 @@ export class Column<
   }
 
   componentWillUnmount(): void {
+    layoutScheduler.cancel(this);
+
     const columnElement = this.columnRef.current;
     const columnName = columnElement?.getAttribute('name');
 

@@ -3,7 +3,7 @@ import logger from './logger';
 type ReadFn<In, Out> = (input: In) => Out;
 type WriteFn<In> = (input: In) => void;
 
-type OwnerId = number;
+type Owner = object;
 
 export type LayoutTaskErrorInfo = {
   phase: 'read' | 'write';
@@ -13,7 +13,7 @@ export type LayoutTaskErrorInfo = {
 type CatchFn = (error: unknown, info: LayoutTaskErrorInfo) => void;
 
 type Task = {
-  owner: OwnerId;
+  owner: Owner;
   key?: string;
   reads: Array<ReadFn<any, any>>;
   writes: Array<WriteFn<any>>;
@@ -45,13 +45,13 @@ const reportUncaught = (error: unknown) => {
 class LayoutTask<T = void> {
   private readonly reads: Array<ReadFn<T, unknown>> = [];
   private readonly writes: Array<WriteFn<T>> = [];
-  private readonly scheduler: LayoutScheduler;
-  private readonly owner: OwnerId;
+  private readonly enqueue: (task: Task) => void;
+  private readonly owner: Owner;
   private readonly key?: string;
   private onError?: CatchFn;
 
-  constructor(scheduler: LayoutScheduler, owner: OwnerId, key?: string) {
-    this.scheduler = scheduler;
+  constructor(enqueue: (task: Task) => void, owner: Owner, key?: string) {
+    this.enqueue = enqueue;
     this.owner = owner;
     this.key = key;
   }
@@ -61,7 +61,7 @@ class LayoutTask<T = void> {
     return this as unknown as LayoutTask<Exclude<R, typeof SKIP>>;
   }
 
-  write(fn: WriteFn<T>) {
+  write(fn: WriteFn<T>): LayoutTask<T> {
     this.writes.push(fn);
     return this;
   }
@@ -72,7 +72,7 @@ class LayoutTask<T = void> {
   }
 
   schedule() {
-    this.scheduler.enqueue({
+    this.enqueue({
       owner: this.owner,
       key: this.key,
       reads: this.reads,
@@ -82,44 +82,71 @@ class LayoutTask<T = void> {
   }
 }
 
-class LayoutScheduler {
-  private keyedTasks = new Map<string, Task>();
-  private anonymousTasks: Task[] = [];
-  private frameId: number | null = null;
-  private lastOwnerId: OwnerId = 0;
+export class LayoutScheduler {
+  private static instance: LayoutScheduler | null = null;
 
-  createOwner(): OwnerId {
-    return ++this.lastOwnerId;
-  }
-
-  enqueue(task: Task) {
-    if (task.key === undefined) {
-      this.anonymousTasks.push(task);
-    } else {
-      const ownerKey = `${task.owner}:${task.key}`;
-
-      this.keyedTasks.delete(ownerKey);
-      this.keyedTasks.set(ownerKey, task);
+  static getInstance(): LayoutScheduler {
+    if (!LayoutScheduler.instance) {
+      LayoutScheduler.instance = new LayoutScheduler();
     }
 
-    this.requestFlush();
+    return LayoutScheduler.instance;
   }
 
-  flush = () => {
-    if (this.frameId !== null) {
+  private constructor() {}
+
+  private keyedTasks = new Map<Owner, Map<string, Task>>();
+  private anonymousTasks: Task[] = [];
+  private frameId: number | null = null;
+
+  task(owner: Owner, key?: string): LayoutTask {
+    return new LayoutTask(this.enqueue, owner, key);
+  }
+
+  cancel(owner: Owner) {
+    this.keyedTasks.delete(owner);
+    this.anonymousTasks = this.anonymousTasks.filter((task) => task.owner !== owner);
+
+    if (this.keyedTasks.size === 0 && this.anonymousTasks.length === 0 && this.frameId !== null) {
       cancelFrame(this.frameId);
       this.frameId = null;
     }
+  }
 
-    const tasks = [...this.keyedTasks.values(), ...this.anonymousTasks];
+  skip(): typeof SKIP {
+    return SKIP;
+  }
+
+  private enqueue = (task: Task) => {
+    if (task.key === undefined) {
+      this.anonymousTasks.push(task);
+    } else {
+      let ownerTasks = this.keyedTasks.get(task.owner);
+
+      if (!ownerTasks) {
+        ownerTasks = new Map();
+        this.keyedTasks.set(task.owner, ownerTasks);
+      }
+
+      ownerTasks.delete(task.key);
+      ownerTasks.set(task.key, task);
+    }
+
+    this.requestFlush();
+  };
+
+  private flush = () => {
+    const keyedTasks = [...this.keyedTasks.values()].flatMap((ownerTasks) => [...ownerTasks.values()]);
+    const tasks = [...keyedTasks, ...this.anonymousTasks];
 
     logger.verbose(
-      `\nTimestamp: ${performance.now().toFixed(1)} \nKeyed: ${[...this.keyedTasks.keys()].join(', ')} \nAnonymous: ${this.anonymousTasks.length}`,
+      `\nTimestamp: ${performance.now().toFixed(1)} \nKeyed: ${keyedTasks.map((task) => task.key).join(', ')} \nAnonymous: ${this.anonymousTasks.length}`,
       'LayoutScheduler',
     );
 
     this.keyedTasks = new Map();
     this.anonymousTasks = [];
+    this.frameId = null;
 
     const results: unknown[] = [];
     const errors: TaskError[] = [];
@@ -176,53 +203,9 @@ class LayoutScheduler {
     }
   };
 
-  cancel(owner: OwnerId) {
-    for (const [key, task] of this.keyedTasks) {
-      if (task.owner === owner) this.keyedTasks.delete(key);
-    }
-    this.anonymousTasks = this.anonymousTasks.filter((task) => task.owner !== owner);
-
-    if (this.keyedTasks.size === 0 && this.anonymousTasks.length === 0 && this.frameId !== null) {
-      cancelFrame(this.frameId);
-      this.frameId = null;
-    }
-  }
-
-  reset() {
-    if (this.frameId !== null) {
-      cancelFrame(this.frameId);
-      this.frameId = null;
-    }
-    this.keyedTasks.clear();
-    this.anonymousTasks = [];
-  }
-
   private requestFlush() {
     if (this.frameId === null) {
       this.frameId = requestFrame(this.flush);
     }
-  }
-}
-
-const globalLayoutScheduler: LayoutScheduler = new LayoutScheduler();
-
-export class ScopedLayoutScheduler {
-  private readonly scheduler: LayoutScheduler = globalLayoutScheduler;
-  private readonly owner: OwnerId;
-
-  constructor() {
-    this.owner = globalLayoutScheduler.createOwner();
-  }
-
-  task(key?: string): LayoutTask {
-    return new LayoutTask(this.scheduler, this.owner, key);
-  }
-
-  cancel() {
-    this.scheduler.cancel(this.owner);
-  }
-
-  skip(): typeof SKIP {
-    return SKIP;
   }
 }

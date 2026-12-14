@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from '@semcore/testing-utils/vitest';
-import { Component } from 'react';
 
-import withLayoutScheduler from '../src/decorators/withLayoutScheduler';
-import { ScopedLayoutScheduler } from '../src/utils/layoutScheduler';
+import { LayoutScheduler } from '../src/utils/layoutScheduler';
+
+const layoutScheduler = LayoutScheduler.getInstance();
 
 let frames: Map<number, FrameRequestCallback>;
 let lastFrameId: number;
@@ -40,16 +40,16 @@ afterEach(() => {
 describe('LayoutScheduler', () => {
   describe('batching', () => {
     it('runs all reads before all writes, regardless of chaining order', () => {
-      const scheduler = new ScopedLayoutScheduler();
+      const owner = {};
       const log: string[] = [];
 
-      scheduler
-        .task('a')
+      layoutScheduler
+        .task(owner, 'a')
         .read(() => log.push('read a'))
         .write(() => log.push('write a'))
         .schedule();
-      scheduler
-        .task('b')
+      layoutScheduler
+        .task(owner, 'b')
         .write(() => log.push('write b'))
         .read(() => log.push('read b'))
         .schedule();
@@ -60,12 +60,12 @@ describe('LayoutScheduler', () => {
     });
 
     it('batches tasks of different components into the same frame', () => {
-      const first = new ScopedLayoutScheduler();
-      const second = new ScopedLayoutScheduler();
+      const firstOwner = {};
+      const secondOwner = {};
       const log: string[] = [];
 
-      first.task('size').read(() => log.push('read first')).write(() => log.push('write first')).schedule();
-      second.task('size').read(() => log.push('read second')).write(() => log.push('write second')).schedule();
+      layoutScheduler.task(firstOwner, 'size').read(() => log.push('read first')).write(() => log.push('write first')).schedule();
+      layoutScheduler.task(secondOwner, 'size').read(() => log.push('read second')).write(() => log.push('write second')).schedule();
 
       expect(pendingFrames()).toBe(1);
 
@@ -75,14 +75,14 @@ describe('LayoutScheduler', () => {
     });
 
     it('moves tasks scheduled during a flush to the next frame', () => {
-      const scheduler = new ScopedLayoutScheduler();
+      const owner = {};
       const nestedRead = vi.fn();
 
-      scheduler
-        .task('outer')
+      layoutScheduler
+        .task(owner, 'outer')
         .read(() => 1)
         .write(() => {
-          scheduler.task('nested').read(nestedRead).schedule();
+          layoutScheduler.task(owner, 'nested').read(nestedRead).schedule();
         })
         .schedule();
 
@@ -99,11 +99,11 @@ describe('LayoutScheduler', () => {
 
   describe('data flow', () => {
     it('pipes the result of each read into the next one', () => {
-      const scheduler = new ScopedLayoutScheduler();
+      const owner = {};
       const second = vi.fn((value: number) => value);
 
-      scheduler
-        .task('a')
+      layoutScheduler
+        .task(owner, 'a')
         .read(() => 21)
         .read(second)
         .schedule();
@@ -114,12 +114,12 @@ describe('LayoutScheduler', () => {
     });
 
     it('passes the result of the last read to every write', () => {
-      const scheduler = new ScopedLayoutScheduler();
+      const owner = {};
       const firstWrite = vi.fn();
       const secondWrite = vi.fn();
 
-      scheduler
-        .task('a')
+      layoutScheduler
+        .task(owner, 'a')
         .read(() => ({ height: 100 }))
         .read(({ height }) => height + 20)
         .write(firstWrite)
@@ -131,17 +131,33 @@ describe('LayoutScheduler', () => {
       expect(firstWrite).toHaveBeenCalledWith(120);
       expect(secondWrite).toHaveBeenCalledWith(120);
     });
+
+    it('passes the read result to it\'s own write pipeline', () => {
+      const firstOwner = {};
+      const secondOwner = {};
+
+      const firstWriteHandler = vi.fn();
+      const secondWriteHandler = vi.fn();
+
+      layoutScheduler.task(firstOwner, 'size').read(() => 1).write(firstWriteHandler).schedule();
+      layoutScheduler.task(secondOwner, 'size').read(() => 2).write(secondWriteHandler).schedule();
+
+      nextFrame();
+
+      expect(firstWriteHandler).toHaveBeenCalledWith(1);
+      expect(secondWriteHandler).toHaveBeenCalledWith(2);
+    });
   });
 
   describe('skip()', () => {
     it('cancels remaining reads and all writes of the task', () => {
-      const scheduler = new ScopedLayoutScheduler();
+      const owner = {};
       const secondRead = vi.fn();
       const write = vi.fn();
 
-      scheduler
-        .task('a')
-        .read(() => scheduler.skip())
+      layoutScheduler
+        .task(owner, 'a')
+        .read(() => layoutScheduler.skip())
         .read(secondRead)
         .write(write)
         .schedule();
@@ -153,11 +169,11 @@ describe('LayoutScheduler', () => {
     });
 
     it('does not affect other tasks', () => {
-      const scheduler = new ScopedLayoutScheduler();
+      const owner = {};
       const write = vi.fn();
 
-      scheduler.task('skipped').read(() => scheduler.skip()).write(vi.fn()).schedule();
-      scheduler.task('other').read(() => 1).write(write).schedule();
+      layoutScheduler.task(owner, 'skipped').read(() => layoutScheduler.skip()).write(vi.fn()).schedule();
+      layoutScheduler.task(owner, 'other').read(() => 1).write(write).schedule();
 
       nextFrame();
 
@@ -167,12 +183,12 @@ describe('LayoutScheduler', () => {
 
   describe('deduplication', () => {
     it('keeps only the latest task with the same key', () => {
-      const scheduler = new ScopedLayoutScheduler();
+      const owner = {};
       const first = vi.fn();
       const second = vi.fn();
 
-      scheduler.task('shadow').read(first).schedule();
-      scheduler.task('shadow').read(second).schedule();
+      layoutScheduler.task(owner, 'shadow').read(first).schedule();
+      layoutScheduler.task(owner, 'shadow').read(second).schedule();
 
       nextFrame();
 
@@ -181,26 +197,26 @@ describe('LayoutScheduler', () => {
     });
 
     it('does not deduplicate anonymous tasks', () => {
-      const scheduler = new ScopedLayoutScheduler();
+      const owner = {};
       const read = vi.fn();
 
-      scheduler.task().read(read).schedule();
-      scheduler.task().read(read).schedule();
-      scheduler.task().read(read).schedule();
+      layoutScheduler.task(owner).read(read).schedule();
+      layoutScheduler.task(owner).read(read).schedule();
+      layoutScheduler.task(owner).read(read).schedule();
 
       nextFrame();
 
       expect(read).toHaveBeenCalledTimes(3);
     });
 
-    it('does not deduplicate the same key across different scopes', () => {
-      const first = new ScopedLayoutScheduler();
-      const second = new ScopedLayoutScheduler();
+    it('does not deduplicate the same key across different owners', () => {
+      const firstOwner = {};
+      const secondOwner = {};
       const firstRead = vi.fn();
       const secondRead = vi.fn();
 
-      first.task('shadow').read(firstRead).schedule();
-      second.task('shadow').read(secondRead).schedule();
+      layoutScheduler.task(firstOwner, 'shadow').read(firstRead).schedule();
+      layoutScheduler.task(secondOwner, 'shadow').read(secondRead).schedule();
 
       nextFrame();
 
@@ -209,12 +225,12 @@ describe('LayoutScheduler', () => {
     });
 
     it('allows the same key again in the next frame', () => {
-      const scheduler = new ScopedLayoutScheduler();
+      const owner = {};
       const read = vi.fn();
 
-      scheduler.task('shadow').read(read).schedule();
+      layoutScheduler.task(owner, 'shadow').read(read).schedule();
       nextFrame();
-      scheduler.task('shadow').read(read).schedule();
+      layoutScheduler.task(owner, 'shadow').read(read).schedule();
       nextFrame();
 
       expect(read).toHaveBeenCalledTimes(2);
@@ -222,14 +238,14 @@ describe('LayoutScheduler', () => {
   });
 
   describe('cancel()', () => {
-    it('drops pending keyed and anonymous tasks of the scope', () => {
-      const scheduler = new ScopedLayoutScheduler();
+    it('drops pending keyed and anonymous tasks of the owner', () => {
+      const owner = {};
       const keyed = vi.fn();
       const anonymous = vi.fn();
 
-      scheduler.task('a').read(keyed).schedule();
-      scheduler.task().read(anonymous).schedule();
-      scheduler.cancel();
+      layoutScheduler.task(owner, 'a').read(keyed).schedule();
+      layoutScheduler.task(owner).read(anonymous).schedule();
+      layoutScheduler.cancel(owner);
 
       nextFrame();
 
@@ -237,15 +253,15 @@ describe('LayoutScheduler', () => {
       expect(anonymous).not.toHaveBeenCalled();
     });
 
-    it('does not drop tasks of other scopes', () => {
-      const cancelled = new ScopedLayoutScheduler();
-      const alive = new ScopedLayoutScheduler();
+    it('does not drop tasks of other owners', () => {
+      const cancelled = {};
+      const alive = {};
       const cancelledRead = vi.fn();
       const aliveRead = vi.fn();
 
-      cancelled.task('size').read(cancelledRead).schedule();
-      alive.task('size').read(aliveRead).schedule();
-      cancelled.cancel();
+      layoutScheduler.task(cancelled, 'size').read(cancelledRead).schedule();
+      layoutScheduler.task(alive, 'size').read(aliveRead).schedule();
+      layoutScheduler.cancel(cancelled);
 
       expect(pendingFrames()).toBe(1);
 
@@ -256,10 +272,10 @@ describe('LayoutScheduler', () => {
     });
 
     it('cancels the frame when the queue becomes empty', () => {
-      const scheduler = new ScopedLayoutScheduler();
+      const owner = {};
 
-      scheduler.task('a').read(() => 1).schedule();
-      scheduler.cancel();
+      layoutScheduler.task(owner, 'a').read(() => 1).schedule();
+      layoutScheduler.cancel(owner);
 
       expect(pendingFrames()).toBe(0);
     });
@@ -271,13 +287,13 @@ describe('LayoutScheduler', () => {
     });
 
     it('passes a read error to .catch() with phase and key, and skips writes', () => {
-      const scheduler = new ScopedLayoutScheduler();
+      const owner = {};
       const error = new Error('read failed');
       const onError = vi.fn();
       const write = vi.fn();
 
-      scheduler
-        .task('a')
+      layoutScheduler
+        .task(owner, 'a')
         .read(() => {
           throw error;
         })
@@ -292,13 +308,13 @@ describe('LayoutScheduler', () => {
     });
 
     it('passes a write error to .catch() and still runs the other writes of the task', () => {
-      const scheduler = new ScopedLayoutScheduler();
+      const owner = {};
       const error = new Error('write failed');
       const onError = vi.fn();
       const secondWrite = vi.fn();
 
-      scheduler
-        .task('a')
+      layoutScheduler
+        .task(owner, 'a')
         .read(() => 1)
         .write(() => {
           throw error;
@@ -314,17 +330,17 @@ describe('LayoutScheduler', () => {
     });
 
     it('does not break other tasks in the same frame', () => {
-      const scheduler = new ScopedLayoutScheduler();
+      const owner = {};
       const write = vi.fn();
 
-      scheduler
-        .task('broken')
+      layoutScheduler
+        .task(owner, 'broken')
         .read(() => {
           throw new Error('boom');
         })
         .catch(vi.fn())
         .schedule();
-      scheduler.task('healthy').read(() => 1).write(write).schedule();
+      layoutScheduler.task(owner, 'healthy').read(() => 1).write(write).schedule();
 
       nextFrame();
 
@@ -332,11 +348,11 @@ describe('LayoutScheduler', () => {
     });
 
     it('reports an error as uncaught when there is no .catch()', () => {
-      const scheduler = new ScopedLayoutScheduler();
+      const owner = {};
       const error = new Error('unhandled');
 
-      scheduler
-        .task('a')
+      layoutScheduler
+        .task(owner, 'a')
         .read(() => {
           throw error;
         })
@@ -348,11 +364,11 @@ describe('LayoutScheduler', () => {
     });
 
     it('reports an error thrown inside .catch() as uncaught', () => {
-      const scheduler = new ScopedLayoutScheduler();
+      const owner = {};
       const handlerError = new Error('handler failed');
 
-      scheduler
-        .task('a')
+      layoutScheduler
+        .task(owner, 'a')
         .read(() => {
           throw new Error('original');
         })
@@ -367,10 +383,10 @@ describe('LayoutScheduler', () => {
     });
 
     it('does not report errors handled by .catch()', () => {
-      const scheduler = new ScopedLayoutScheduler();
+      const owner = {};
 
-      scheduler
-        .task('a')
+      layoutScheduler
+        .task(owner, 'a')
         .read(() => {
           throw new Error('handled');
         })
@@ -381,44 +397,5 @@ describe('LayoutScheduler', () => {
 
       expect(() => vi.runAllTimers()).not.toThrow();
     });
-  });
-});
-
-describe('@withLayoutScheduler', () => {
-  it('gives every instance its own scope', () => {
-    @withLayoutScheduler
-    class Foo extends Component {
-      layoutScheduler!: ScopedLayoutScheduler;
-    }
-
-    const first = new Foo({});
-    const second = new Foo({});
-
-    expect(first.layoutScheduler).toBeInstanceOf(ScopedLayoutScheduler);
-    expect(first.layoutScheduler).not.toBe(second.layoutScheduler);
-  });
-
-  it('cancels pending tasks on unmount', () => {
-    const read = vi.fn();
-
-    @withLayoutScheduler
-    class Foo extends Component {
-      layoutScheduler!: ScopedLayoutScheduler;
-
-      componentWillUnmount() {}
-
-      doSomeLayoutWork() {
-        this.layoutScheduler.task('a').read(read).schedule();
-      }
-    }
-
-    const instance = new Foo({});
-
-    instance.doSomeLayoutWork();
-    instance.componentWillUnmount();
-
-    nextFrame();
-
-    expect(read).not.toHaveBeenCalled();
   });
 });
