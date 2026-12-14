@@ -558,15 +558,15 @@ export const theme: Theme = {
         value: warning.at(L_BG_SECONDARY_HOVER),
         description: 'Hover state of the secondary background of the message with warning information you want to accent.',
       },
-      bg_secondary_neutral_strong_DEFAULT: {
+      bg_secondary_strong_neutral_DEFAULT: {
         value: neutral.at(L_BG_SECONDARY_STRONG),
         description: 'Shade for the secondary background of the interface which contains the main data and information.',
       },
-      bg_secondary_neutral_strong_active: {
+      bg_secondary_strong_neutral_active: {
         value: neutral.at(L_BG_SECONDARY_STRONG_ACTIVE),
         description: 'Active (selected) state of the shade for the secondary background of the interface which contains the main data and information.',
       },
-      bg_secondary_neutral_strong_hover: {
+      bg_secondary_strong_neutral_hover: {
         value: neutral.at(L_BG_SECONDARY_STRONG_HOVER),
         description: 'Hover state of the secondary strong background of the interface which contains the main data and information.',
       },
@@ -2638,11 +2638,6 @@ type SemanticColors = {
         DEFAULT: Value;
         hover: Value;
         active: Value;
-        strong: {
-          DEFAULT: Value;
-          hover: Value;
-          active: Value;
-        };
       };
       info: {
         DEFAULT: Value;
@@ -2675,6 +2670,13 @@ type SemanticColors = {
         active: Value;
       };
       invert: Value;
+      strong: {
+        neutral: {
+          DEFAULT: Value;
+          hover: Value;
+          active: Value;
+        };
+      };
     };
     highlight: {
       results: Value;

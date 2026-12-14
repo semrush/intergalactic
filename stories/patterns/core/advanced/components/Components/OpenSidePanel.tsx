@@ -68,7 +68,7 @@ export function OpenSidePanel() {
                 direction='column'
                 gap={3}
                 p={5}
-                bg='bg-secondary-neutral-strong'
+                bg='bg-secondary-strong-neutral'
                 borderRadius='surface-rounded'
               >
                 {keyValues.map((row, index) => (
