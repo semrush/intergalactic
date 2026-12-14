@@ -11,6 +11,7 @@ const Demo = () => {
         data={data}
         plotWidth={300}
         plotHeight={300}
+        showTooltip={true}
         legendProps={legendProps}
         aria-label='Venn chart'
       />
