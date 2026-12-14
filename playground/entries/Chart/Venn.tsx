@@ -15,12 +15,8 @@ export type VennChartJSXProps = JSXProps<VennChartProps>;
 
 const data = {
   'G': 200,
-  'F': 200,
-  'C': 500,
-  'G/F': 100,
-  'G/C': 100,
-  'F/C': 100,
-  'G/F/C': 100,
+  'F': 120,
+  'G/F': 60,
 };
 
 function getJSX(props: VennChartJSXProps) {
@@ -29,7 +25,6 @@ function getJSX(props: VennChartJSXProps) {
     legendMap: {
       G: { label: 'Good' },
       F: { label: 'Fast' },
-      C: { label: 'Clean' },
     },
   };
   return (

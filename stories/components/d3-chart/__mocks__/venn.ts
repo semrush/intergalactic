@@ -1,12 +1,8 @@
 export default {
   Default: {
     'G': 200,
-    'F': 200,
-    'C': 500,
-    'G/F': 100,
-    'G/C': 100,
-    'F/C': 100,
-    'G/F/C': 100,
+    'F': 100,
+    'G/F': 50,
   },
   SwitchOrder: {
     'F': 5,
