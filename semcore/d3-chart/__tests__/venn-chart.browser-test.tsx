@@ -39,7 +39,7 @@ test.describe(`${TAG.VISUAL}`, () => {
     await locators.plot(page).first().waitFor({ state: 'visible' });
 
     await test.step('Verify highlights on hover', async () => {
-      await locators.vennCircle(page, 2).hover();
+      await locators.vennCircle(page, 0).hover();
       await page.waitForTimeout(500);
       await expect(page).toHaveScreenshot();
     });
