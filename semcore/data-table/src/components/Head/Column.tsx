@@ -59,6 +59,7 @@ export class Column<
   static displayName = 'Column';
   static style = style;
 
+  private readonly layoutOwner = Symbol('data-table-column');
   columnRef = React.createRef<HTMLDivElement>();
   sortWrapperRef = React.createRef<HTMLDivElement>();
 
@@ -70,7 +71,7 @@ export class Column<
     const { parent, sticky, changeSortSize, name, sort, scrollDirection, headerNodesMap } = this.asProps;
 
     layoutScheduler
-      .task(this)
+      .task(this.layoutOwner)
       .read(() => {
         const columnElement = this.columnRef.current;
         if (!columnElement) return layoutScheduler.skip();
@@ -116,7 +117,7 @@ export class Column<
   }
 
   componentWillUnmount(): void {
-    layoutScheduler.cancel(this);
+    layoutScheduler.cancel(this.layoutOwner);
 
     const columnElement = this.columnRef.current;
     const columnName = columnElement?.getAttribute('name');

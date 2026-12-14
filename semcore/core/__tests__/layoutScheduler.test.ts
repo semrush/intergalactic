@@ -40,7 +40,7 @@ afterEach(() => {
 describe('LayoutScheduler', () => {
   describe('batching', () => {
     it('runs all reads before all writes, regardless of chaining order', () => {
-      const owner = {};
+      const owner = Symbol('button');
       const log: string[] = [];
 
       layoutScheduler
@@ -60,8 +60,8 @@ describe('LayoutScheduler', () => {
     });
 
     it('batches tasks of different components into the same frame', () => {
-      const firstOwner = {};
-      const secondOwner = {};
+      const firstOwner = Symbol('button');
+      const secondOwner = Symbol('link');
       const log: string[] = [];
 
       layoutScheduler.task(firstOwner, 'size').read(() => log.push('read first')).write(() => log.push('write first')).schedule();
@@ -75,7 +75,7 @@ describe('LayoutScheduler', () => {
     });
 
     it('moves tasks scheduled during a flush to the next frame', () => {
-      const owner = {};
+      const owner = Symbol('button');
       const nestedRead = vi.fn();
 
       layoutScheduler
@@ -99,7 +99,7 @@ describe('LayoutScheduler', () => {
 
   describe('data flow', () => {
     it('pipes the result of each read into the next one', () => {
-      const owner = {};
+      const owner = Symbol('button');
       const second = vi.fn((value: number) => value);
 
       layoutScheduler
@@ -114,7 +114,7 @@ describe('LayoutScheduler', () => {
     });
 
     it('passes the result of the last read to every write', () => {
-      const owner = {};
+      const owner = Symbol('button');
       const firstWrite = vi.fn();
       const secondWrite = vi.fn();
 
@@ -133,8 +133,8 @@ describe('LayoutScheduler', () => {
     });
 
     it('passes the read result to it\'s own write pipeline', () => {
-      const firstOwner = {};
-      const secondOwner = {};
+      const firstOwner = Symbol('button');
+      const secondOwner = Symbol('link');
 
       const firstWriteHandler = vi.fn();
       const secondWriteHandler = vi.fn();
@@ -151,7 +151,7 @@ describe('LayoutScheduler', () => {
 
   describe('skip()', () => {
     it('cancels remaining reads and all writes of the task', () => {
-      const owner = {};
+      const owner = Symbol('button');
       const secondRead = vi.fn();
       const write = vi.fn();
 
@@ -169,7 +169,7 @@ describe('LayoutScheduler', () => {
     });
 
     it('does not affect other tasks', () => {
-      const owner = {};
+      const owner = Symbol('button');
       const write = vi.fn();
 
       layoutScheduler.task(owner, 'skipped').read(() => layoutScheduler.skip()).write(vi.fn()).schedule();
@@ -183,7 +183,7 @@ describe('LayoutScheduler', () => {
 
   describe('deduplication', () => {
     it('keeps only the latest task with the same key', () => {
-      const owner = {};
+      const owner = Symbol('button');
       const first = vi.fn();
       const second = vi.fn();
 
@@ -197,7 +197,7 @@ describe('LayoutScheduler', () => {
     });
 
     it('does not deduplicate anonymous tasks', () => {
-      const owner = {};
+      const owner = Symbol('button');
       const read = vi.fn();
 
       layoutScheduler.task(owner).read(read).schedule();
@@ -210,8 +210,8 @@ describe('LayoutScheduler', () => {
     });
 
     it('does not deduplicate the same key across different owners', () => {
-      const firstOwner = {};
-      const secondOwner = {};
+      const firstOwner = Symbol('button');
+      const secondOwner = Symbol('link');
       const firstRead = vi.fn();
       const secondRead = vi.fn();
 
@@ -225,7 +225,7 @@ describe('LayoutScheduler', () => {
     });
 
     it('allows the same key again in the next frame', () => {
-      const owner = {};
+      const owner = Symbol('button');
       const read = vi.fn();
 
       layoutScheduler.task(owner, 'shadow').read(read).schedule();
@@ -239,7 +239,7 @@ describe('LayoutScheduler', () => {
 
   describe('cancel()', () => {
     it('drops pending keyed and anonymous tasks of the owner', () => {
-      const owner = {};
+      const owner = Symbol('button');
       const keyed = vi.fn();
       const anonymous = vi.fn();
 
@@ -254,8 +254,8 @@ describe('LayoutScheduler', () => {
     });
 
     it('does not drop tasks of other owners', () => {
-      const cancelled = {};
-      const alive = {};
+      const cancelled = Symbol('button');
+      const alive = Symbol('link');
       const cancelledRead = vi.fn();
       const aliveRead = vi.fn();
 
@@ -272,7 +272,7 @@ describe('LayoutScheduler', () => {
     });
 
     it('cancels the frame when the queue becomes empty', () => {
-      const owner = {};
+      const owner = Symbol('button');
 
       layoutScheduler.task(owner, 'a').read(() => 1).schedule();
       layoutScheduler.cancel(owner);
@@ -287,7 +287,7 @@ describe('LayoutScheduler', () => {
     });
 
     it('passes a read error to .catch() with phase and key, and skips writes', () => {
-      const owner = {};
+      const owner = Symbol('button');
       const error = new Error('read failed');
       const onError = vi.fn();
       const write = vi.fn();
@@ -308,7 +308,7 @@ describe('LayoutScheduler', () => {
     });
 
     it('passes a write error to .catch() and still runs the other writes of the task', () => {
-      const owner = {};
+      const owner = Symbol('button');
       const error = new Error('write failed');
       const onError = vi.fn();
       const secondWrite = vi.fn();
@@ -330,7 +330,7 @@ describe('LayoutScheduler', () => {
     });
 
     it('does not break other tasks in the same frame', () => {
-      const owner = {};
+      const owner = Symbol('button');
       const write = vi.fn();
 
       layoutScheduler
@@ -348,7 +348,7 @@ describe('LayoutScheduler', () => {
     });
 
     it('reports an error as uncaught when there is no .catch()', () => {
-      const owner = {};
+      const owner = Symbol('button');
       const error = new Error('unhandled');
 
       layoutScheduler
@@ -364,7 +364,7 @@ describe('LayoutScheduler', () => {
     });
 
     it('reports an error thrown inside .catch() as uncaught', () => {
-      const owner = {};
+      const owner = Symbol('button');
       const handlerError = new Error('handler failed');
 
       layoutScheduler
@@ -383,7 +383,7 @@ describe('LayoutScheduler', () => {
     });
 
     it('does not report errors handled by .catch()', () => {
-      const owner = {};
+      const owner = Symbol('button');
 
       layoutScheduler
         .task(owner, 'a')

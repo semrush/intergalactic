@@ -3,7 +3,7 @@ import logger from './logger';
 type ReadFn<In, Out> = (input: In) => Out;
 type WriteFn<In> = (input: In) => void;
 
-type Owner = object;
+type Owner = symbol;
 
 export type LayoutTaskErrorInfo = {
   phase: 'read' | 'write';
@@ -35,6 +35,19 @@ const requestFrame = (cb: () => void): number =>
 
 const cancelFrame = (id: number) =>
   typeof cancelAnimationFrame === 'function' ? cancelAnimationFrame(id) : clearTimeout(id);
+
+const describeOwner = (owner: Owner) => owner.description ?? 'unknown';
+
+const describeAnonymous = (tasks: Task[]) => {
+  const counts = new Map<string, number>();
+
+  for (const task of tasks) {
+    const name = describeOwner(task.owner);
+    counts.set(name, (counts.get(name) ?? 0) + 1);
+  }
+
+  return [...counts].map(([name, count]) => `${name} x${count}`).join(', ') || '0';
+};
 
 const reportUncaught = (error: unknown) => {
   setTimeout(() => {
@@ -140,7 +153,7 @@ export class LayoutScheduler {
     const tasks = [...keyedTasks, ...this.anonymousTasks];
 
     logger.verbose(
-      `\nTimestamp: ${performance.now().toFixed(1)} \nKeyed: ${keyedTasks.map((task) => task.key).join(', ')} \nAnonymous: ${this.anonymousTasks.length}`,
+      `\nTimestamp: ${performance.now().toFixed(1)} \nKeyed: ${keyedTasks.map((task) => `${describeOwner(task.owner)}:${task.key}`).join(', ')} \nAnonymous: ${describeAnonymous(this.anonymousTasks)}`,
       'LayoutScheduler',
     );
 

@@ -118,6 +118,7 @@ class DataTableRoot<
     };
   }
 
+  private readonly layoutOwner = Symbol('data-table');
   private columns: DTColumn[] = [];
   private treeColumns: DTColumn[] = [];
   private tmpColumns: ColumnsConfig = [];
@@ -229,7 +230,7 @@ class DataTableRoot<
   }
 
   componentWillUnmount() {
-    layoutScheduler.cancel(this);
+    layoutScheduler.cancel(this.layoutOwner);
 
     if (this.containerResizeEndTimeoutId) {
       clearTimeout(this.containerResizeEndTimeoutId);
@@ -257,7 +258,7 @@ class DataTableRoot<
 
   scheduleStickyHeaderAnimation() {
     layoutScheduler
-      .task(this, 'sticky-header')
+      .task(this.layoutOwner, 'sticky-header')
       .read(() => {
         const scrollArea = this.scrollAreaRef.current;
         const table = this.tableContainerRef.current;
@@ -284,7 +285,7 @@ class DataTableRoot<
 
   scheduleContainerHeight() {
     layoutScheduler
-      .task(this, 'container-height')
+      .task(this.layoutOwner, 'container-height')
       .read(() => {
         const scrollArea = this.scrollAreaRef.current;
         const table = this.tableContainerRef.current;
@@ -300,7 +301,7 @@ class DataTableRoot<
 
   scheduleHorizontalShadow() {
     layoutScheduler
-      .task(this, 'horizontal-shadow')
+      .task(this.layoutOwner, 'horizontal-shadow')
       .read(() => {
         const table = this.tableContainerRef.current;
 
@@ -328,7 +329,7 @@ class DataTableRoot<
 
   scheduleScrollOffset(onCommit?: () => void) {
     layoutScheduler
-      .task(this, 'scroll-offset')
+      .task(this.layoutOwner, 'scroll-offset')
       .read(() => this.measureFixedColumns())
       .write((sizes) => {
         this.setState({ scrollOffset: this.getScrollOffsetValue(sizes) }, onCommit);
@@ -518,7 +519,7 @@ class DataTableRoot<
 
   handleDocumentScroll = () => {
     layoutScheduler
-      .task(this, 'document-scroll')
+      .task(this.layoutOwner, 'document-scroll')
       .read(() => {
         const tableContainer = this.tableContainerRef.current;
         if (!tableContainer) return layoutScheduler.skip();
@@ -873,7 +874,7 @@ class DataTableRoot<
       const target = e.target as HTMLElement;
 
       layoutScheduler
-        .task(this, 'virtual-scroll')
+        .task(this.layoutOwner, 'virtual-scroll')
         .read(() => target.scrollTop)
         .write((scrollTop) => {
           if (scrollTop !== this.state.scrollTop) {
