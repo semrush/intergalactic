@@ -14,9 +14,7 @@ import UsageMeter from '../src/inner-components/UsageMeter/UsageMeter';
 
 const translationsDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src/translations');
 
-// Skipped until fixed: localizedMessages is wrapped in `as any`, so the check cannot read the exported locales
-// TODO: Remove the skip once `as any` is removed from the locales file.
-describe.skip('limits Translations exports', () => {
+describe('limits Translations exports', () => {
   runTranslationsCheckTest('@semcore/limits');
 });
 

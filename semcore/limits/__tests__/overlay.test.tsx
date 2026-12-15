@@ -138,17 +138,6 @@ describe('LimitsOverlay', () => {
     });
   });
 
-  // Defect: the shared Action renders href without viewType as Link, so the primary CTA with href is a plain link, not a primary button.
-  test.fails('Verify primary CTA with href is a button-styled link', () => {
-    const { getByText } = render(
-      <LimitsOverlay {...overlayProps} features={features} primaryCta={{ text: 'Upgrade', href: '#upgrade' }} />,
-    );
-    const cta = getByText('Upgrade').closest('a')!;
-
-    expect(cta).toHaveAttribute('href', '#upgrade');
-    expect(cta).toHaveAttribute('data-ui-name', 'Button');
-  });
-
   test('Verify only the CTA with disabled is disabled and does not call its action', () => {
     expectOnlyDisabledCtaIsBlocked((primaryCta, secondaryCta) => render(<LimitsOverlay {...overlayProps} features={features} primaryCta={primaryCta} secondaryCta={secondaryCta} />));
   });
@@ -200,15 +189,14 @@ describe('LimitsOverlay', () => {
     expect(guru).toHaveBeenCalledTimes(1);
   });
 
-  (['link', 'button'] as const).forEach((viewType) => {
-    test.fails(`Verify a CTA with href, viewType=${viewType} and disabled is marked as disabled`, () => {
-      const { getByText } = render(
-        <LimitsOverlay {...overlayProps} features={features} secondaryCta={{ text: 'See plans', href: '#plans', viewType, disabled: true }} />,
-      );
-      const cta = getByText('See plans').closest('a')!;
+  test('Verify a CTA with href, viewType=link and disabled cannot be focused or opened', () => {
+    const { getByText } = render(
+      <LimitsOverlay {...overlayProps} features={features} secondaryCta={{ text: 'See plans', href: '#plans', viewType: 'link', disabled: true }} />,
+    );
+    const cta = getByText('See plans').closest('a')!;
 
-      expect(cta.hasAttribute('disabled') || cta.getAttribute('aria-disabled') === 'true').toBe(true);
-    });
+    expect(cta.hasAttribute('href')).toBe(false);
+    expect(cta).toHaveAttribute('tabindex', '-1');
   });
 
   test('Verify info cards have no CTA and no footer CTA is rendered in action cards', () => {

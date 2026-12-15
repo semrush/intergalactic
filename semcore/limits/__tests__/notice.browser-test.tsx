@@ -323,7 +323,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     test('Verify seamless purchase wraps inside a 280px notice', {
       tag: [TAG.PRIORITY_MEDIUM, ...NOTICE_TAGS, '@tooltip', '@description-tooltip'],
     }, async ({ page }) => {
-      await loadNotice(page, purchaseInNotice('default', { w: 280 }));
+      await loadNotice(page, purchaseInNotice({ w: 280 }));
       const description = locators.purchase(page).locator(':scope > p').last();
 
       expect(await getOverflow(locators.purchase(page))).toBe(0);
@@ -388,7 +388,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
   test('Verify Tab after the CTA goes to the price details of seamless purchase', {
     tag: [TAG.PRIORITY_HIGH, TAG.KEYBOARD, ...NOTICE_TAGS, '@tooltip', '@description-tooltip'],
   }, async ({ page }) => {
-    await loadNotice(page, purchaseInNotice('default'));
+    await loadNotice(page, purchaseInNotice());
 
     await page.getByRole('button', { name: PRIMARY_CTA }).focus();
     await page.keyboard.press('Tab');
