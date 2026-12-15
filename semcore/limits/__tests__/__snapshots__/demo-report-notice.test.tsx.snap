@@ -86,7 +86,7 @@ exports[`LimitsDemoReportNotice > Verify data-ui-name 1`] = `
           "uiName": "Flex",
         },
       ],
-      "uiName": "Limits.ReportNotice",
+      "uiName": "Limits.DemoReportNotice",
     },
   ],
   "uiName": null,

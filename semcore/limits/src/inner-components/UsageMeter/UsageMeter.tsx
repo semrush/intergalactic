@@ -62,7 +62,7 @@ function UsageMeter(
         <SUsageMeterUsage size={200}>
           <Text fontWeight='bold'>{usageAmountText}</Text>
           {' '}
-          {getI18nText('used')}
+          {usedText}
         </SUsageMeterUsage>
       </SUsageMeterHeader>
       <SUsageMeterIndicator

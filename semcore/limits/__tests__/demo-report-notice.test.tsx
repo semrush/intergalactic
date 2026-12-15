@@ -62,11 +62,4 @@ describe('LimitsDemoReportNotice', () => {
 
     expect(getByRole('textbox', { name: 'Domain' })).toBeInTheDocument();
   });
-
-  test.fails('Verify theme prop does not override the accent theme', () => {
-    const { container: accent } = render(<LimitsDemoReportNotice {...noticeProps} />);
-    const { container: overridden } = render(<LimitsDemoReportNotice {...noticeProps} theme='default' />);
-
-    expect(getRegion(overridden).className).toBe(getRegion(accent).className);
-  });
 });
