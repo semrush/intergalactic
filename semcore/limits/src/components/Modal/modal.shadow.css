@@ -151,11 +151,11 @@ SModal {
         overflow: hidden;
 
         &:not(:has(SCustom)) {
-          padding: var(--intergalactic-spacing-6x, 24px);
+          padding: var(--intergalactic-spacing-10x, 40px) var(--intergalactic-spacing-6x, 24px);
+        }
 
-          SModalFooter {
-            height: var(--intergalactic-spacing-14x, 56px);
-          }
+        &:has(SImageWrapper) {
+          padding-top: var(--intergalactic-spacing-6x, 24px);
         }
 
         SImageWrapper {
@@ -188,6 +188,7 @@ SModal {
       flex-direction: column;
       flex-wrap: nowrap;
       gap: var(--intergalactic-spacing-3x, 12px);
+      padding: var(--intergalactic-spacing-6x, 24px);
 
       SModalAdditionActions {
         flex-direction: column;
