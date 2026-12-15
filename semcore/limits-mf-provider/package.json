@@ -1,0 +1,24 @@
+{
+  "name": "@semcore/limits-mf-provider",
+  "description": "Semrush Limits MF provider",
+  "version": "18.0.0",
+  "sideEffects": false,
+  "author": "UI-kit team <ui-kit-team@semrush.com>",
+  "license": "MIT",
+  "scripts": {
+    "build": "pnpm vite build",
+    "preview:mf": "pnpm vite preview"
+  },
+  "exports": {
+    "types": "./lib/@mf-types/LimitsProvider.d.ts",
+    "import": "./lib/index.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/semrush/intergalactic.git",
+    "directory": "semcore/limits-mf-provider"
+  },
+  "dependencies": {
+    "@formatjs/intl": "^6.2.1"
+  }
+}

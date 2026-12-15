@@ -34,10 +34,6 @@ declare namespace NSLimitsDropdownContent {
        */
       usage?: NSLimitsUsageMeter.Props | NSLimitsUsageMeter.Props[];
       /**
-       * Locale for the built-in texts.
-       */
-      locale?: string;
-      /**
        * Props of seamless purchase notice. If not set, the seamless purchase notice isn't rendered
        */
       seamlessPurchase?: NSSeamlessPurchaseNotice.Props;

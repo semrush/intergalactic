@@ -17,6 +17,7 @@ import ActionCardsExample, { defaultActionCardsProps } from './examples/overlay/
 import InfoCardsExample, { defaultInfoCardsProps } from './examples/overlay/InfoCards';
 import LimitedTableExample, { limitedModeDefaultProps } from './examples/overlay/LimitedTable';
 import ListExample, { defaultListProps } from './examples/overlay/List';
+import { LimitsProviderDecorator } from './limitsProviderDecorator';
 
 const dataArea = AreaMockData.Default;
 const dataLine = LineMockData.Default;
@@ -54,21 +55,21 @@ export const List: StoryObj<Parameters<typeof ListExample>[0]> = {
   args: defaultListProps,
   argTypes: ArgsHelper.typesFor([defaults, usage, trustLine, actions, features, seamlessPurchase]),
   render: ListExample,
-  decorators: [BoxOverlay],
+  decorators: [BoxOverlay, LimitsProviderDecorator],
 };
 
 export const InfoCards: StoryObj<Parameters<typeof InfoCardsExample>[0]> = {
   args: defaultInfoCardsProps,
   argTypes: ArgsHelper.typesFor([defaults, actions, trustLine, infoCards, seamlessPurchase]),
   render: InfoCardsExample,
-  decorators: [BoxOverlay],
+  decorators: [BoxOverlay, LimitsProviderDecorator],
 };
 
 export const ActionCards: StoryObj<Parameters<typeof ActionCardsExample>[0]> = {
   args: defaultActionCardsProps,
   argTypes: ArgsHelper.typesFor([defaults, actionCards, seamlessPurchase]),
   render: ActionCardsExample,
-  decorators: [BoxOverlay],
+  decorators: [BoxOverlay, LimitsProviderDecorator],
 };
 
 export const LimitedTable: StoryObj<Parameters<typeof LimitedTableExample>[0]> = {

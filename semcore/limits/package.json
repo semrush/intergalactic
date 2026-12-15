@@ -31,12 +31,14 @@
     "@semcore/illustration": "^18.0.0",
     "@semcore/link": "^18.0.1",
     "@semcore/divider": "^18.0.0",
-    "@semcore/spin": "^18.0.0"
+    "@semcore/spin": "^18.0.0",
+    "@semcore/skeleton": "^18.0.0"
   },
   "devDependencies": {
     "@semcore/core": "workspace:*",
     "@semcore/base-components": "workspace:*",
-    "@semcore/testing-utils": "workspace:*"
+    "@semcore/testing-utils": "workspace:*",
+    "@semcore/limits-mf-provider": "workspace:*"
   },
   "peerDependencies": {
     "@semcore/base-components": "^18.0.0"

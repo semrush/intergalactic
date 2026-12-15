@@ -44,7 +44,6 @@ class NoticeBaseRoot extends Component<
       primaryCta,
       secondaryCta,
       trustLine,
-      locale,
       uid,
       styles,
       seamlessPurchase,
@@ -75,10 +74,10 @@ class NoticeBaseRoot extends Component<
               {secondaryCta && (<Action {...secondaryCta} use='secondary' size='m' />)}
             </SNoticeCtas>
             {secondaryCta && trustLine && <SNoticeDivider orientation='vertical' />}
-            {trustLine && <TrustLine locale={locale} {...(typeof trustLine === 'object' ? trustLine : {})} />}
+            {trustLine && <TrustLine {...(typeof trustLine === 'object' ? trustLine : {})} />}
           </SNoticeActions>
           {seamlessPurchase && (
-            <SSeamlessPurchaseNotice locale={locale} {...seamlessPurchase} />
+            <SSeamlessPurchaseNotice {...seamlessPurchase} />
           )}
         </SNoticeContent>
         {hasAside && <SNoticeAside>{aside}</SNoticeAside>}

@@ -49,7 +49,7 @@ declare namespace NSLimitsOverlay {
     features?: never;
   };
 
-  type Props = WithI18nEnhanceProps & {
+  type Props = {
     /**
      * Title of the overlay
      */

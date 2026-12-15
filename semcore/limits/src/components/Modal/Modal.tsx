@@ -70,7 +70,6 @@ class ModalRoot extends Component<
       primaryCta,
       secondaryCta,
       trustLine,
-      locale,
       advancedSteps, advancedImage, advancedCustom,
       usage,
       additionalLink,
@@ -92,7 +91,7 @@ class ModalRoot extends Component<
         __excludeProps={['title']}
       >
         <SModalContent>
-          {usage && <SContentUsageMeter locale={locale} {...usage} />}
+          {usage && <SContentUsageMeter {...usage} />}
           <UiKitModal.Title tag={`h${headingLevel}`} mb={0} mr={usage || Boolean(advanced) ? 0 : undefined}>{title}</UiKitModal.Title>
           <SModalDescription size={300} tag='div'>{description}</SModalDescription>
 
@@ -112,7 +111,7 @@ class ModalRoot extends Component<
               <Actions primaryCta={primaryCta} secondaryCta={secondaryCta} size='l' />
             )}
             <SModalAdditionActions>
-              {trustLine && <TrustLine locale={locale} {...(typeof trustLine === 'object' ? trustLine : {})} />}
+              {trustLine && <TrustLine {...(typeof trustLine === 'object' ? trustLine : {})} />}
               {trustLine && additionalLink && (<SDivider orientation='vertical' h={12} m='auto' />)}
               {additionalLink && <Link href={additionalLink.href} size={200}>{additionalLink.text}</Link>}
             </SModalAdditionActions>

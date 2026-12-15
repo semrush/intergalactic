@@ -1,11 +1,11 @@
 import type { Intergalactic } from '@semcore/core';
-import type { WithI18nEnhanceProps } from '@semcore/core/lib/utils/enhances/i18nEnhance';
+import type { LimitsProvider } from '@semcore/limits-mf-provider';
 
 import type { NSSeamlessPurchaseNoticeResultModal } from './ResultModal.type';
 
 declare namespace NSSeamlessPurchaseNotice {
 
-  type Props = WithI18nEnhanceProps & {
+  type Props = {
     /**
      * The price of product/addon.
      */
@@ -36,7 +36,12 @@ declare namespace NSSeamlessPurchaseNotice {
     state: 'default';
   };
 
-  type Component = Intergalactic.Component<'div', Props> & {
+  /**
+   * Provider for limits. Use it from `sm2.getModule('LimitsProvider')`
+   */
+  type Context = LimitsProvider | undefined;
+
+  type Component = Intergalactic.Component<'div', Props, Context> & {
     ResultModal: NSSeamlessPurchaseNoticeResultModal.Component;
   };
 }

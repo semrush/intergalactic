@@ -34,7 +34,6 @@ class OverlayRoot extends Component<
   render() {
     const {
       styles,
-      locale,
       usage,
       title,
       description,
@@ -67,7 +66,7 @@ class OverlayRoot extends Component<
           role='region'
           aria-labelledby={titleId}
         >
-          {usage && <SContentUsageMeter locale={locale} {...usage} />}
+          {usage && <SContentUsageMeter {...usage} />}
           <SContentHeader>
             <SContentTitle tag={`h${headingLevel}`} id={titleId} size={400} semibold>
               {title}
@@ -80,7 +79,7 @@ class OverlayRoot extends Component<
             <>
               {primaryCta && (<Actions primaryCta={primaryCta} secondaryCta={secondaryCta} size='l' />)}
 
-              {trustLine && <TrustLine locale={locale} {...(typeof trustLine === 'object' ? trustLine : {})} />}
+              {trustLine && <TrustLine {...(typeof trustLine === 'object' ? trustLine : {})} />}
 
               {seamlessPurchase && (
                 <>

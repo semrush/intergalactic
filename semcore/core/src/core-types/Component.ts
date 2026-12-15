@@ -83,7 +83,8 @@ export abstract class Component<
   InnerProps = {},
   State = {},
   DefaultProps extends Intergalactic.InternalTypings.ValidDefaultProps<DefaultProps, Props & InnerProps> = never,
-> extends PureComponent<Props, State> {
+  Context = unknown,
+> extends PureComponent<Props, State, Context> {
   protected __defaultProps: DefaultProps = {} as DefaultProps;
 
   constructor(props: Props) {
@@ -124,6 +125,8 @@ export abstract class Component<
       ([DefaultProps] extends [never] ? {} : Intergalactic.InternalTypings.MappedDefaultProps<DefaultProps, Props & InnerProps>)
     >;
   }
+
+  public override context: Context = undefined as Context;
 
   protected Root: RootResult<any> = undefined as any;
 

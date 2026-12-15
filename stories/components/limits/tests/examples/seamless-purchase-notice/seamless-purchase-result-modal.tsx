@@ -9,6 +9,7 @@ type Props = {
   /** Empty means the component's default support page. */
   supportLink?: string;
   visible: boolean;
+  _withLimitsProvider: boolean;
 };
 
 const Demo = (props: Props) => {
@@ -49,6 +50,7 @@ export const defaultProps: Props = {
   description: 'You can start using it right now.',
   supportLink: '',
   visible: true,
+  _withLimitsProvider: true,
 };
 
 Demo.defaultProps = defaultProps;

@@ -1,10 +1,11 @@
 import { Box, Flex } from '@semcore/base-components';
 import { ButtonLink } from '@semcore/button';
-import { Component, createComponent, Root, sstyled, type Intergalactic } from '@semcore/core';
-import i18nEnhance from '@semcore/core/lib/utils/enhances/i18nEnhance';
+import { Component, createComponent, Root, sstyled } from '@semcore/core';
 import uniqueIDEnhancement from '@semcore/core/lib/utils/uniqueID';
 import InfoM from '@semcore/icon/Info/m';
+import type { LimitsProvider } from '@semcore/limits-mf-provider';
 import Link from '@semcore/link';
+import Skeleton from '@semcore/skeleton';
 import Spin from '@semcore/spin';
 import { DescriptionTooltip } from '@semcore/tooltip';
 import { Text } from '@semcore/typography';
@@ -13,8 +14,7 @@ import React from 'react';
 import ResultModal from './ResultModal';
 import style from './SeamlessPurchaseNotice.shadow.css';
 import type { NSSeamlessPurchaseNotice } from './SeamlessPurchaseNotice.type';
-import { TAX_COLLECTED_KB } from '../../constants';
-import { localizedMessages } from '../../translations/__intergalactic-dynamic-locales';
+import { Context } from '../Context/Context';
 
 class SeamlessPurchaseNoticeRoot extends Component<
   NSSeamlessPurchaseNotice.Props,
@@ -22,11 +22,13 @@ class SeamlessPurchaseNoticeRoot extends Component<
   {},
   {},
   {},
-  NSSeamlessPurchaseNotice.DefaultProps
+  NSSeamlessPurchaseNotice.DefaultProps,
+  LimitsProvider | undefined
 > {
   static style = style;
   static displayName = 'Limits.SeamlessPurchaseNotice';
-  static enhance = [i18nEnhance(localizedMessages), uniqueIDEnhancement()] as const;
+  static enhance = [uniqueIDEnhancement()] as const;
+  static contextType = Context;
 
   static defaultProps: NSSeamlessPurchaseNotice.DefaultProps = {
     state: 'default',
@@ -38,7 +40,23 @@ class SeamlessPurchaseNoticeRoot extends Component<
     const SDescription = Text;
     const SDescriptionTooltipTrigger = DescriptionTooltip.Trigger;
 
-    const { styles, price, name, getI18nText, hideDescriptionTooltip, state, processingDescription } = this.asProps;
+    const { styles, price, name, hideDescriptionTooltip, state, processingDescription } = this.asProps;
+
+    const limitsProvider = this.context;
+
+    if (limitsProvider === undefined) {
+      return sstyled(styles)(
+        <SContainer render={Box} __excludeProps={['name']}>
+          <Skeleton h={24}>
+            <Skeleton.Text width='60%' />
+            <Skeleton.Text y={18} />
+          </Skeleton>
+        </SContainer>,
+      );
+    }
+
+    const getI18nText = limitsProvider.getI18nText;
+    const TAX_COLLECTED_KB = limitsProvider.getLink('taxCollectedKb');
 
     if (state === 'processing') {
       return sstyled(styles)(

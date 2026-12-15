@@ -33,10 +33,6 @@ declare namespace NSLimitsUsageMeter {
        * @default default
        */
       theme?: NSLimitsUsageMeter.Theme;
-      /**
-       * Locale for the built-in texts
-       */
-      locale?: string;
     };
 
     type InternalProps = {
