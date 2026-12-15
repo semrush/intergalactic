@@ -152,11 +152,6 @@ export class LayoutScheduler {
     const keyedTasks = [...this.keyedTasks.values()].flatMap((ownerTasks) => [...ownerTasks.values()]);
     const tasks = [...keyedTasks, ...this.anonymousTasks];
 
-    logger.verbose(
-      `\nTimestamp: ${performance.now().toFixed(1)} \nKeyed: ${keyedTasks.map((task) => `${describeOwner(task.owner)}:${task.key}`).join(', ')} \nAnonymous: ${describeAnonymous(this.anonymousTasks)}`,
-      'LayoutScheduler',
-    );
-
     this.keyedTasks = new Map();
     this.anonymousTasks = [];
     this.frameId = null;

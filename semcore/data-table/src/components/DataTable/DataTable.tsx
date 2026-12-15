@@ -1144,16 +1144,21 @@ class DataTableRoot<
 
     if (!header) return sizes;
 
+    const fixedColumnNames = new Set<string>();
     for (const column of this.columns) {
-      if (!column.fixed) continue;
-
-      const node = header.querySelector(`[role="columnheader"][data-cell-name="${CSS.escape(column.name)}"]`);
-
-      if (node) {
-        const { width, height } = node.getBoundingClientRect();
-        sizes.set(column.name, { width, height });
-      }
+      if (column.fixed) fixedColumnNames.add(column.name);
     }
+
+    if (fixedColumnNames.size === 0) return sizes;
+
+    header.querySelectorAll<HTMLElement>('[role="columnheader"][data-cell-name]').forEach((node) => {
+      const name = node.getAttribute('data-cell-name');
+
+      if (name !== null && fixedColumnNames.has(name)) {
+        const { width, height } = node.getBoundingClientRect();
+        sizes.set(name, { width, height });
+      }
+    });
 
     sizes.forEach((size, name) => {
       this.headerNodesMap.set(name, size);
