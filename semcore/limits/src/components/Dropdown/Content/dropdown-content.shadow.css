@@ -33,7 +33,7 @@ SDropdownContentText {
 SDropdownContentUsageList {
   flex-direction: column;
   gap: var(--intergalactic-spacing-3x, 12px);
-  margin-top: var(--intergalactic-spacing-5x, 20px);
+  margin-top: var(--intergalactic-spacing-4x, 16px);
 }
 
 SDropdownContentFooter {
