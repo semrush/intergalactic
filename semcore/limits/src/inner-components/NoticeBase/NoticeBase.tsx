@@ -5,7 +5,7 @@ import Divider from '@semcore/divider';
 import SemcoreNotice from '@semcore/notice';
 import React from 'react';
 
-import style from './NoticeBase.shadow.css';
+import style from './noticeBase.shadow.css';
 import type { NSLimitsNoticeBase } from './NoticeBase.type';
 import SeamlessPurchaseNotice from '../../components/SeamlessPurchaseNotice/SeamlessPurchaseNotice';
 import Action from '../Actions/Action';

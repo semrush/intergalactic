@@ -5,7 +5,7 @@ import i18nEnhance from '@semcore/core/lib/utils/enhances/i18nEnhance';
 import UndoM from '@semcore/icon/Undo/m';
 import React from 'react';
 
-import style from './DemoReportNotice.shadow.css';
+import style from './demoReportNotice.shadow.css';
 import type { NSLimitsDemoReportNotice } from './DemoReportNotice.type';
 import NoticeBase from '../../inner-components/NoticeBase/NoticeBase';
 import { localizedMessages } from '../../translations/__intergalactic-dynamic-locales';
@@ -19,7 +19,7 @@ class DemoReportNoticeRoot extends Component<
   typeof DemoReportNoticeRoot.defaultProps
 > {
   static style = style;
-  static displayName = 'Limits.ReportNotice';
+  static displayName = 'Limits.DemoReportNotice';
   static enhance = [i18nEnhance(localizedMessages)] as const;
 
   static defaultProps = {
