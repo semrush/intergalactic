@@ -650,9 +650,13 @@ export abstract class AbstractChart<
     const yRightAxisRect = this.yRightAxisRef?.current?.getBoundingClientRect();
     // @ts-expect-error yAxisRef is in AbstractAxisChart only
     const xAxisRef = this.xAxisRef?.current?.getBoundingClientRect();
+    // @ts-expect-error xAxisTitleRef is in AbstractAxisChart only
+    const xAxisTitleRef = this.xAxisTitleRef?.current?.getBoundingClientRect();
+    // @ts-expect-error yAxisTitleRef is in AbstractAxisChart only
+    const yAxisTitleRef = this.yAxisTitleRef?.current?.getBoundingClientRect();
 
-    width = width - (yLeftAxisRect?.width ?? 0) - (yRightAxisRect?.width ?? 0);
-    height = height - (xAxisRef?.height ?? 0);
+    width = width - (yLeftAxisRect?.width ?? 0) - (yRightAxisRect?.width ?? 0) - (yAxisTitleRef?.width ?? 0);
+    height = height - (xAxisRef?.height ?? 0) - (xAxisTitleRef?.height ?? 0);
 
     if (aspect) {
       const minHeight = cssToIntDefault(computedStyles.getPropertyValue('min-height'), -1);

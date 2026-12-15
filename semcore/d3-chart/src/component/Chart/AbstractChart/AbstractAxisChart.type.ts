@@ -39,4 +39,29 @@ export type AbstractAxisChartProps<D extends ListData = ListData> = BaseChartPro
    */
   axisXValueFormatter?: (value: unknown) => React.ReactNode;
   axisYValueFormatter?: (value: unknown) => React.ReactNode;
+
+  /**
+   * Title of X axis. Rendered only when provided.
+   */
+  xAxisTitle?: string;
+  /**
+   * Position of X axis title.
+   * @default 'bottom'
+   */
+  xAxisTitlePosition?: 'top' | 'bottom';
+  /**
+   * Title of Y axis. Rendered only when provided.
+   */
+  yAxisTitle?: string;
+  /**
+   * Position of Y axis title.
+   * @default 'left'
+   */
+  yAxisTitlePosition?: 'left' | 'right';
+  /**
+   * For vertical titles disables characters rotation while puts
+   * characters into the vertical column for better reading in some languages.
+   * @default true for `zh` and `ja` locales and false for all others.
+   */
+  yAxisVerticalWritingMode?: boolean;
 };

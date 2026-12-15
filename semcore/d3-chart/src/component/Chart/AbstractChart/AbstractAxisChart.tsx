@@ -12,7 +12,8 @@ import { AbstractChart } from './AbstractChart';
 import type { ListData } from './AbstractChart.type';
 // @ts-ignore
 import { Plot } from '../../..';
-import { invert, scaleOfBandwidth } from '../../../utils';
+import { invert } from '../../../utils';
+import { AxisTitle } from '../../Axis/AxisTitle';
 import { XAxis } from '../../Axis/XAxis';
 import { YAxis } from '../../Axis/YAxis';
 import { Grid } from '../../Grid/Grid';
@@ -29,6 +30,8 @@ export abstract class AbstractAxisChart<
   protected xAxisRef = React.createRef<HTMLDivElement>();
   protected yLeftAxisRef = React.createRef<HTMLDivElement>();
   protected yRightAxisRef = React.createRef<HTMLDivElement>();
+  protected xAxisTitleRef = React.createRef<HTMLSpanElement>();
+  protected yAxisTitleRef = React.createRef<HTMLSpanElement>();
 
   constructor(props: Props) {
     super(props);
@@ -186,7 +189,22 @@ export abstract class AbstractAxisChart<
   public override render() {
     const SChart = Root;
     const SChartContainer = Box;
-    const { styles, patterns, a11yAltTextConfig, duration, showTooltip, locale, yAxisPosition = 'left', showYAxis } = this.asProps;
+    const SChartPlot = Plot;
+    const {
+      styles,
+      patterns,
+      a11yAltTextConfig,
+      duration,
+      showTooltip,
+      locale,
+      yAxisPosition = 'left',
+      showYAxis,
+      xAxisTitle,
+      xAxisTitlePosition = 'bottom',
+      yAxisTitle,
+      yAxisTitlePosition = 'left',
+      yAxisVerticalWritingMode = false,
+    } = this.asProps;
     const { plotWidth, plotHeight } = this;
 
     const resolvedYAxisPosition = showYAxis !== true ? undefined : yAxisPosition;
@@ -199,12 +217,25 @@ export abstract class AbstractAxisChart<
         <SChartContainer
           onMouseMove={this.handleMouseMoveChartContainer}
           onMouseLeave={this.handleMouseLeaveChartContainer}
-          // @ts-expect-error for css only
-          yAxisPosition={resolvedYAxisPosition}
         >
+          {xAxisTitle && (
+            <AxisTitle ref={this.xAxisTitleRef} titlePosition={xAxisTitlePosition} locale={locale}>
+              {xAxisTitle}
+            </AxisTitle>
+          )}
+          {yAxisTitle && (
+            <AxisTitle
+              ref={this.yAxisTitleRef}
+              titlePosition={yAxisTitlePosition}
+              locale={locale}
+              verticalWritingMode={yAxisVerticalWritingMode}
+            >
+              {yAxisTitle}
+            </AxisTitle>
+          )}
           {this.renderXAxis()}
           {(resolvedYAxisPosition === 'left' || resolvedYAxisPosition === 'both') && this.renderYAxis('left')}
-          <Plot
+          <SChartPlot
             uid={this.plotId}
             data={this.data}
             scale={[this.xScale, this.yScale]}
@@ -226,7 +257,7 @@ export abstract class AbstractAxisChart<
             {this.renderReference()}
             {!showTooltip ? null : this.renderTooltip()}
             {this.renderChart()}
-          </Plot>
+          </SChartPlot>
           {(resolvedYAxisPosition === 'right' || resolvedYAxisPosition === 'both') && this.renderYAxis('right')}
         </SChartContainer>
       </SChart>,
