@@ -40,11 +40,11 @@ export function OpenSidePanel() {
         </SidePanel.Header>
         <SidePanel.Body>
           <Flex direction='column' gap={6}>
-            <Text size={200} color='text-secondary' tag='p'>
+            <Text size={200} use='secondary' tag='p'>
               Short description of the object or the task. It gives the context the user needs before taking an action.
             </Text>
             <Flex gap={2} alignItems='center'>
-              <Text size={200} color='text-secondary'>Key metric</Text>
+              <Text size={200} use='secondary'>Key metric</Text>
               <Text size={200} medium>Value</Text>
             </Flex>
             <Flex direction='column' gap={3}>
@@ -58,7 +58,7 @@ export function OpenSidePanel() {
               >
                 {keyValues.map((row, index) => (
                   <Flex key={index} justifyContent='space-between' w='100%'>
-                    <Text size={200} color='text-secondary'>{row.label}</Text>
+                    <Text size={200} use='secondary'>{row.label}</Text>
                     <Text size={200} medium>{row.value}</Text>
                     <Button>Secondary action</Button>
                   </Flex>
@@ -73,7 +73,7 @@ export function OpenSidePanel() {
               >
                 {keyValues.map((row, index) => (
                   <Flex key={index} justifyContent='space-between' w='100%'>
-                    <Text size={200} color='text-secondary'>{row.label}</Text>
+                    <Text size={200} use='secondary'>{row.label}</Text>
                     <Text size={200} medium>{row.value}</Text>
                     <Button>Secondary action</Button>
                   </Flex>
