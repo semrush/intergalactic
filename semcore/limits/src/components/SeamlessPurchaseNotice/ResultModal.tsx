@@ -23,7 +23,7 @@ class SeamlessPurchaseNoticeResultModalRoot extends Component<
   {},
   {},
   {},
-  LimitsProvider | null
+  LimitsProvider<React.ReactNode> | null
 > {
   static displayName = 'Limits.SeamlessPurchaseNoticeResultModal';
   static enhance = [uniqueIDEnhancement()] as const;

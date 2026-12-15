@@ -39,7 +39,7 @@ declare namespace NSSeamlessPurchaseNotice {
   /**
    * Provider for limits. Use it from `sm2.getModule('LimitsProvider')`
    */
-  type Context = LimitsProvider | undefined;
+  type Context = LimitsProvider<React.ReactNode> | undefined;
 
   type Component = Intergalactic.Component<'div', Props, Context> & {
     ResultModal: NSSeamlessPurchaseNoticeResultModal.Component;

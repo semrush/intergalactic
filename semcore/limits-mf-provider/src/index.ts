@@ -1,5 +1,5 @@
 import { LimitsProvider } from './LimitsProvider';
-import type { Lang, ILimitsProvider } from './LimitsProvider';
+import type { Lang, ILimitsProvider, LimitsRenderer } from './LimitsProvider';
 
 export {
   LimitsProvider,
@@ -8,4 +8,5 @@ export {
 export type {
   Lang,
   ILimitsProvider,
+  LimitsRenderer,
 };

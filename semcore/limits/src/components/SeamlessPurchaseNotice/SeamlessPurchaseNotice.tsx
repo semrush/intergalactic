@@ -22,7 +22,7 @@ class SeamlessPurchaseNoticeRoot extends Component<
   {},
   {},
   NSSeamlessPurchaseNotice.DefaultProps,
-  LimitsProvider | undefined
+  LimitsProvider<React.ReactNode> | undefined
 > {
   static style = style;
   static displayName = 'Limits.SeamlessPurchaseNotice';

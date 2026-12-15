@@ -1,26 +1,30 @@
 import { Context as I18nContext } from '@semcore/core/lib/utils/enhances/WithI18n';
-import type { ILimitsProvider, Lang } from '@semcore/limits-mf-provider';
+import type { ILimitsProvider, Lang, LimitsRenderer } from '@semcore/limits-mf-provider';
+import Link from '@semcore/link';
 import type { ProviderProps } from 'react';
 import React, { createContext } from 'react';
 
+type LimitsProviderCtor = new (lang: Lang, renderer: LimitsRenderer<React.ReactNode>) => ILimitsProvider;
+
 export const Context = createContext<ILimitsProvider | undefined>(undefined);
 
-export const LimitsProvider: React.FC<ProviderProps<ILimitsProvider | undefined>> = (props) => {
+export const LimitsProvider: React.FC<ProviderProps<LimitsProviderCtor | undefined>> = (props) => {
   const i18nContext = (React.useContext(I18nContext) ?? 'en') as Lang;
-  const [limits, setLimits] = React.useState<ILimitsProvider | undefined>(undefined);
+  const LimitsProviderCtor = props.value;
 
-  React.useEffect(() => {
-    setLimits(props.value);
-  }, [props.value]);
-
-  React.useEffect(() => {
-    if (i18nContext !== undefined) {
-      limits?.changeLanguage(i18nContext);
-    }
-  }, [i18nContext, limits]);
+  const limitsProvider = React.useMemo(() => {
+    return LimitsProviderCtor === undefined
+      ? undefined
+      : new LimitsProviderCtor(i18nContext, {
+        bold: (children: string[]) => <b key=''>{children}</b>,
+        link: (children: string[], props) => {
+          return (<Link key={props.href} href={props.href} target={props.target}>{children}</Link>);
+        },
+      });
+  }, [i18nContext, LimitsProviderCtor]);
 
   return (
-    <Context.Provider value={limits}>
+    <Context.Provider value={limitsProvider}>
       {props.children}
     </Context.Provider>
   );

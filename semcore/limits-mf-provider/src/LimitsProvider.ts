@@ -1,6 +1,4 @@
 import { createIntl, createIntlCache } from '@formatjs/intl';
-import Link from '@semcore/ui/link';
-import React from 'react';
 
 import type { SeamlessPurchaseTexts } from './SeamlessPurchaseNotice';
 import { createSpn } from './SeamlessPurchaseNotice';
@@ -11,6 +9,11 @@ import { localizedMessages } from './translations/__intergalactic-dynamic-locale
 import type { TrustLineTexts } from './TrustLine';
 import { createTrustLine } from './TrustLine';
 const messagesCache = createIntlCache();
+
+export interface LimitsRenderer<T> {
+  bold(children: Array<string | T>): T;
+  link(children: Array<string | T>, props: { href: string; target?: string }): T;
+}
 
 export type Lang = keyof LocalizedMessages;
 
@@ -27,18 +30,20 @@ export interface ILimitsProvider {
   readonly trustLine: TrustLineTexts;
 }
 
-export class LimitsProvider implements ILimitsProvider {
+export class LimitsProvider<T> implements ILimitsProvider {
   private readonly links = LINKS;
 
+  private readonly renderer: LimitsRenderer<T>;
   private lang: Lang;
-  private intl: ReturnType<typeof createIntl<React.ReactNode>>;
+  private intl: ReturnType<typeof createIntl<T>>;
 
   public readonly spn: SeamlessPurchaseTexts;
   public readonly spnResult: SeamlessPurchaseResultTexts;
   public readonly trustLine: TrustLineTexts;
 
-  constructor(lang: Lang) {
+  constructor(lang: Lang, renderer: LimitsRenderer<T>) {
     this.lang = lang;
+    this.renderer = renderer;
     this.intl = createIntl({ locale: lang, messages: localizedMessages[lang], defaultRichTextElements: this.registerFormatters() }, messagesCache);
     this.spn = createSpn(this.getI18nText);
     this.spnResult = createSpnResult(this.getI18nText);
@@ -60,17 +65,15 @@ export class LimitsProvider implements ILimitsProvider {
     return this.intl.formatMessage({ id: messageId ?? '' }, variables);
   };
 
-  private registerFormatters(): Record<string, (chunks: React.ReactNode[]) => React.ReactNode> {
+  private registerFormatters(): Record<string, (chunks: Array<string | T>) => T> {
     return {
-      b: (chunks: React.ReactNode[]) => (
-        <b>{chunks}</b>
-      ),
+      b: (chunks) => {
+        return this.renderer.bold(chunks);
+      },
 
-      taxLink: (chunks: React.ReactNode[]) => (
-        <Link href={this.getLink('taxCollectedKb')} target='_blank'>
-          {chunks}
-        </Link>
-      ),
+      taxLink: (chunks) => {
+        return this.renderer.link(chunks, { href: this.getLink('taxCollectedKb'), target: '_blank' });
+      },
     };
   }
 }
