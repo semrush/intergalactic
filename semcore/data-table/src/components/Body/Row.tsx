@@ -108,10 +108,12 @@ class RowRoot<Data extends DataTableData, UniqKeyType> extends Component<
       }
     }
 
-    this.setState({
-      accordionRows,
-      accordionComponent,
-    });
+    if (accordionRows !== this.state.accordionRows || accordionComponent !== this.state.accordionComponent) {
+      this.setState({
+        accordionRows,
+        accordionComponent,
+      });
+    }
   }
 
   cellHasAccordion(cellValue?: DTValue | MergedColumnsCell | MergedRowsCell): cellValue is DTValue {
