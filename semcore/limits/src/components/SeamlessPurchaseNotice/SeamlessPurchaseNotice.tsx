@@ -12,7 +12,7 @@ import { Text } from '@semcore/typography';
 import React from 'react';
 
 import ResultModal from './ResultModal';
-import style from './SeamlessPurchaseNotice.shadow.css';
+import style from './seamlessPurchaseNotice.shadow.css';
 import type { NSSeamlessPurchaseNotice } from './SeamlessPurchaseNotice.type';
 import { Context } from '../Context/Context';
 

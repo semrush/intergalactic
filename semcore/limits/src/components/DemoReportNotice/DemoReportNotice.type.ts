@@ -4,9 +4,7 @@ import type { NSLimitsNoticeBase } from '../../inner-components/NoticeBase/Notic
 import type { NSSeamlessPurchaseNotice } from '../SeamlessPurchaseNotice/SeamlessPurchaseNotice.type';
 
 declare namespace NSLimitsDemoReportNotice {
-    type Theme = NSLimitsNoticeBase.Theme;
-
-    type Props = NSLimitsNoticeBase.Props & {
+    type Props = Omit<NSLimitsNoticeBase.Props, 'theme'> & {
       /**
        * Called when the back button is clicked.
        */
