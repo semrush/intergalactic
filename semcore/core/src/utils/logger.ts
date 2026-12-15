@@ -20,6 +20,12 @@ class Logger {
       }
     }
   }
+
+  verbose(msg: string, prefix: string) {
+    if (DEV) {
+      this.console('log', msg, prefix);
+    }
+  }
 }
 export { Logger };
 export default new Logger(console);
