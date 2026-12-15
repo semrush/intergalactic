@@ -11,7 +11,7 @@ function Item(props: Intergalactic.InternalTypings.InferComponentProps<NSLimitsT
   const SItem = Root;
 
   return sstyled(styles)(
-    <SItem render={List.Item} size={200} marker={<CheckM />}>
+    <SItem render={List.Item} size={200} marker={<CheckM mt='2px' />}>
       {changes && (
         <>
           <del>{changes[0].toLocaleString()}</del>
