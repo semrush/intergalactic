@@ -20,5 +20,11 @@
   },
   "dependencies": {
     "@formatjs/intl": "^6.2.1"
+  },
+  "devDependencies": {
+    "@semcore/ui": "workspace:*"
+  },
+  "peerDependencies": {
+    "@semcore/ui": "^18.2.0"
   }
 }

@@ -1423,9 +1423,6 @@ importers:
 
   semcore/limits:
     dependencies:
-      '@formatjs/intl':
-        specifier: ^6.2.1
-        version: 6.2.1
       '@semcore/button':
         specifier: ^18.0.0
         version: link:../button
@@ -1478,6 +1475,10 @@ importers:
       '@formatjs/intl':
         specifier: ^6.2.1
         version: 6.2.1
+    devDependencies:
+      '@semcore/ui':
+        specifier: workspace:*
+        version: link:../ui
 
   semcore/link:
     dependencies:

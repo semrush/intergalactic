@@ -42,7 +42,6 @@ class SeamlessPurchaseNoticeResultModalRoot extends Component<
       const STitle = Modal.Title;
       const SDescription = Text;
       const limitsProvider = this.context;
-      const getI18nText = limitsProvider?.getI18nText;
 
       return sstyled(styles)(
         <SContainer>
@@ -51,7 +50,7 @@ class SeamlessPurchaseNoticeResultModalRoot extends Component<
             <STitle use='primary' semibold>{title}</STitle>
             <SDescription size={300}>{description}</SDescription>
           </STextBlock>
-          {!getI18nText
+          {!limitsProvider
             ? (
                 <Skeleton h={40}>
                   <Skeleton.Text amount={2} />
@@ -59,7 +58,7 @@ class SeamlessPurchaseNoticeResultModalRoot extends Component<
               )
             : (
                 <Button use='primary' onClick={ctaAction ?? this.handleGotItClick} size='l'>
-                  {getI18nText?.('seamlessPurchaseNotice.successModal.gotIdButton')}
+                  {limitsProvider.spnResult.success.gotIt()}
                 </Button>
               )}
         </SContainer>,
@@ -77,12 +76,11 @@ class SeamlessPurchaseNoticeResultModalRoot extends Component<
       const STitle = Modal.Title;
       const SDescription = Text;
       const limitsProvider = this.context;
-      const getI18nText = limitsProvider?.getI18nText;
 
       return sstyled(styles)(
         <SContainer>
           <ErrorIllustration w={200} h={200} primaryColor='illustration-orange' />
-          {!getI18nText
+          {!limitsProvider
             ? (
                 <Skeleton h={120}>
                   <Skeleton.Text amount={5} />
@@ -92,14 +90,14 @@ class SeamlessPurchaseNoticeResultModalRoot extends Component<
             : (
                 <>
                   <STextBlock direction='column' alignItems='center'>
-                    <STitle use='primary' semibold>{getI18nText?.('seamlessPurchaseNotice.errorModal.title')}</STitle>
-                    <SDescription size={300} textAlign='center'>{getI18nText?.('seamlessPurchaseNotice.errorModal.description')}</SDescription>
+                    <STitle use='primary' semibold>{limitsProvider.spnResult.error.title()}</STitle>
+                    <SDescription size={300} textAlign='center'>{limitsProvider.spnResult.error.description()}</SDescription>
                   </STextBlock>
                   <Flex direction='column' gap={3} alignItems='center'>
                     <Button addonLeft={ReloadM} use='primary' onClick={ctaAction} size='l'>
-                      {getI18nText?.('seamlessPurchaseNotice.errorModal.tryAgainButton')}
+                      {limitsProvider.spnResult.error.tryAgain()}
                     </Button>
-                    <Link href={supportLink ?? limitsProvider?.getLink('support')}>{getI18nText?.('seamlessPurchaseNotice.errorModal.contactSupportLink')}</Link>
+                    <Link href={supportLink ?? limitsProvider.getLink('support')}>{limitsProvider.spnResult.error.contactSupport()}</Link>
                   </Flex>
                 </>
               )}

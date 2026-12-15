@@ -5,7 +5,7 @@
   "seamlessPurchaseNotice.description": "Durch Klick auf die Schaltfläche stimmen Sie zu, {name} für {price} Ihrem Abonnement hinzuzufügen.",
   "seamlessPurchaseNotice.showDetails:aria-labels": "So berechnen wir den heutigen Betrag",
   "seamlessPurchaseNotice.descriptionDetails": "Die Kosten basieren auf dem Zeitraum zwischen dem aktuellen Datum und dem Datum Ihrer nächsten Rechnung.",
-  "seamlessPurchaseNotice.descriptionDetailsAboutPrice": "Alle Preise sind in US-Dollar angegeben und enthalten <a>Steuern</a>.",
+  "seamlessPurchaseNotice.descriptionDetailsAboutPrice": "Alle Preise sind in US-Dollar angegeben und enthalten <taxLink>Steuern</taxLink>.",
   "seamlessPurchaseNotice.processingState.title": "Ihre Zahlung wird verarbeitet ...",
   "seamlessPurchaseNotice.processingState.description": "Dieser Vorgang dauert in der Regel <b>15 bis 45 Sekunden</b>. Bitte schließen Sie das Fenster nicht vorher.",
   "seamlessPurchaseNotice.successModal.gotIdButton": "Verstanden",

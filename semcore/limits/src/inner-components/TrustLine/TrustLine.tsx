@@ -19,9 +19,8 @@ function TrustLine(
 ) {
   const { description } = props;
   const limitsProvider = useContext(Context);
-  const getI18nText = limitsProvider?.getI18nText;
 
-  if (!getI18nText) {
+  if (!limitsProvider) {
     return (
       <Flex ref={ref} gap={1} data-ui-name={displayName}>
         <Skeleton h={20}>
@@ -33,16 +32,16 @@ function TrustLine(
 
   return (
     <Flex ref={ref} gap={1} data-ui-name={displayName}>
-      <Text use='secondary' size={200}>{getI18nText('cancelAnytime')}</Text>
+      <Text use='secondary' size={200}>{limitsProvider.trustLine.cancelAnytime()}</Text>
       {Boolean(description) && (
         <DescriptionTooltip placement='right'>
           <DescriptionTooltip.Trigger
             tag={ButtonLink}
             addonLeft={InfoM}
             color='icon-secondary-neutral'
-            aria-label={getI18nText('cancelAnytimeDetails')}
+            aria-label={limitsProvider.trustLine.cancelAnytimeDetails()}
           />
-          <DescriptionTooltip.Popper aria-label={getI18nText('cancelAnytimeDetails')}>
+          <DescriptionTooltip.Popper aria-label={limitsProvider.trustLine.cancelAnytimeDetails()}>
             {description}
           </DescriptionTooltip.Popper>
         </DescriptionTooltip>

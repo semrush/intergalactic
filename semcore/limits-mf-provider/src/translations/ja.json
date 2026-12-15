@@ -5,7 +5,7 @@
   "seamlessPurchaseNotice.description": "ボタンをクリックすると、{price}で{name}をサブスクリプションに追加することに同意したことになります。",
   "seamlessPurchaseNotice.showDetails:aria-labels": "「本日のご請求額」の算出方法",
   "seamlessPurchaseNotice.descriptionDetails": "現在の日付から次の請求日までの期間に応じて費用が発生します。",
-  "seamlessPurchaseNotice.descriptionDetailsAboutPrice": "価格はすべて米ドルで、<a>税込</a>です。",
+  "seamlessPurchaseNotice.descriptionDetailsAboutPrice": "価格はすべて米ドルで、<taxLink>税込</taxLink>です。",
   "seamlessPurchaseNotice.processingState.title": "支払処理中...",
   "seamlessPurchaseNotice.processingState.description": "この処理が完了するまで、通常<b>15～45秒</b>かかります。完了するまでウィンドウを閉じないでください。",
   "seamlessPurchaseNotice.successModal.gotIdButton": "了解",

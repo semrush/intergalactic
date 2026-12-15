@@ -5,7 +5,7 @@
   "seamlessPurchaseNotice.description": "버튼을 클릭하면 현재 구독에 {price}의 요금으로 {name} 요금제가 추가되며, 여기에 동의하시는 것으로 간주됩니다.",
   "seamlessPurchaseNotice.showDetails:aria-labels": "오늘의 청구 금액 계산 방법",
   "seamlessPurchaseNotice.descriptionDetails": "비용은 현재 날짜와 다음 청구일 사이의 기간에 따라 결정됩니다.",
-  "seamlessPurchaseNotice.descriptionDetailsAboutPrice": "모든 가격은 미국 달러이며 <a>세금</a> 포함입니다.",
+  "seamlessPurchaseNotice.descriptionDetailsAboutPrice": "모든 가격은 미국 달러이며 <taxLink>세금</taxLink> 포함입니다.",
   "seamlessPurchaseNotice.processingState.title": "결제를 처리 중입니다...",
   "seamlessPurchaseNotice.processingState.description": "이 과정은 보통 <b>15~45초</b> 정도 소요됩니다. 완료되기 전에 창을 닫지 마세요.",
   "seamlessPurchaseNotice.successModal.gotIdButton": "확인",
