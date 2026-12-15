@@ -1,5 +1,6 @@
+import { I18nProvider } from '@semcore/core/lib/utils/enhances/WithI18n';
 import { extractUIName } from '@semcore/testing-utils/shared/extractUINameTree.ts';
-import { cleanup, render } from '@semcore/testing-utils/testing-library';
+import { cleanup, fireEvent, render } from '@semcore/testing-utils/testing-library';
 import { afterEach, beforeEach, describe, expect, test, vi } from '@semcore/testing-utils/vitest';
 import React from 'react';
 
@@ -97,6 +98,36 @@ describe('SeamlessPurchaseNotice', () => {
     const processing = render(<SeamlessPurchaseNotice {...purchaseProps} state='processing' />);
 
     expect(getRoot(processing.container).hasAttribute('name')).toBe(false);
+  });
+
+  describe('locale=de', () => {
+    const renderDe = (props: Partial<React.ComponentProps<typeof SeamlessPurchaseNotice>> = {}) =>
+      render(
+        <I18nProvider value='de'>
+          <SeamlessPurchaseNotice {...purchaseProps} {...props} />
+        </I18nProvider>,
+      );
+
+    test('Verify price and name are substituted into the translated texts', () => {
+      const { getByText } = renderDe();
+
+      expect(getByText('Gebühr heute: $100 (einschl. USt)')).toBeTruthy();
+      expect(getByText('Durch Klick auf die Schaltfläche stimmen Sie zu, SuperApp für $100 Ihrem Abonnement hinzuzufügen.')).toBeTruthy();
+    });
+
+    test('Verify the tax link is rendered inside the translated price details', async () => {
+      const { getByRole, findByRole } = renderDe();
+
+      fireEvent.click(getByRole('button', { name: 'So berechnen wir den heutigen Betrag' }));
+
+      expect(await findByRole('link', { name: 'Steuern' })).toHaveAttribute('href', 'https://www.semrush.com/kb/251-taxes-collected');
+    });
+
+    test('Verify the bold part of the translated processing description', () => {
+      const { container } = renderDe({ state: 'processing' });
+
+      expect(getDescription(container).querySelector('b')?.textContent).toBe('15 bis 45 Sekunden');
+    });
   });
 });
 

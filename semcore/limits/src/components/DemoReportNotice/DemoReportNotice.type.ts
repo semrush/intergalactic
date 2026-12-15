@@ -4,9 +4,7 @@ import type { NSLimitsNoticeBase } from '../../inner-components/NoticeBase/Notic
 import type { NSSeamlessPurchaseNotice } from '../SeamlessPurchaseNotice/SeamlessPurchaseNotice.type';
 
 declare namespace NSLimitsDemoReportNotice {
-    type Theme = NSLimitsNoticeBase.Theme;
-
-    type Props = NSLimitsNoticeBase.Props & {
+    type Props = Omit<NSLimitsNoticeBase.Props, 'theme'> & {
       /**
        * Called when the back button is clicked.
        */
@@ -18,6 +16,10 @@ declare namespace NSLimitsDemoReportNotice {
       backLabel?: string;
       /** Actions before primary button. It might be anything, e.g input/list. */
       beforeActions?: React.ReactNode;
+      /**
+       * Props of seamless purchase notice. If not set, the seamless purchase notice isn't rendered
+       */
+      seamlessPurchase?: NSSeamlessPurchaseNotice.Props;
     };
 
     type Component = Intergalactic.Component<'div', Props>;

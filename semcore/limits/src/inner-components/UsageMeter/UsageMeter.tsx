@@ -25,7 +25,7 @@ function UsageMeter(
   const SUsageMeterIndicator = Flex;
   const SUsageMeterIndicatorFilled = Flex;
 
-  const { min = MIN, max = MAX, value = MIN, state = 'normal', theme = 'default', feature, locale, withMeterIndicator = false } = props;
+  const { min = MIN, max = MAX, value = MIN, state = 'normal', theme = 'default', feature, locale, hideMeterIndicator = false } = props;
 
   const getI18nText = useI18n(localizedMessages, locale);
   const resolvedLocale = React.useContext(I18nContext) ?? locale ?? 'en';
@@ -39,7 +39,7 @@ function UsageMeter(
   const usageAmountText = `${numberFormatter.format(validatedValue)} ${getI18nText('of')} ${numberFormatter.format(max)}`;
   const usedText = getI18nText('used');
 
-  if (!withMeterIndicator) {
+  if (hideMeterIndicator) {
     return sstyled(style)(
       <SUsageMeter render={Flex} ref={ref} theme-value={theme}>
         <SUsageMeterText size={200}>
@@ -53,6 +53,7 @@ function UsageMeter(
     );
   }
 
+  // TODO: translate "used"
   return sstyled(style)(
     <SUsageMeter render={Flex} ref={ref} gap={1} direction='column' theme-value={theme}>
       <SUsageMeterHeader aria-hidden='true'>
@@ -62,7 +63,7 @@ function UsageMeter(
         <SUsageMeterUsage size={200}>
           <Text fontWeight='bold'>{usageAmountText}</Text>
           {' '}
-          {usedText}
+          {getI18nText('used')}
         </SUsageMeterUsage>
       </SUsageMeterHeader>
       <SUsageMeterIndicator

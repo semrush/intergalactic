@@ -1,6 +1,6 @@
 import { Box, Flex } from '@semcore/base-components';
 import { ButtonLink } from '@semcore/button';
-import { Component, createComponent, Root, sstyled, type Intergalactic } from '@semcore/core';
+import { Component, createComponent, Root, sstyled } from '@semcore/core';
 import i18nEnhance from '@semcore/core/lib/utils/enhances/i18nEnhance';
 import uniqueIDEnhancement from '@semcore/core/lib/utils/uniqueID';
 import InfoM from '@semcore/icon/Info/m';
@@ -11,7 +11,7 @@ import { Text } from '@semcore/typography';
 import React from 'react';
 
 import ResultModal from './ResultModal';
-import style from './SeamlessPurchaseNotice.shadow.css';
+import style from './seamlessPurchaseNotice.shadow.css';
 import type { NSSeamlessPurchaseNotice } from './SeamlessPurchaseNotice.type';
 import { TAX_COLLECTED_KB } from '../../constants';
 import { localizedMessages } from '../../translations/__intergalactic-dynamic-locales';
@@ -48,7 +48,7 @@ class SeamlessPurchaseNoticeRoot extends Component<
             <Text use='primary' size={200} semibold>{getI18nText('seamlessPurchaseNotice.processingState.title')}</Text>
           </STitle>
           <SDescription tag='p' use='secondary' size={200}>
-            {processingDescription ?? getI18nText('seamlessPurchaseNotice.processingState.description', { b: (chunk: React.ReactNode[]) => <b>{chunk}</b> })}
+            {processingDescription ?? getI18nText('seamlessPurchaseNotice.processingState.description', { b: (chunk: React.ReactNode[]) => <b key=''>{chunk}</b> })}
           </SDescription>
         </SContainer>,
       );
@@ -72,7 +72,7 @@ class SeamlessPurchaseNoticeRoot extends Component<
                 <br />
                 <Text italic={true}>
                   {getI18nText('seamlessPurchaseNotice.descriptionDetailsAboutPrice', {
-                    a: (chunk: React.ReactNode[]) => <Link href={TAX_COLLECTED_KB}>{chunk}</Link>,
+                    a: (chunk: React.ReactNode[]) => <Link key={TAX_COLLECTED_KB} href={TAX_COLLECTED_KB}>{chunk}</Link>,
                   })}
                 </Text>
               </DescriptionTooltip.Popper>

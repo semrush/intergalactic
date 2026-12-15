@@ -3,13 +3,13 @@ import { cleanup, render } from '@semcore/testing-utils/testing-library';
 import { afterEach, beforeEach, describe, expect, test, vi } from '@semcore/testing-utils/vitest';
 import React from 'react';
 
-import { ignoreMissingTranslations } from './helpers';
+import { expectOnlyDisabledCtaIsBlocked, ignoreMissingTranslations } from './helpers';
 import { LimitsDropdownContent } from '../src';
 
 const contentProps = {
   title: 'Title',
-  text: 'Description',
-  primaryCta: <button type='button'>Start 7-day free trial</button>,
+  description: 'Description',
+  primaryCta: { text: 'Start 7-day free trial', action: () => {} },
 };
 
 const getRoot = (container: HTMLElement) => container.firstElementChild as HTMLElement;
@@ -25,8 +25,8 @@ describe('LimitsDropdownContent', () => {
     const { container } = render(
       <LimitsDropdownContent
         {...contentProps}
-        usage={{ feature: 'Audit', value: 100, max: 100, withMeterIndicator: true }}
-        secondaryCta={<a href='#plans'>See plans</a>}
+        usage={{ feature: 'Audit', value: 100, max: 100 }}
+        secondaryCta={{ text: 'See plans', href: '#plans', viewType: 'link' }}
         trustLine={{ description: 'Cancel in your profile settings' }}
       />,
     );
@@ -53,6 +53,10 @@ describe('LimitsDropdownContent', () => {
     expect(root).toHaveStyle('margin-top: 10px');
     expect(root).toHaveAttribute('id', 'custom-id');
     expect(root).toHaveAttribute('data-testid', 'dropdown-content');
+  });
+
+  test('Verify only the CTA with disabled is disabled and does not call its action', () => {
+    expectOnlyDisabledCtaIsBlocked((primaryCta, secondaryCta) => render(<LimitsDropdownContent {...contentProps} primaryCta={primaryCta} secondaryCta={secondaryCta} />));
   });
 
   test('Verify title prop does not become a native tooltip on the root', () => {

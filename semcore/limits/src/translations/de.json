@@ -1,3 +1,19 @@
 {
-  "of": "von"
+  "of": "von",
+  "used": "verbraucht",
+  "cancelAnytime": "Sie können jederzeit kündigen",
+  "cancelAnytimeDetails": "Details zur Kündigung",
+  "back": "Zurück",
+  "seamlessPurchaseNotice.title": "Gebühr heute: {price} (einschl. USt)",
+  "seamlessPurchaseNotice.description": "Durch Klick auf die Schaltfläche stimmen Sie zu, {name} für {price} Ihrem Abonnement hinzuzufügen.",
+  "seamlessPurchaseNotice.showDetails:aria-labels": "So berechnen wir den heutigen Betrag",
+  "seamlessPurchaseNotice.descriptionDetails": "Die Kosten basieren auf dem Zeitraum zwischen dem aktuellen Datum und dem Datum Ihrer nächsten Rechnung.",
+  "seamlessPurchaseNotice.descriptionDetailsAboutPrice": "Alle Preise sind in US-Dollar angegeben und enthalten <a>Steuern</a>.",
+  "seamlessPurchaseNotice.processingState.title": "Ihre Zahlung wird verarbeitet ...",
+  "seamlessPurchaseNotice.processingState.description": "Dieser Vorgang dauert in der Regel <b>15 bis 45 Sekunden</b>. Bitte schließen Sie das Fenster nicht vorher.",
+  "seamlessPurchaseNotice.successModal.gotIdButton": "Verstanden",
+  "seamlessPurchaseNotice.errorModal.title": "Es ist ein Fehler aufgetreten",
+  "seamlessPurchaseNotice.errorModal.description": "Bitte versuchen Sie es später noch einmal. Falls das Problem weiterhin besteht, kontaktieren Sie uns.",
+  "seamlessPurchaseNotice.errorModal.tryAgainButton": "Noch mal versuchen",
+  "seamlessPurchaseNotice.errorModal.contactSupportLink": "Support kontaktieren"
 }

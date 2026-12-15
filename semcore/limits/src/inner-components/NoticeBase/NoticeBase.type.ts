@@ -2,6 +2,7 @@ import type { Intergalactic } from '@semcore/core';
 import type { NSNotice } from '@semcore/notice';
 
 import type { NSSeamlessPurchaseNotice } from '../../components/SeamlessPurchaseNotice/SeamlessPurchaseNotice.type';
+import type { NSLimitsActions } from '../Actions/Actions.type';
 import type { NSLimitsTrustLine } from '../TrustLine/TrustLine.type';
 
 declare namespace NSLimitsNoticeBase {
@@ -18,19 +19,19 @@ declare namespace NSLimitsNoticeBase {
     /**
      * Notice description.
      */
-    text: React.ReactNode;
+    description: React.ReactNode;
     /**
      * Main call to action, usually a primary button.
      */
-    primaryCta: React.ReactNode;
+    primaryCta: NSLimitsActions.BaseCta;
     /**
      * Secondary call to action, usually a link or secondary button.
      */
-    secondaryCta?: React.ReactNode;
+    secondaryCta?: NSLimitsActions.BaseCta;
     /**
      * Shows the "Cancel anytime" trust line in the actions area. Pass an object to add a tooltip with details.
      */
-    trustLine?: true | NSLimitsTrustLine.Props;
+    trustLine?: boolean | NSLimitsTrustLine.Props;
     /**
      * Color theme. `accent` fills the whole notice, `default` fills only the actions area.
      * @default default
@@ -43,7 +44,7 @@ declare namespace NSLimitsNoticeBase {
     /**
      * Props of seamless purchase notice. If not set, the seamless purchase notice isn't rendered
      */
-    purchase?: NSSeamlessPurchaseNotice.Props;
+    seamlessPurchase?: NSSeamlessPurchaseNotice.Props;
   };
 
   type InnerProps = {

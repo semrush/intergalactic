@@ -1,3 +1,19 @@
 {
-  "of": "di"
+  "of": "di",
+  "used": "utilizzati",
+  "cancelAnytime": "Puoi cancellarti in qualsiasi momento",
+  "cancelAnytimeDetails": "Dettagli sulla cancellazione",
+  "back": "Indietro",
+  "seamlessPurchaseNotice.title": "Addebito odierno: {price} (inc. tasse)",
+  "seamlessPurchaseNotice.description": "Cliccando il pulsante, accetti di aggiungere {name} al tuo abbonamento per {price}.",
+  "seamlessPurchaseNotice.showDetails:aria-labels": "Come viene calcolato l'importo odierno",
+  "seamlessPurchaseNotice.descriptionDetails": "Il costo si basa sul periodo tra la data attuale e la tua prossima data di fatturazione.",
+  "seamlessPurchaseNotice.descriptionDetailsAboutPrice": "Tutti i prezzi sono in dollari americani e sono da considerarsi <a>tasse</a> incluse.",
+  "seamlessPurchaseNotice.processingState.title": "Il tuo pagamento è in fase di elaborazione...",
+  "seamlessPurchaseNotice.processingState.description": "Questo processo richiede in genere <b>dai 15 ai 45 secondi</b> per essere completato. Non chiudere la finestra prima che sia terminato.",
+  "seamlessPurchaseNotice.successModal.gotIdButton": "Tutto chiaro",
+  "seamlessPurchaseNotice.errorModal.title": "Si è verificato un errore",
+  "seamlessPurchaseNotice.errorModal.description": "Riprova più tardi. Se il problema persiste, contattaci.",
+  "seamlessPurchaseNotice.errorModal.tryAgainButton": "Riprova",
+  "seamlessPurchaseNotice.errorModal.contactSupportLink": "Contatta assistenza"
 }

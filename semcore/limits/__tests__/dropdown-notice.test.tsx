@@ -3,24 +3,25 @@ import { cleanup, render } from '@semcore/testing-utils/testing-library';
 import { afterEach, beforeEach, describe, expect, test, vi } from '@semcore/testing-utils/vitest';
 import React from 'react';
 
-import { ignoreMissingTranslations } from './helpers';
+import { expectOnlyDisabledCtaIsBlocked, ignoreMissingTranslations } from './helpers';
 import { LimitsDropdownNotice } from '../src';
 
 const noticeProps = {
-  text: 'Description',
-  primaryCta: <button type='button'>Upgrade to Pro</button>,
+  title: 'Title',
+  description: 'Description',
+  primaryCta: { text: 'Upgrade to Pro', action: () => {} },
 };
 
 const getRoot = (container: HTMLElement) => container.firstElementChild as HTMLElement;
 
 /**
  * Each-choice: the optional parts render independently, so every value of every prop appears once.
- * title: set / none; secondaryCta: set / none; trustLine: none / true / with description.
+ * secondaryCta: set / none; trustLine: none / true / with description.
  */
 const optionalParts = [
-  { title: 'Title', secondaryCta: true, trustLine: { description: 'Cancel in your profile settings' } },
-  { title: undefined, secondaryCta: false, trustLine: true },
-  { title: undefined, secondaryCta: true, trustLine: undefined },
+  { secondaryCta: true, trustLine: { description: 'Cancel in your profile settings' } },
+  { secondaryCta: false, trustLine: true },
+  { secondaryCta: true, trustLine: undefined },
 ] as const;
 
 describe('LimitsDropdownNotice', () => {
@@ -34,8 +35,7 @@ describe('LimitsDropdownNotice', () => {
     const { container } = render(
       <LimitsDropdownNotice
         {...noticeProps}
-        title='Title'
-        secondaryCta={<a href='#plans'>See plans</a>}
+        secondaryCta={{ text: 'See plans', href: '#plans', viewType: 'link' }}
         trustLine={{ description: 'Cancel in your profile settings' }}
       />,
     );
@@ -64,30 +64,33 @@ describe('LimitsDropdownNotice', () => {
     expect(root).toHaveAttribute('data-testid', 'dropdown-notice');
   });
 
-  optionalParts.forEach(({ title, secondaryCta, trustLine }) => {
+  optionalParts.forEach(({ secondaryCta, trustLine }) => {
     const trustLineName = typeof trustLine === 'object' ? 'description' : String(trustLine);
 
-    test(`Verify elements with title=${Boolean(title)}, secondaryCta=${secondaryCta}, trustLine=${trustLineName}`, () => {
+    test(`Verify elements with secondaryCta=${secondaryCta}, trustLine=${trustLineName}`, () => {
       const { queryByText, queryByRole } = render(
         <LimitsDropdownNotice
           {...noticeProps}
-          title={title}
-          secondaryCta={secondaryCta ? <a href='#plans'>See plans</a> : undefined}
+          secondaryCta={secondaryCta ? { text: 'See plans', href: '#plans', viewType: 'link' } : undefined}
           trustLine={trustLine}
         />,
       );
 
       expect(queryByText('Description')).not.toBeNull();
       expect(queryByRole('button', { name: 'Upgrade to Pro' })).not.toBeNull();
-      expect(queryByText('Title') !== null).toBe(Boolean(title));
+      expect(queryByText('Title')).not.toBeNull();
       expect(queryByRole('link', { name: 'See plans' }) !== null).toBe(secondaryCta);
       expect(queryByText('Cancel anytime') !== null).toBe(trustLine !== undefined);
       expect(queryByRole('button', { name: 'Cancellation details' }) !== null).toBe(typeof trustLine === 'object');
     });
   });
 
+  test('Verify only the CTA with disabled is disabled and does not call its action', () => {
+    expectOnlyDisabledCtaIsBlocked((primaryCta, secondaryCta) => render(<LimitsDropdownNotice {...noticeProps} primaryCta={primaryCta} secondaryCta={secondaryCta} />));
+  });
+
   test('Verify title prop does not become a native tooltip on the root', () => {
-    const { container } = render(<LimitsDropdownNotice {...noticeProps} title='Title' />);
+    const { container } = render(<LimitsDropdownNotice {...noticeProps} />);
 
     expect(getRoot(container).hasAttribute('title')).toBe(false);
   });

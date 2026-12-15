@@ -5,9 +5,10 @@ import Divider from '@semcore/divider';
 import SemcoreNotice from '@semcore/notice';
 import React from 'react';
 
-import style from './NoticeBase.shadow.css';
+import style from './noticeBase.shadow.css';
 import type { NSLimitsNoticeBase } from './NoticeBase.type';
 import SeamlessPurchaseNotice from '../../components/SeamlessPurchaseNotice/SeamlessPurchaseNotice';
+import Action from '../Actions/Action';
 import TrustLine from '../TrustLine/TrustLine';
 
 class NoticeBaseRoot extends Component<
@@ -34,7 +35,7 @@ class NoticeBaseRoot extends Component<
 
     const {
       title,
-      text,
+      description,
       theme = 'default',
       header,
       leading,
@@ -46,7 +47,7 @@ class NoticeBaseRoot extends Component<
       locale,
       uid,
       styles,
-      purchase,
+      seamlessPurchase,
     } = this.asProps;
 
     const titleId = `igc-${uid}-title`;
@@ -65,19 +66,19 @@ class NoticeBaseRoot extends Component<
           {header && <SNoticeHeader with-aside={hasAside}>{header}</SNoticeHeader>}
           <SNoticeBody with-aside={hasAside}>
             <SNoticeTitle id={titleId} m={0}>{title}</SNoticeTitle>
-            <SNoticeText m={0}>{text}</SNoticeText>
+            <SNoticeText m={0}>{description}</SNoticeText>
           </SNoticeBody>
           <SNoticeActions>
             <SNoticeCtas>
               {beforeActions}
-              {primaryCta}
-              {secondaryCta}
+              <Action {...primaryCta} use='primary' size='m' />
+              {secondaryCta && (<Action {...secondaryCta} use='secondary' size='m' />)}
             </SNoticeCtas>
             {secondaryCta && trustLine && <SNoticeDivider orientation='vertical' />}
             {trustLine && <TrustLine locale={locale} {...(typeof trustLine === 'object' ? trustLine : {})} />}
           </SNoticeActions>
-          {purchase && (
-            <SSeamlessPurchaseNotice locale={locale} {...purchase} />
+          {seamlessPurchase && (
+            <SSeamlessPurchaseNotice locale={locale} {...seamlessPurchase} />
           )}
         </SNoticeContent>
         {hasAside && <SNoticeAside>{aside}</SNoticeAside>}

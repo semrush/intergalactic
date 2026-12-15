@@ -1,3 +1,19 @@
 {
-  "of": "của"
+  "of": "trên",
+  "used": "đã sử dụng",
+  "cancelAnytime": "Hủy bất kỳ lúc nào",
+  "cancelAnytimeDetails": "Chi tiết về việc hủy",
+  "back": "Quay lại",
+  "seamlessPurchaseNotice.title": "Chi phí hôm nay: {price} (bao gồm thuế)",
+  "seamlessPurchaseNotice.description": "Khi bấm nút này, bạn đồng ý thêm {name} vào gói đăng ký của mình với giá {price}.",
+  "seamlessPurchaseNotice.showDetails:aria-labels": "Cách tính khoản phí hôm nay",
+  "seamlessPurchaseNotice.descriptionDetails": "Chi phí dựa trên khoảng thời gian giữa ngày hiện tại và ngày thanh toán tiếp theo của bạn.",
+  "seamlessPurchaseNotice.descriptionDetailsAboutPrice": "Giá tính theo đô la Mỹ và bao gồm <a>thuế</a>.",
+  "seamlessPurchaseNotice.processingState.title": "Đang xử lý thanh toán của bạn...",
+  "seamlessPurchaseNotice.processingState.description": "Quá trình này thường mất <b>15-45 giây</b> để hoàn tất. Vui lòng không đóng cửa sổ trước khi quá trình kết thúc.",
+  "seamlessPurchaseNotice.successModal.gotIdButton": "Đã rõ",
+  "seamlessPurchaseNotice.errorModal.title": "Đã xảy ra lỗi",
+  "seamlessPurchaseNotice.errorModal.description": "Vui lòng thử lại sau. Nếu vẫn còn vấn đề, vui lòng liên hệ chúng tôi.",
+  "seamlessPurchaseNotice.errorModal.tryAgainButton": "Thử lại",
+  "seamlessPurchaseNotice.errorModal.contactSupportLink": "Liên hệ hỗ trợ"
 }

@@ -1,3 +1,19 @@
 {
-  "of": "/"
+  "of": "/",
+  "used": "사용됨",
+  "cancelAnytime": "언제든지 취소 가능",
+  "cancelAnytimeDetails": "취소 세부정보",
+  "back": "돌아가기",
+  "seamlessPurchaseNotice.title": "오늘의 청구 금액: {price} (세금 포함)",
+  "seamlessPurchaseNotice.description": "버튼을 클릭하면 현재 구독에 {price}의 요금으로 {name} 요금제가 추가되며, 여기에 동의하시는 것으로 간주됩니다.",
+  "seamlessPurchaseNotice.showDetails:aria-labels": "오늘의 청구 금액 계산 방법",
+  "seamlessPurchaseNotice.descriptionDetails": "비용은 현재 날짜와 다음 청구일 사이의 기간에 따라 결정됩니다.",
+  "seamlessPurchaseNotice.descriptionDetailsAboutPrice": "모든 가격은 미국 달러이며 <a>세금</a> 포함입니다.",
+  "seamlessPurchaseNotice.processingState.title": "결제를 처리 중입니다...",
+  "seamlessPurchaseNotice.processingState.description": "이 과정은 보통 <b>15~45초</b> 정도 소요됩니다. 완료되기 전에 창을 닫지 마세요.",
+  "seamlessPurchaseNotice.successModal.gotIdButton": "확인",
+  "seamlessPurchaseNotice.errorModal.title": "오류가 발생했습니다",
+  "seamlessPurchaseNotice.errorModal.description": "나중에 다시 시도해 주세요. 문제가 계속되면 Semrush에 문의해 주시기 바랍니다.",
+  "seamlessPurchaseNotice.errorModal.tryAgainButton": "다시 시도",
+  "seamlessPurchaseNotice.errorModal.contactSupportLink": "지원팀에 문의하기"
 }

@@ -1,3 +1,19 @@
 {
-  "of": "z"
+  "of": "z",
+  "used": "wykorzystane",
+  "cancelAnytime": "Anuluj w dowolnym momencie",
+  "cancelAnytimeDetails": "Szczegóły anulowania",
+  "back": "Wstecz",
+  "seamlessPurchaseNotice.title": "Dzisiejsza opłata: {price} (w tym podatek)",
+  "seamlessPurchaseNotice.description": "Klikając przycisk, wyrażasz zgodę na dodanie produktu {name} do swojej subskrypcji w cenie {price}.",
+  "seamlessPurchaseNotice.showDetails:aria-labels": "Jak obliczana jest dzisiejsza opłata",
+  "seamlessPurchaseNotice.descriptionDetails": "Koszt jest obliczany na podstawie okresu między datą bieżącą a datą kolejnego rozliczenia.",
+  "seamlessPurchaseNotice.descriptionDetailsAboutPrice": "Wszystkie ceny są podane w dolarach amerykańskich i zawierają <a>podatek</a>.",
+  "seamlessPurchaseNotice.processingState.title": "Trwa przetwarzanie płatności...",
+  "seamlessPurchaseNotice.processingState.description": "Wykonywanie tego procesu zazwyczaj trwa <b>15–45 sekund</b>. Nie zamykaj okna przed upływem tego czasu.",
+  "seamlessPurchaseNotice.successModal.gotIdButton": "Rozumiem",
+  "seamlessPurchaseNotice.errorModal.title": "Coś poszło nie tak",
+  "seamlessPurchaseNotice.errorModal.description": "Spróbuj ponownie później. Jeśli problem nie ustąpi, skontaktuj się z nami.",
+  "seamlessPurchaseNotice.errorModal.tryAgainButton": "Spróbuj ponownie",
+  "seamlessPurchaseNotice.errorModal.contactSupportLink": "Skontaktuj się ze wsparciem"
 }

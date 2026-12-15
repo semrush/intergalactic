@@ -1,3 +1,19 @@
 {
-  "of": "de"
+  "of": "de",
+  "used": "utilizadas",
+  "cancelAnytime": "Cancela cuando quieras",
+  "cancelAnytimeDetails": "Detalles de la cancelación",
+  "back": "Atrás",
+  "seamlessPurchaseNotice.title": "Cargo hoy: {price} (impuestos incluidos)",
+  "seamlessPurchaseNotice.description": "Al hacer clic en el botón, aceptas añadir {name} a tu suscripción por {price}.",
+  "seamlessPurchaseNotice.showDetails:aria-labels": "Cómo se calcula el importe cobrado hoy",
+  "seamlessPurchaseNotice.descriptionDetails": "El coste se basa en el periodo comprendido entre la fecha actual y tu próxima fecha de facturación.",
+  "seamlessPurchaseNotice.descriptionDetailsAboutPrice": "Todos los precios se muestran en dólares estadounidenses e incluyen <a>impuestos</a>.",
+  "seamlessPurchaseNotice.processingState.title": "Tu pago se está procesando...",
+  "seamlessPurchaseNotice.processingState.description": "Este proceso generalmente tarda <b>15-45 segundos</b> en completarse. No cierres la ventana.",
+  "seamlessPurchaseNotice.successModal.gotIdButton": "Entendido",
+  "seamlessPurchaseNotice.errorModal.title": "Algo salió mal",
+  "seamlessPurchaseNotice.errorModal.description": "Vuelve a intentarlo más tarde. Si el problema persiste, escríbenos.",
+  "seamlessPurchaseNotice.errorModal.tryAgainButton": "Reintentar",
+  "seamlessPurchaseNotice.errorModal.contactSupportLink": "Contactar con servicio de asistencia"
 }

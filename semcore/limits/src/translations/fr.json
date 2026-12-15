@@ -1,3 +1,19 @@
 {
-  "of": "sur"
+  "of": "sur",
+  "used": "utilisés",
+  "cancelAnytime": "Résiliation possible à tout moment",
+  "cancelAnytimeDetails": "Détails de l’annulation",
+  "back": "Retour",
+  "seamlessPurchaseNotice.title": "Frais pour aujourd’hui : {price} (TVA comprise)",
+  "seamlessPurchaseNotice.description": "En cliquant sur le bouton, vous acceptez d’ajouter {name} à votre forfait pour {price}.",
+  "seamlessPurchaseNotice.showDetails:aria-labels": "Calcul du montant facturé aujourd’hui",
+  "seamlessPurchaseNotice.descriptionDetails": "Le coût est calculé en fonction de la période comprise entre la date actuelle et la date de votre prochaine facturation.",
+  "seamlessPurchaseNotice.descriptionDetailsAboutPrice": "Tous les prix s’entendent en dollars américains et toutes <a>taxes</a> comprises.",
+  "seamlessPurchaseNotice.processingState.title": "Votre paiement est en cours de traitement...",
+  "seamlessPurchaseNotice.processingState.description": "Cette opération prend généralement <b>15 à 45 secondes</b>. Veuillez ne pas fermer cette fenêtre avant la fin du processus.",
+  "seamlessPurchaseNotice.successModal.gotIdButton": "Compris",
+  "seamlessPurchaseNotice.errorModal.title": "Une erreur est survenue",
+  "seamlessPurchaseNotice.errorModal.description": "Veuillez réessayer ultérieurement. Si le problème persiste, contactez-nous.",
+  "seamlessPurchaseNotice.errorModal.tryAgainButton": "Veuillez réessayer",
+  "seamlessPurchaseNotice.errorModal.contactSupportLink": "Contacter l’assistance"
 }

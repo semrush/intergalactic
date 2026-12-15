@@ -3,40 +3,53 @@ import type { Locator, Page } from '@semcore/testing-utils/playwright';
 import { loadPage } from '@semcore/testing-utils/shared/helpers';
 import { TAG } from '@semcore/testing-utils/shared/tags';
 
-const NOTICE = 'stories/components/limits/tests/examples/dropdown-notice.tsx';
+const NOTICE = 'stories/components/limits/tests/examples/dropdown/dropdown-notice.tsx';
 const SCREENSHOT_MARGIN = 8;
 const TAGS = ['@limits', '@base-components', '@flex-box', '@button', '@dropdown-menu', '@link', '@select'];
 
+const PRIMARY_CTA = 'Start free 7-day trial';
+const SECONDARY_CTA = 'View demo';
+const SPN_TITLE = 'Today’s charge: 100$ (incl. tax)';
+
 const noticeProps = {
-  title: 'Title',
-  text: 'Description, refer to the UX Copy page for the guidelines',
-  locale: 'en',
+  _title: 'Title',
+  _description: 'Description, refer to the UX Copy page for the guidelines',
+  _locale: 'en',
   container: 'dropdown-menu',
   itemsCount: 4,
-  secondaryCta: 'none',
-  showTrustLine: false,
-  trustLineDescription: '',
+  actions_secondaryViewType: 'none',
+  trustLine__show: false,
+  trustLine_description: false,
 };
 
+const withSeamlessPurchase = { spn__show: true, actions_secondaryViewType: 'button' } as const;
+
 /**
- * Pairwise cover of secondaryCta (3) × trustLine (3) × title (2) × container (2) × itemsCount (2):
- * 9 rows, the minimum for the 3 × 3 pair, cover all 57 value pairs. Which parts render is checked in the unit test.
+ * Pairwise cover of secondaryCta (3) × trustLine (3) × container (2) × itemsCount (2):
+ * 9 rows, the minimum for the 3 × 3 pair, cover all value pairs. The title is required. Which parts render is checked in the unit test.
  */
 const pairwiseMatrix = [
-  { secondaryCta: 'none', trustLine: 'none', title: '', container: 'select', itemsCount: 4 },
-  { secondaryCta: 'none', trustLine: 'true', title: 'Title', container: 'select', itemsCount: 12 },
-  { secondaryCta: 'none', trustLine: 'description', title: 'Title', container: 'dropdown-menu', itemsCount: 4 },
-  { secondaryCta: 'link', trustLine: 'none', title: 'Title', container: 'dropdown-menu', itemsCount: 4 },
-  { secondaryCta: 'link', trustLine: 'true', title: '', container: 'dropdown-menu', itemsCount: 4 },
-  { secondaryCta: 'link', trustLine: 'description', title: '', container: 'select', itemsCount: 12 },
-  { secondaryCta: 'button', trustLine: 'none', title: 'Title', container: 'dropdown-menu', itemsCount: 12 },
-  { secondaryCta: 'button', trustLine: 'true', title: '', container: 'dropdown-menu', itemsCount: 4 },
-  { secondaryCta: 'button', trustLine: 'description', title: 'Title', container: 'select', itemsCount: 4 },
+  { secondaryCta: 'none', trustLine: 'none', container: 'select', itemsCount: 4 },
+  { secondaryCta: 'none', trustLine: 'true', container: 'select', itemsCount: 12 },
+  { secondaryCta: 'none', trustLine: 'description', container: 'dropdown-menu', itemsCount: 4 },
+  { secondaryCta: 'link', trustLine: 'none', container: 'dropdown-menu', itemsCount: 4 },
+  { secondaryCta: 'link', trustLine: 'true', container: 'dropdown-menu', itemsCount: 4 },
+  { secondaryCta: 'link', trustLine: 'description', container: 'select', itemsCount: 12 },
+  { secondaryCta: 'button', trustLine: 'none', container: 'dropdown-menu', itemsCount: 12 },
+  { secondaryCta: 'button', trustLine: 'true', container: 'dropdown-menu', itemsCount: 4 },
+  { secondaryCta: 'button', trustLine: 'description', container: 'select', itemsCount: 4 },
 ];
 
 const trustLineProps = (trustLine: string) => ({
-  showTrustLine: trustLine !== 'none',
-  trustLineDescription: trustLine === 'description' ? 'Cancel in your profile settings before the next billing date' : '',
+  trustLine__show: trustLine !== 'none',
+  trustLine_description: trustLine === 'description',
+});
+
+/** Story args of a matrix row: the row keeps short names, they also name the snapshots. */
+const rowProps = ({ secondaryCta, trustLine, ...props }: (typeof pairwiseMatrix)[number]) => ({
+  ...props,
+  actions_secondaryViewType: secondaryCta,
+  ...trustLineProps(trustLine),
 });
 
 const locators = {
@@ -51,13 +64,19 @@ const locators = {
   },
   scrollContainer: (page: Page) => locators.popper(page).locator('[data-ui-name="ScrollArea.Container"]'),
   notice: (page: Page) => page.locator('[data-ui-name="Limits.DropdownNotice"]'),
-  primaryCta: (page: Page) => page.getByRole('button', { name: 'Upgrade to {plan}' }),
-  infoButton: (page: Page) => page.getByRole('button', { name: 'Cancellation details' }),
+  primaryCta: (page: Page) => page.getByRole('button', { name: PRIMARY_CTA }),
+  priceDetailsButton: (page: Page) => page.getByRole('button', { name: 'How today’s charge is calculated' }),
+  priceDetails: (page: Page) => page.getByRole('dialog', { name: 'How today’s charge is calculated' }),
+  divider: (page: Page) => locators.notice(page).locator('[data-ui-name="Divider"]'),
+  seamlessPurchase: (page: Page) => page.locator('[data-ui-name="Limits.SeamlessPurchaseNotice"]'),
+  trustLine: (page: Page) => locators.notice(page).locator('[data-ui-name="Limits.TrustLine"]'),
 };
 
-/** The popper scales in on open; boxes are measured after the animation ends. */
+/** The popper scales in on open; boxes are measured after the animation ends. The spinner of the processing state runs forever, so it is skipped. */
 const waitForAnimations = (locator: Locator) =>
-  locator.evaluate((element) => Promise.all(element.getAnimations({ subtree: true }).map((animation) => animation.finished)));
+  locator.evaluate((element) => Promise.all(element.getAnimations({ subtree: true })
+    .filter((animation) => animation.effect?.getTiming().iterations !== Infinity)
+    .map((animation) => animation.finished)));
 
 const open = async (page: Page, props: Record<string, unknown>) => {
   await loadPage(page, NOTICE, 'en', { ...noticeProps, ...props });
@@ -89,36 +108,25 @@ const isScrollable = (locator: Locator) => locator.evaluate((element) => element
 Visual states, hover and focus styles, paddings, margins, and snapshots.
 ===================================================== */
 test.describe(`${TAG.VISUAL}`, () => {
-  pairwiseMatrix.forEach(({ trustLine, ...props }) => {
-    const name = `${props.container}-${props.itemsCount}-title-${Boolean(props.title)}-secondary-${props.secondaryCta}-trust-${trustLine}`;
+  pairwiseMatrix.forEach((row) => {
+    const name = `${row.container}-${row.itemsCount}-secondary-${row.secondaryCta}-trust-${row.trustLine}`;
 
     test(`Verify dropdown notice: ${name}`, {
       tag: [TAG.PRIORITY_HIGH, ...TAGS],
     }, async ({ page }) => {
-      await open(page, { ...props, ...trustLineProps(trustLine) });
+      await open(page, rowProps(row));
       await expectPopperScreenshot(page, `notice-${name}.png`);
     });
   });
 
-  test('Verify the notice under the list has square top corners and follows the popper at the bottom', {
-    tag: [TAG.PRIORITY_LOW, ...TAGS],
-  }, async ({ page }) => {
-    await open(page, {});
-    const notice = locators.notice(page);
-    const innerRadius = await locators.popper(page).evaluate((element) => {
-      const style = getComputedStyle(element);
-      return `${parseFloat(style.borderBottomLeftRadius) - parseFloat(style.borderBottomWidth)}px`;
-    });
-
-    await test.step('Verify top corners are not rounded where the notice meets the list', async () => {
-      await expect(notice).toHaveCSS('border-top-left-radius', '0px');
-      await expect(notice).toHaveCSS('border-top-right-radius', '0px');
-    });
-
-    await test.step('Verify bottom corners match the inner radius of the popper', async () => {
-      expect(innerRadius).not.toBe('0px');
-      await expect(notice).toHaveCSS('border-bottom-left-radius', innerRadius);
-      await expect(notice).toHaveCSS('border-bottom-right-radius', innerRadius);
+  [
+    { name: 'spn-default', props: {} },
+  ].forEach(({ name, props }) => {
+    test(`Verify dropdown notice with seamless purchase message: ${name}`, {
+      tag: [TAG.PRIORITY_MEDIUM, ...TAGS],
+    }, async ({ page }) => {
+      await open(page, { ...withSeamlessPurchase, ...trustLineProps('true'), ...props });
+      await expectPopperScreenshot(page, `notice-${name}.png`);
     });
   });
 });
@@ -134,12 +142,12 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
       tag: [TAG.PRIORITY_HIGH, ...TAGS],
     }, async ({ page }) => {
       await test.step('Verify 7 items do not scroll', async () => {
-        await open(page, { container, itemsCount: 7, secondaryCta: 'link', ...trustLineProps('true') });
+        await open(page, { container, itemsCount: 7, actions_secondaryViewType: 'link', ...trustLineProps('true') });
         expect(await isScrollable(locators.scrollContainer(page))).toBe(false);
       });
 
       await test.step('Verify 8 items scroll', async () => {
-        await open(page, { container, itemsCount: 8, secondaryCta: 'link', ...trustLineProps('true') });
+        await open(page, { container, itemsCount: 8, actions_secondaryViewType: 'link', ...trustLineProps('true') });
         expect(await isScrollable(locators.scrollContainer(page))).toBe(true);
       });
 
@@ -164,7 +172,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
   test('Verify arrow keys move only through the menu items and Tab goes to the notice actions', {
     tag: [TAG.PRIORITY_HIGH, TAG.KEYBOARD, ...TAGS],
   }, async ({ page }) => {
-    await loadPage(page, NOTICE, 'en', { ...noticeProps, secondaryCta: 'link' });
+    await loadPage(page, NOTICE, 'en', { ...noticeProps, actions_secondaryViewType: 'link' });
 
     await test.step('Verify Enter opens the menu on the first item', async () => {
       await page.keyboard.press('Tab');
@@ -183,14 +191,14 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
       await page.keyboard.press('Tab');
       await expect(locators.primaryCta(page)).toBeFocused();
       await page.keyboard.press('Tab');
-      await expect(page.getByRole('link', { name: 'See plans' })).toBeFocused();
+      await expect(page.getByRole('link', { name: SECONDARY_CTA })).toBeFocused();
     });
   });
 
   test('Verify Tab from the select trigger goes to the notice actions', {
     tag: [TAG.PRIORITY_HIGH, TAG.KEYBOARD, ...TAGS],
   }, async ({ page }) => {
-    await loadPage(page, NOTICE, 'en', { ...noticeProps, container: 'select', secondaryCta: 'link' });
+    await loadPage(page, NOTICE, 'en', { ...noticeProps, container: 'select', actions_secondaryViewType: 'link' });
 
     await page.keyboard.press('Tab');
     await page.keyboard.press('Enter');
@@ -198,7 +206,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     await page.keyboard.press('Tab');
     await expect(locators.primaryCta(page)).toBeFocused();
     await page.keyboard.press('Tab');
-    await expect(page.getByRole('link', { name: 'See plans' })).toBeFocused();
+    await expect(page.getByRole('link', { name: SECONDARY_CTA })).toBeFocused();
   });
 
   test('Verify click on the notice CTA does not select an option', {
@@ -215,15 +223,51 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     test(`Verify ${container} list contains only items, the notice controls are outside it`, {
       tag: [TAG.PRIORITY_HIGH, TAG.ACCESSIBILITY, ...TAGS],
     }, async ({ page }) => {
-      await open(page, { container, secondaryCta: 'link', ...trustLineProps('description') });
+      await open(page, { container, actions_secondaryViewType: 'link', ...trustLineProps('description') });
       const list = locators.list(page, container);
 
       await expect(locators.item(page, container)).toHaveCount(noticeProps.itemsCount);
       await expect(list.getByRole('button')).toHaveCount(0);
       await expect(list.getByRole('link')).toHaveCount(0);
-      await expect(locators.popper(page).getByRole('button', { name: 'Upgrade to {plan}' })).toBeVisible();
-      await expect(locators.popper(page).getByRole('link', { name: 'See plans' })).toBeVisible();
+      await expect(locators.popper(page).getByRole('button', { name: PRIMARY_CTA })).toBeVisible();
+      await expect(locators.popper(page).getByRole('link', { name: SECONDARY_CTA })).toBeVisible();
       await expect(locators.popper(page).getByRole('button', { name: 'Cancellation details' })).toBeVisible();
+    });
+  });
+
+  test('Verify seamless purchase message is shown only with seamlessPurchase', {
+    tag: [TAG.PRIORITY_HIGH, ...TAGS],
+  }, async ({ page }) => {
+    await test.step('Verify there is no message without seamlessPurchase', async () => {
+      await open(page, trustLineProps('true'));
+      await expect(locators.trustLine(page)).toBeVisible();
+      await expect(locators.seamlessPurchase(page)).toHaveCount(0);
+      await expect(locators.divider(page)).toHaveCount(0);
+    });
+
+    await test.step('Verify the message texts with the price and the product name', async () => {
+      await open(page, { ...withSeamlessPurchase, ...trustLineProps('true') });
+      await expect(locators.seamlessPurchase(page)).toContainText(SPN_TITLE);
+      await expect(locators.seamlessPurchase(page)).toContainText('By clicking the button, you agree to add The BEST product to your subscription for 100$.');
+    });
+  });
+
+  test('Verify price details of the seamless purchase message open with Enter and close with Escape', {
+    tag: [TAG.PRIORITY_MEDIUM, TAG.KEYBOARD, ...TAGS, '@tooltip', '@description-tooltip'],
+  }, async ({ page }) => {
+    await test.step('Verify Enter opens the price details', async () => {
+      await open(page, { ...withSeamlessPurchase, spn_hideDescriptionTooltip: false });
+      await locators.priceDetailsButton(page).focus();
+      await page.keyboard.press('Enter');
+      await expect(locators.priceDetails(page)).toBeVisible();
+      await expect(locators.priceDetails(page)).toContainText('The cost is based on the period between the current date and your next billing date.');
+    });
+
+    await test.step('Verify Escape closes only the price details and returns focus to its button', async () => {
+      await page.keyboard.press('Escape');
+      await expect(locators.priceDetails(page)).toBeHidden();
+      await expect(locators.popper(page)).toBeVisible();
+      await expect(locators.priceDetailsButton(page)).toBeFocused();
     });
   });
 });

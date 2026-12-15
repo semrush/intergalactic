@@ -1,3 +1,5 @@
+import { fireEvent } from '@semcore/testing-utils/testing-library';
+import type { RenderResult } from '@semcore/testing-utils/testing-library';
 import { expect, vi } from '@semcore/testing-utils/vitest';
 import React from 'react';
 
@@ -30,8 +32,37 @@ export const getFilledValue = (container: HTMLElement) => {
 
 export const noticeProps = {
   title: 'Title',
-  text: 'Description',
-  primaryCta: <button type='button'>Start free 7-day trial</button>,
+  description: 'Description',
+  primaryCta: { text: 'Start free 7-day trial', action: () => {} },
 };
 
 export const getRegion = (container: HTMLElement) => container.firstElementChild as HTMLElement;
+
+type ActionCta = { text: string; action: () => void; disabled?: boolean };
+
+/**
+ * Renders the component twice, with only the primary and then only the secondary CTA disabled:
+ * the disabled one is a disabled button that does not call its action, the other one stays enabled.
+ */
+export const expectOnlyDisabledCtaIsBlocked = (
+  renderCtas: (primaryCta: ActionCta, secondaryCta: ActionCta) => RenderResult,
+) => {
+  for (const disabled of ['Primary', 'Secondary']) {
+    const actions = { Primary: vi.fn(), Secondary: vi.fn() };
+    const { getByRole, unmount } = renderCtas(
+      { text: 'Primary', action: actions.Primary, disabled: disabled === 'Primary' },
+      { text: 'Secondary', action: actions.Secondary, disabled: disabled === 'Secondary' },
+    );
+    const enabled = disabled === 'Primary' ? 'Secondary' : 'Primary';
+
+    expect(getByRole('button', { name: disabled }), disabled).toHaveProperty('disabled', true);
+    expect(getByRole('button', { name: enabled }), enabled).toHaveProperty('disabled', false);
+
+    fireEvent.click(getByRole('button', { name: disabled }));
+    fireEvent.click(getByRole('button', { name: enabled }));
+
+    expect(actions[disabled as 'Primary'], disabled).not.toHaveBeenCalled();
+    expect(actions[enabled as 'Primary'], enabled).toHaveBeenCalledTimes(1);
+    unmount();
+  }
+};
