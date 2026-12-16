@@ -76,6 +76,10 @@ const axisPropNames = [
   'yTicksCount',
   'axisXValueFormatter',
   'axisYValueFormatter',
+  'xAxisTitle',
+  'yAxisTitle',
+  'yAxisTitlePosition',
+  'yAxisVerticalWritingMode',
 ] as const;
 
 const omitProps = <T extends Record<string, any>>(props: T, names: readonly string[]): T => {
@@ -182,6 +186,11 @@ export const getChartArgTypes = (additionalControls: Record<string, any> = {}) =
     'yAxisPosition': inCategory(CATEGORY.axes, { control: 'select', options: ['left', 'right', 'both'] }),
     'xTicksCount': inCategory(CATEGORY.axes, { control: { type: 'number' } }),
     'yTicksCount': inCategory(CATEGORY.axes, { control: { type: 'number' } }),
+    // No defaults on purpose: unset, the position follows `yAxisPosition` and the writing mode follows `locale`.
+    'xAxisTitle': inCategory(CATEGORY.axes, { control: 'text' }),
+    'yAxisTitle': inCategory(CATEGORY.axes, { control: 'text' }),
+    'yAxisTitlePosition': inCategory(CATEGORY.axes, { control: 'select', options: ['left', 'right', 'both'] }),
+    'yAxisVerticalWritingMode': inCategory(CATEGORY.axes, { control: 'boolean' }),
 
     'showLegend': inCategory(CATEGORY.legend, { control: { type: 'boolean' } }),
     'legendProps.size': inCategory(CATEGORY.legend, { control: 'select', options: ['m', 'l'] }),
