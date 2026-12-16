@@ -68,10 +68,9 @@ SChartContainer {
   display: grid;
   width: fit-content;
   grid-template-areas:
-    '.               .               xAxisTitleTop    .                .'
     'yAxisTitleLeft  yLeftAxis       plot             yRightAxis       yAxisTitleRight'
     '.               .               xAxis            .                .'
-    '.               .               xAxisTitleBottom .                .';
+    '.               .               xAxisTitle       .                .';
   grid-template-columns: auto max-content 1fr max-content auto;
 }
 

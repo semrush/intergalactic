@@ -6,7 +6,6 @@ import style from './axis.shadow.css';
 import type { NSAxisTitle } from './AxisTitle.type';
 
 const VERTICAL_WRITING_LANGUAGES = ['zh', 'ja'];
-const VERTICAL_TITLE_POSITIONS = ['top', 'bottom'];
 
 class AxisTitleComponent extends Component<NSAxisTitle.Props> {
   static displayName = 'Axis.Title';
@@ -15,13 +14,15 @@ class AxisTitleComponent extends Component<NSAxisTitle.Props> {
   private get verticalWritingMode(): boolean {
     const { verticalWritingMode, locale, titlePosition } = this.asProps;
 
-    if (locale === undefined || VERTICAL_TITLE_POSITIONS.includes(titlePosition)) return false;
+    if (titlePosition === 'bottom') {
+      return false;
+    }
 
     if (verticalWritingMode !== undefined) {
       return verticalWritingMode;
     }
 
-    const language = locale.split('-')[0]?.toLowerCase();
+    const language = locale?.split('-')[0]?.toLowerCase();
 
     return language !== undefined && VERTICAL_WRITING_LANGUAGES.includes(language);
   }

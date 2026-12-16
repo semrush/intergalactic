@@ -31,7 +31,8 @@ export abstract class AbstractAxisChart<
   protected yLeftAxisRef = React.createRef<HTMLDivElement>();
   protected yRightAxisRef = React.createRef<HTMLDivElement>();
   protected xAxisTitleRef = React.createRef<HTMLSpanElement>();
-  protected yAxisTitleRef = React.createRef<HTMLSpanElement>();
+  protected yLeftAxisTitleRef = React.createRef<HTMLSpanElement>();
+  protected yRightAxisTitleRef = React.createRef<HTMLSpanElement>();
 
   constructor(props: Props) {
     super(props);
@@ -186,6 +187,39 @@ export abstract class AbstractAxisChart<
     );
   }
 
+  protected renderXAxisTitle(): React.ReactNode {
+    const { xAxisTitle, locale } = this.asProps;
+
+    if (!xAxisTitle) {
+      return null;
+    }
+
+    return (
+      <AxisTitle ref={this.xAxisTitleRef} titlePosition='bottom' locale={locale}>
+        {xAxisTitle}
+      </AxisTitle>
+    );
+  }
+
+  protected renderYAxisTitle(titlePosition: 'left' | 'right'): React.ReactNode {
+    const { yAxisTitle, locale, yAxisVerticalWritingMode } = this.asProps;
+
+    if (!yAxisTitle) {
+      return null;
+    }
+
+    return (
+      <AxisTitle
+        ref={titlePosition === 'left' ? this.yLeftAxisTitleRef : this.yRightAxisTitleRef}
+        titlePosition={titlePosition}
+        locale={locale}
+        verticalWritingMode={yAxisVerticalWritingMode}
+      >
+        {yAxisTitle}
+      </AxisTitle>
+    );
+  }
+
   public override render() {
     const SChart = Root;
     const SChartContainer = Box;
@@ -199,15 +233,12 @@ export abstract class AbstractAxisChart<
       locale,
       yAxisPosition = 'left',
       showYAxis,
-      xAxisTitle,
-      xAxisTitlePosition = 'bottom',
-      yAxisTitle,
-      yAxisTitlePosition = 'left',
-      yAxisVerticalWritingMode = false,
+      yAxisTitlePosition: yAxisTitlePositionProp,
     } = this.asProps;
     const { plotWidth, plotHeight } = this;
 
     const resolvedYAxisPosition = showYAxis !== true ? undefined : yAxisPosition;
+    const yAxisTitlePosition = yAxisTitlePositionProp ?? resolvedYAxisPosition ?? 'left';
 
     const { extractedAriaProps } = extractAriaProps(this.asProps);
 
@@ -218,22 +249,9 @@ export abstract class AbstractAxisChart<
           onMouseMove={this.handleMouseMoveChartContainer}
           onMouseLeave={this.handleMouseLeaveChartContainer}
         >
-          {xAxisTitle && (
-            <AxisTitle ref={this.xAxisTitleRef} titlePosition={xAxisTitlePosition} locale={locale}>
-              {xAxisTitle}
-            </AxisTitle>
-          )}
-          {yAxisTitle && (
-            <AxisTitle
-              ref={this.yAxisTitleRef}
-              titlePosition={yAxisTitlePosition}
-              locale={locale}
-              verticalWritingMode={yAxisVerticalWritingMode}
-            >
-              {yAxisTitle}
-            </AxisTitle>
-          )}
           {this.renderXAxis()}
+          {this.renderXAxisTitle()}
+          {(yAxisTitlePosition === 'left' || yAxisTitlePosition === 'both') && this.renderYAxisTitle('left')}
           {(resolvedYAxisPosition === 'left' || resolvedYAxisPosition === 'both') && this.renderYAxis('left')}
           <SChartPlot
             uid={this.plotId}
@@ -259,6 +277,7 @@ export abstract class AbstractAxisChart<
             {this.renderChart()}
           </SChartPlot>
           {(resolvedYAxisPosition === 'right' || resolvedYAxisPosition === 'both') && this.renderYAxis('right')}
+          {(yAxisTitlePosition === 'right' || yAxisTitlePosition === 'both') && this.renderYAxisTitle('right')}
         </SChartContainer>
       </SChart>,
     );

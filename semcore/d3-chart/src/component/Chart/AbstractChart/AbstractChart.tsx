@@ -652,10 +652,16 @@ export abstract class AbstractChart<
     const xAxisRef = this.xAxisRef?.current?.getBoundingClientRect();
     // @ts-expect-error xAxisTitleRef is in AbstractAxisChart only
     const xAxisTitleRef = this.xAxisTitleRef?.current?.getBoundingClientRect();
-    // @ts-expect-error yAxisTitleRef is in AbstractAxisChart only
-    const yAxisTitleRef = this.yAxisTitleRef?.current?.getBoundingClientRect();
+    // @ts-expect-error yLeftAxisTitleRef is in AbstractAxisChart only
+    const yLeftAxisTitleRect = this.yLeftAxisTitleRef?.current?.getBoundingClientRect();
+    // @ts-expect-error yRightAxisTitleRef is in AbstractAxisChart only
+    const yRightAxisTitleRect = this.yRightAxisTitleRef?.current?.getBoundingClientRect();
 
-    width = width - (yLeftAxisRect?.width ?? 0) - (yRightAxisRect?.width ?? 0) - (yAxisTitleRef?.width ?? 0);
+    width = width -
+      (yLeftAxisRect?.width ?? 0) -
+      (yRightAxisRect?.width ?? 0) -
+      (yLeftAxisTitleRect?.width ?? 0) -
+      (yRightAxisTitleRect?.width ?? 0);
     height = height - (xAxisRef?.height ?? 0) - (xAxisTitleRef?.height ?? 0);
 
     if (aspect) {

@@ -3,6 +3,8 @@ import type React from 'react';
 import type { BaseChartProps, ListData } from './AbstractChart.type';
 import type { NSAxis } from '../../Axis/Axis.type';
 
+type YAxisSide = NSAxis.Props['yAxisPosition'] | 'both';
+
 export type AbstractAxisChartProps<D extends ListData = ListData> = BaseChartProps<D> & {
   /**
    * Group key for all array-based charts (for get keys of items for legend except that group key)
@@ -23,7 +25,7 @@ export type AbstractAxisChartProps<D extends ListData = ListData> = BaseChartPro
    * Position of Y axis.
    * @default 'left'
    */
-  yAxisPosition?: NSAxis.Props['yAxisPosition'] | 'both';
+  yAxisPosition?: YAxisSide;
 
   /**
    * Count of ticks for X axis
@@ -45,19 +47,14 @@ export type AbstractAxisChartProps<D extends ListData = ListData> = BaseChartPro
    */
   xAxisTitle?: string;
   /**
-   * Position of X axis title.
-   * @default 'bottom'
-   */
-  xAxisTitlePosition?: 'top' | 'bottom';
-  /**
    * Title of Y axis. Rendered only when provided.
    */
   yAxisTitle?: string;
   /**
-   * Position of Y axis title.
-   * @default 'left'
+   * Position of Y axis title: `left`, `right` or `both`.
+   * @default `yAxisPosition` value or 'left' if Y axis is hidden
    */
-  yAxisTitlePosition?: 'left' | 'right';
+  yAxisTitlePosition?: YAxisSide;
   /**
    * For vertical titles disables characters rotation while puts
    * characters into the vertical column for better reading in some languages.

@@ -5,9 +5,9 @@ declare namespace NSAxisTitle {
   type Props = NSText.Props & {
     /**
      * Position of the title relative to the chart plot.
-     * `top` / `bottom` are used for X axis, `left` / `right` - for Y axis.
+     * `bottom` is used for X axis, `left` / `right` - for Y axis.
      */
-    titlePosition: 'top' | 'right' | 'bottom' | 'left';
+    titlePosition: 'bottom' | 'left' | 'right';
     /**
      * Locale of the chart.
      */
