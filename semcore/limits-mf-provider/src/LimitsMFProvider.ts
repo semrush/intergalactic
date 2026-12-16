@@ -43,6 +43,11 @@ export class LimitsMFProvider<T> implements ILimitsMFProvider {
   public readonly spnResult: SeamlessPurchaseResultTexts;
   public readonly trustLine: TrustLineTexts;
 
+  /**
+   * Major version of LimitsMFProvider
+   */
+  public static version = 18;
+
   constructor(lang: Lang, renderer: LimitsRenderer<T>) {
     this.lang = lang;
     this.renderer = renderer;
