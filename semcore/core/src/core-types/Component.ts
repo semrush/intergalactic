@@ -229,7 +229,7 @@ export namespace Intergalactic {
       [key in K]-?: T[key];
     };
     export type EfficientOmit<Type, Keys> = {
-      [Property in keyof Type as Exclude<Property, Keys>]: Type[Property];
+      [Property in keyof Type as Property extends Keys ? never : Property]: Type[Property];
     };
     export type ExtractEnhanceType<F extends readonly ((...args: any[]) => any)[]> =
       F['length'] extends 0
