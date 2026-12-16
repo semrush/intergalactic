@@ -42,9 +42,11 @@ const defaultActions: ActionCardsType = {
   ...defaultsInfo,
   primaryCtaText: 'Start free 7-day trial',
   primaryViewType: 'button',
+  primaryDisabled: false,
   secondaryCtaText: 'Get Basic',
   secondaryViewType: 'button',
   seamlessPurchaseCards: 'guru',
+  secondaryDisabled: false,
 };
 
 class InfoCards extends ArgsHelper<'cards', InfoCardsType, [NSLimits.TierCards.Card.InfoCard, NSLimits.TierCards.Card.InfoCard]> {
