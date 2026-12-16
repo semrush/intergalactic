@@ -1,4 +1,4 @@
-import { extractUIName } from '@semcore/testing-utils/shared/extractUINameTree.ts';
+import { extractUIName } from '@semcore/testing-utils/shared/extractUINameTree';
 import { cleanup, fireEvent } from '@semcore/testing-utils/testing-library';
 import { afterEach, beforeEach, describe, expect, test, vi } from '@semcore/testing-utils/vitest';
 import React from 'react';
@@ -115,7 +115,7 @@ describe('LimitsOverlay', () => {
 
     expect(queryByRole('meter')).toBeNull();
 
-    relimitsRender(<LimitsOverlay {...overlayProps} features={features} usage={{ value: 10, max: 100, feature: 'Audit' }} />);
+    rerender(<LimitsOverlay {...overlayProps} features={features} usage={{ value: 10, max: 100, feature: 'Audit' }} />);
     expect(queryByRole('meter')).not.toBeNull();
   });
 

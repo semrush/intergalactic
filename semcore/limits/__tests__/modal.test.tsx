@@ -1,4 +1,4 @@
-import { extractUIName } from '@semcore/testing-utils/shared/extractUINameTree.ts';
+import { extractUIName } from '@semcore/testing-utils/shared/extractUINameTree';
 import { cleanup, fireEvent, screen } from '@semcore/testing-utils/testing-library';
 import { afterEach, beforeEach, describe, expect, test, vi } from '@semcore/testing-utils/vitest';
 import React from 'react';
@@ -153,7 +153,7 @@ describe('LimitsModal', () => {
 
     expect(screen.queryByRole('meter')).toBeNull();
 
-    relimitsRender(<LimitsModal {...modalProps} features={features} usage={{ value: 10, max: 100, feature: 'Audit' }} />);
+    rerender(<LimitsModal {...modalProps} features={features} usage={{ value: 10, max: 100, feature: 'Audit' }} />);
     expect(screen.queryByRole('meter')).not.toBeNull();
   });
 
@@ -180,7 +180,7 @@ describe('LimitsModal', () => {
 
     expect(screen.getByRole('img', { name: 'Report preview' })).toBeTruthy();
 
-    relimitsRender(<LimitsModal {...modalProps} features={features} advancedCustom={<span>Custom message</span>} />);
+    rerender(<LimitsModal {...modalProps} features={features} advancedCustom={<span>Custom message</span>} />);
     expect(screen.getByText('Custom message')).toBeTruthy();
   });
 

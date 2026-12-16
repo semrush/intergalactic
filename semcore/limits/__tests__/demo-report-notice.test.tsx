@@ -1,4 +1,4 @@
-import { extractUIName } from '@semcore/testing-utils/shared/extractUINameTree.ts';
+import { extractUIName } from '@semcore/testing-utils/shared/extractUINameTree';
 import { cleanup, fireEvent } from '@semcore/testing-utils/testing-library';
 import { afterEach, beforeEach, describe, expect, test, vi } from '@semcore/testing-utils/vitest';
 import React from 'react';
