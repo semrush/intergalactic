@@ -16,14 +16,6 @@ export interface LimitsRenderer<T> {
 
 export type Lang = keyof LocalizedMessages;
 
-export interface ILimitsProvider {
-  changeLanguage(lang: Lang): void;
-
-  readonly spn: SeamlessPurchaseTexts;
-  readonly spnResult: SeamlessPurchaseResultTexts;
-  readonly trustLine: TrustLineTexts;
-}
-
 const messagesCache = createIntlCache();
 
 const LINKS = {
@@ -31,7 +23,16 @@ const LINKS = {
   taxCollectedKb: 'https://www.semrush.com/kb/251-taxes-collected',
 };
 
-export class LimitsProvider<T> implements ILimitsProvider {
+export interface ILimitsMFProvider {
+  changeLanguage(lang: Lang): void;
+  getLink(key: keyof typeof LINKS): string;
+
+  readonly spn: SeamlessPurchaseTexts;
+  readonly spnResult: SeamlessPurchaseResultTexts;
+  readonly trustLine: TrustLineTexts;
+}
+
+export class LimitsMFProvider<T> implements ILimitsMFProvider {
   private readonly links = LINKS;
 
   private readonly renderer: LimitsRenderer<T>;

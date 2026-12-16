@@ -5,7 +5,7 @@ import uniqueIDEnhancement from '@semcore/core/lib/utils/uniqueID';
 import ReloadM from '@semcore/icon/Reload/m';
 import CongratsIllustration from '@semcore/illustration/Congrats';
 import ErrorIllustration from '@semcore/illustration/PageError';
-import type { LimitsProvider } from '@semcore/limits-mf-provider';
+import type { ILimitsMFProvider } from '@semcore/limits-mf-provider';
 import Link from '@semcore/link';
 import Modal from '@semcore/modal';
 import Skeleton from '@semcore/skeleton';
@@ -23,7 +23,7 @@ class SeamlessPurchaseNoticeResultModalRoot extends Component<
   {},
   {},
   {},
-  LimitsProvider<React.ReactNode> | null
+  ILimitsMFProvider | null
 > {
   static displayName = 'Limits.SeamlessPurchaseNoticeResultModal';
   static enhance = [uniqueIDEnhancement()] as const;

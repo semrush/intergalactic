@@ -101,7 +101,7 @@ const getOverflow = (locator: Locator) => locator.evaluate((element) => element.
 const loadOverlay = async (page: Page, story: string, props: Record<string, unknown> = {}, width = FIGMA_WIDTH) => {
   await page.setViewportSize({ width, height: 1000 });
   // Baseline of these tests: trust line on without details, no usage meter (both groups are off in the stories).
-  await loadPage(page, story, 'en', { ...trustLines.true, ...(story === LIST && { usage__show: false }), ...props });
+  await loadPage(page, story, 'en', { _withLimitsProvider: true, ...trustLines.true, ...(story === LIST && { usage__show: false }), ...props });
 };
 
 /* =====================================================
@@ -139,6 +139,15 @@ test.describe(`${TAG.VISUAL}`, () => {
 
         await expect(locators.overlay(page)).toHaveScreenshot(`${name}.png`);
       });
+    });
+
+    /** The trust line has its own skeleton; here both skeletons are in the column layout, the notice test has the row one. */
+    test('Verify skeletons of the trust line and seamless purchase while the texts provider is not loaded', {
+      tag: [TAG.PRIORITY_MEDIUM, ...OVERLAY_TAGS, '@divider'],
+    }, async ({ page }) => {
+      await loadOverlay(page, LIST, { ...withSeamlessPurchase, _withLimitsProvider: false });
+
+      await expect(locators.overlay(page)).toHaveScreenshot('list-skeleton.png');
     });
   });
 

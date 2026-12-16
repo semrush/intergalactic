@@ -1,12 +1,12 @@
 import { Context as I18nContext } from '@semcore/core/lib/utils/enhances/WithI18n';
-import type { ILimitsProvider, Lang, LimitsRenderer } from '@semcore/limits-mf-provider';
+import type { ILimitsMFProvider, Lang, LimitsRenderer } from '@semcore/limits-mf-provider';
 import Link from '@semcore/link';
 import type { ProviderProps } from 'react';
 import React, { createContext } from 'react';
 
-type LimitsProviderCtor = new (lang: Lang, renderer: LimitsRenderer<React.ReactNode>) => ILimitsProvider;
+type LimitsProviderCtor = new (lang: Lang, renderer: LimitsRenderer<React.ReactNode>) => ILimitsMFProvider;
 
-export const Context = createContext<ILimitsProvider | undefined>(undefined);
+export const Context = createContext<ILimitsMFProvider | undefined>(undefined);
 
 export const LimitsProvider: React.FC<ProviderProps<LimitsProviderCtor | undefined>> = (props) => {
   const i18nContext = (React.useContext(I18nContext) ?? 'en') as Lang;

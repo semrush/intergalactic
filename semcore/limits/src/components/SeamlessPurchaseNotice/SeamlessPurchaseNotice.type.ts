@@ -1,5 +1,5 @@
 import type { Intergalactic } from '@semcore/core';
-import type { LimitsProvider } from '@semcore/limits-mf-provider';
+import type { ILimitsMFProvider } from '@semcore/limits-mf-provider';
 
 import type { NSSeamlessPurchaseNoticeResultModal } from './ResultModal.type';
 
@@ -39,7 +39,7 @@ declare namespace NSSeamlessPurchaseNotice {
   /**
    * Provider for limits. Use it from `sm2.getModule('LimitsProvider')`
    */
-  type Context = LimitsProvider<React.ReactNode> | undefined;
+  type Context = ILimitsMFProvider | undefined;
 
   type Component = Intergalactic.Component<'div', Props, Context> & {
     ResultModal: NSSeamlessPurchaseNoticeResultModal.Component;

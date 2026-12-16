@@ -2,8 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { I18nProvider } from '@semcore/core/lib/utils/enhances/WithI18n';
-import { extractUIName } from '@semcore/testing-utils/shared/extractUINameTree.ts';
+import { extractUIName } from '@semcore/testing-utils/shared/extractUINameTree';
 import { runDependencyCheckTests, runTranslationsCheckTest } from '@semcore/testing-utils/shared-tests';
 import { cleanup, render } from '@semcore/testing-utils/testing-library';
 import { afterEach, beforeEach, describe, expect, test, vi } from '@semcore/testing-utils/vitest';
@@ -133,9 +132,9 @@ describe('UsageMeter', () => {
     test.each([
       { locale: 'en', value: 732, max: 1000 },
       { locale: 'de', value: 732, max: 1000 },
-      { locale: 'ru', value: 33.5, max: 1000 },
-    ])('Verify aria-valuetext matches the visible counter for locale=$locale', ({ locale, value, max }) => {
-      const { container } = render(<UsageMeter value={value} max={max} locale={locale} feature='Audit' />);
+      { locale: 'pl', value: 33.5, max: 1000 },
+    ] as const)('Verify aria-valuetext matches the visible counter for locale=$locale', ({ locale, value, max }) => {
+      const { container } = render(<UsageMeter value={value} max={max} feature='Audit' />, { locale });
 
       expect(getMeter(container)).toHaveAttribute('aria-valuetext', getCounter(container).textContent!);
     });
@@ -171,11 +170,11 @@ describe('UsageMeter', () => {
       { locale: 'de', value: 732, max: 1000 },
       { locale: 'es', value: 732, max: 10000 },
       { locale: 'fr', value: 732, max: 1000 },
-      { locale: 'ru', value: 33.5, max: 1000 },
+      { locale: 'pl', value: 33.5, max: 1000 },
       { locale: 'ja', value: 732, max: 1000 },
       { locale: 'tr', value: 732, max: 1000 },
-    ])('Verify numbers are formatted for locale=$locale with value=$value and max=$max', ({ locale, value, max }) => {
-      const { container } = render(<UsageMeter value={value} max={max} locale={locale} feature='Audit' />);
+    ] as const)('Verify numbers are formatted for locale=$locale with value=$value and max=$max', ({ locale, value, max }) => {
+      const { container } = render(<UsageMeter value={value} max={max} feature='Audit' />, { locale });
       const text = getCounter(container).textContent!;
       const format = new Intl.NumberFormat(locale).format;
 
@@ -183,25 +182,15 @@ describe('UsageMeter', () => {
       expect(text).toContain(format(max));
     });
 
-    test('Verify locale from I18nProvider formats numbers', () => {
-      const { container } = render(
-        <I18nProvider value='de'>
-          <UsageMeter value={732} max={1000} feature='Audit' />
-        </I18nProvider>,
-      );
-
-      expect(getCounter(container).textContent).toContain('1.000');
-    });
-
     describe('translated strings', () => {
-      test.each(['de', 'fr', 'ja', 'tr'])('Verify "used" is translated for locale=%s', (locale) => {
-        const { container } = render(<UsageMeter value={732} max={1000} locale={locale} feature='Audit' />);
+      test.each(['de', 'fr', 'ja', 'tr'] as const)('Verify "used" is translated for locale=%s', (locale) => {
+        const { container } = render(<UsageMeter value={732} max={1000} feature='Audit' />, { locale });
 
         expect(getCounter(container).textContent).not.toContain('used');
       });
 
       test('Verify "of" is translated for locale=de', () => {
-        const { container } = render(<UsageMeter value={10} locale='de' feature='Audit' />);
+        const { container } = render(<UsageMeter value={10} feature='Audit' />, { locale: 'de' });
 
         expect(getCounter(container).textContent).toContain('10 von 100');
       });
@@ -233,7 +222,7 @@ describe('UsageMeter', () => {
     });
 
     test('Verify counter text is clamped and formatted for the locale', () => {
-      const { container } = render(<UsageMeter hideMeterIndicator value={1500} max={1000} locale='de' feature='pages' />);
+      const { container } = render(<UsageMeter hideMeterIndicator value={1500} max={1000} feature='pages' />, { locale: 'de' });
 
       expect(container.textContent).toContain('1.000');
       expect(container.textContent).not.toContain('1.500');

@@ -1,12 +1,12 @@
-import { LimitsProvider } from './LimitsProvider';
-import type { Lang, ILimitsProvider, LimitsRenderer } from './LimitsProvider';
+import { LimitsMFProvider } from './LimitsMFProvider';
+import type { Lang, ILimitsMFProvider, LimitsRenderer } from './LimitsMFProvider';
 
 export {
-  LimitsProvider,
+  LimitsMFProvider,
 };
 
 export type {
   Lang,
-  ILimitsProvider,
+  ILimitsMFProvider,
   LimitsRenderer,
 };

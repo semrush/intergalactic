@@ -1,4 +1,4 @@
-import { LimitsProvider as LP } from '@semcore/limits-mf-provider';
+import { LimitsMFProvider } from '@semcore/limits-mf-provider';
 import { fireEvent, render } from '@semcore/testing-utils/testing-library';
 import type { RenderResult, RenderOptions } from '@semcore/testing-utils/testing-library';
 import { expect, vi } from '@semcore/testing-utils/vitest';
@@ -8,7 +8,7 @@ import { LimitsProvider } from '../src';
 
 const TestsLimitsProvider = ({ children }: { children: React.ReactNode }) => {
   return (
-    <LimitsProvider value={LP}>
+    <LimitsProvider value={LimitsMFProvider}>
       {children}
     </LimitsProvider>
   );

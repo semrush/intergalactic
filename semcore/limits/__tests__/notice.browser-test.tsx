@@ -235,6 +235,14 @@ test.describe(`${TAG.VISUAL}`, () => {
         await expect(locators.stand(page)).toHaveScreenshot(`notice-${theme}-spn-default.png`);
       });
     });
+
+    /** The trust line has its own skeleton; here both skeletons are in the row layout, the overlay test has the column one. */
+    test('Verify skeletons of the trust line and seamless purchase while the texts provider is not loaded', {
+      tag: [TAG.PRIORITY_MEDIUM, ...NOTICE_TAGS],
+    }, async ({ page }) => {
+      await loadNotice(page, purchaseInNotice({ _withLimitsProvider: false, trustLine__show: true }));
+      await expect(locators.stand(page)).toHaveScreenshot('notice-skeleton.png');
+    });
   });
 });
 

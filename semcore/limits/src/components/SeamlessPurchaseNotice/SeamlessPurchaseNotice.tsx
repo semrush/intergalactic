@@ -3,7 +3,7 @@ import { ButtonLink } from '@semcore/button';
 import { Component, createComponent, Root, sstyled } from '@semcore/core';
 import uniqueIDEnhancement from '@semcore/core/lib/utils/uniqueID';
 import InfoM from '@semcore/icon/Info/m';
-import type { LimitsProvider } from '@semcore/limits-mf-provider';
+import type { ILimitsMFProvider } from '@semcore/limits-mf-provider';
 import Skeleton from '@semcore/skeleton';
 import Spin from '@semcore/spin';
 import { DescriptionTooltip } from '@semcore/tooltip';
@@ -22,7 +22,7 @@ class SeamlessPurchaseNoticeRoot extends Component<
   {},
   {},
   NSSeamlessPurchaseNotice.DefaultProps,
-  LimitsProvider<React.ReactNode> | undefined
+  ILimitsMFProvider | undefined
 > {
   static style = style;
   static displayName = 'Limits.SeamlessPurchaseNotice';

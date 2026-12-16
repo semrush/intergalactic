@@ -11,7 +11,7 @@
   "seamlessPurchaseNotice.processingState.description": "This process usually takes <b>15-45 seconds</b> to complete. Please do not close the window before.",
   "seamlessPurchaseNotice.successModal.gotIdButton": "Got it",
   "seamlessPurchaseNotice.errorModal.title": "Something went wrong",
-  "seamlessPurchaseNotice.errorModal.description": "Please try again later. If the problem persists contact us.",
+  "seamlessPurchaseNotice.errorModal.description": "Please try again later. If the problem persists, contact us.",
   "seamlessPurchaseNotice.errorModal.tryAgainButton": "Try again",
   "seamlessPurchaseNotice.errorModal.contactSupportLink": "Contact support"
 }
