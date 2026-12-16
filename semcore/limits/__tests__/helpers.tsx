@@ -1,7 +1,23 @@
-import { fireEvent } from '@semcore/testing-utils/testing-library';
-import type { RenderResult } from '@semcore/testing-utils/testing-library';
+import { LimitsProvider as LP } from '@semcore/limits-mf-provider';
+import { fireEvent, render } from '@semcore/testing-utils/testing-library';
+import type { RenderResult, RenderOptions } from '@semcore/testing-utils/testing-library';
 import { expect, vi } from '@semcore/testing-utils/vitest';
 import React from 'react';
+
+import { LimitsProvider } from '../src';
+
+const TestsLimitsProvider = ({ children }: { children: React.ReactNode }) => {
+  return (
+    <LimitsProvider value={LP}>
+      {children}
+    </LimitsProvider>
+  );
+};
+
+export const limitsRender = (
+  ui: React.ReactElement,
+  options?: Omit<RenderOptions, 'wrapper'>,
+): RenderResult => render(ui, { wrapper: TestsLimitsProvider, ...options });
 
 /** formatjs reports a missing translation through console.error, which overflows the jsdom console; translations have their own test. */
 export const ignoreMissingTranslations = () => {

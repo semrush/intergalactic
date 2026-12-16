@@ -1,9 +1,9 @@
 import { extractUIName } from '@semcore/testing-utils/shared/extractUINameTree.ts';
-import { cleanup, render } from '@semcore/testing-utils/testing-library';
+import { cleanup } from '@semcore/testing-utils/testing-library';
 import { afterEach, beforeEach, describe, expect, test, vi } from '@semcore/testing-utils/vitest';
 import React from 'react';
 
-import { expectOnlyDisabledCtaIsBlocked, ignoreMissingTranslations } from './helpers';
+import { expectOnlyDisabledCtaIsBlocked, ignoreMissingTranslations, limitsRender } from './helpers';
 import { LimitsDropdownNotice } from '../src';
 
 const noticeProps = {
@@ -32,7 +32,7 @@ describe('LimitsDropdownNotice', () => {
   });
 
   test('Verify data-ui-name', () => {
-    const { container } = render(
+    const { container } = limitsRender(
       <LimitsDropdownNotice
         {...noticeProps}
         secondaryCta={{ text: 'See plans', href: '#plans', viewType: 'link' }}
@@ -45,7 +45,7 @@ describe('LimitsDropdownNotice', () => {
 
   test('Verify ref, className, style, id and data-testid reach the root element', () => {
     const ref = React.createRef<HTMLDivElement>();
-    const { container } = render(
+    const { container } = limitsRender(
       <LimitsDropdownNotice
         {...noticeProps}
         ref={ref}
@@ -68,7 +68,7 @@ describe('LimitsDropdownNotice', () => {
     const trustLineName = typeof trustLine === 'object' ? 'description' : String(trustLine);
 
     test(`Verify elements with secondaryCta=${secondaryCta}, trustLine=${trustLineName}`, () => {
-      const { queryByText, queryByRole } = render(
+      const { queryByText, queryByRole } = limitsRender(
         <LimitsDropdownNotice
           {...noticeProps}
           secondaryCta={secondaryCta ? { text: 'See plans', href: '#plans', viewType: 'link' } : undefined}
@@ -86,11 +86,11 @@ describe('LimitsDropdownNotice', () => {
   });
 
   test('Verify only the CTA with disabled is disabled and does not call its action', () => {
-    expectOnlyDisabledCtaIsBlocked((primaryCta, secondaryCta) => render(<LimitsDropdownNotice {...noticeProps} primaryCta={primaryCta} secondaryCta={secondaryCta} />));
+    expectOnlyDisabledCtaIsBlocked((primaryCta, secondaryCta) => limitsRender(<LimitsDropdownNotice {...noticeProps} primaryCta={primaryCta} secondaryCta={secondaryCta} />));
   });
 
   test('Verify title prop does not become a native tooltip on the root', () => {
-    const { container } = render(<LimitsDropdownNotice {...noticeProps} />);
+    const { container } = limitsRender(<LimitsDropdownNotice {...noticeProps} />);
 
     expect(getRoot(container).hasAttribute('title')).toBe(false);
   });

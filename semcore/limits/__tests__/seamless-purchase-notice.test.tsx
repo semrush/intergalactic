@@ -1,10 +1,10 @@
 import { I18nProvider } from '@semcore/core/lib/utils/enhances/WithI18n';
 import { extractUIName } from '@semcore/testing-utils/shared/extractUINameTree.ts';
-import { cleanup, fireEvent, render } from '@semcore/testing-utils/testing-library';
+import { cleanup, fireEvent } from '@semcore/testing-utils/testing-library';
 import { afterEach, beforeEach, describe, expect, test, vi } from '@semcore/testing-utils/vitest';
 import React from 'react';
 
-import { ignoreMissingTranslations } from './helpers';
+import { ignoreMissingTranslations, limitsRender } from './helpers';
 import { SeamlessPurchaseNotice } from '../src';
 
 const purchaseProps = { price: '$100', name: 'SuperApp' };
@@ -35,14 +35,14 @@ describe('SeamlessPurchaseNotice', () => {
   });
 
   test('Verify data-ui-name', () => {
-    const { container } = render(<SeamlessPurchaseNotice {...purchaseProps} />);
+    const { container } = limitsRender(<SeamlessPurchaseNotice {...purchaseProps} />);
 
     expect(extractUIName(container)).toMatchSnapshot();
   });
 
   test('Verify ref, className, style, id and data-testid reach the root element', () => {
     const ref = React.createRef<HTMLDivElement>();
-    const { container } = render(
+    const { container } = limitsRender(
       <SeamlessPurchaseNotice
         {...purchaseProps}
         ref={ref}
@@ -63,7 +63,7 @@ describe('SeamlessPurchaseNotice', () => {
 
   decisionTable.forEach(({ state, hideDescriptionTooltip, priceTitle, infoButton }) => {
     test(`Verify elements for state=${state}, hideDescriptionTooltip=${hideDescriptionTooltip}`, () => {
-      const { queryByText, queryByRole } = render(
+      const { queryByText, queryByRole } = limitsRender(
         <SeamlessPurchaseNotice
           {...purchaseProps}
           state={state}
@@ -79,30 +79,30 @@ describe('SeamlessPurchaseNotice', () => {
   });
 
   test('Verify processing state shows the default or the custom description', () => {
-    const { container, unmount } = render(<SeamlessPurchaseNotice {...purchaseProps} state='processing' />);
+    const { container, unmount } = limitsRender(<SeamlessPurchaseNotice {...purchaseProps} state='processing' />);
 
     expect(getDescription(container).textContent).toBe(PROCESSING_DESCRIPTION);
     unmount();
 
-    const custom = render(<SeamlessPurchaseNotice {...purchaseProps} state='processing' processingDescription='Usually takes a minute' />);
+    const custom = limitsRender(<SeamlessPurchaseNotice {...purchaseProps} state='processing' processingDescription='Usually takes a minute' />);
 
     expect(getDescription(custom.container).textContent).toBe('Usually takes a minute');
   });
 
   test('Verify the name prop is not rendered as a DOM attribute in both states', () => {
-    const { container, unmount } = render(<SeamlessPurchaseNotice {...purchaseProps} />);
+    const { container, unmount } = limitsRender(<SeamlessPurchaseNotice {...purchaseProps} />);
 
     expect(getRoot(container).hasAttribute('name')).toBe(false);
     unmount();
 
-    const processing = render(<SeamlessPurchaseNotice {...purchaseProps} state='processing' />);
+    const processing = limitsRender(<SeamlessPurchaseNotice {...purchaseProps} state='processing' />);
 
     expect(getRoot(processing.container).hasAttribute('name')).toBe(false);
   });
 
   describe('locale=de', () => {
     const renderDe = (props: Partial<React.ComponentProps<typeof SeamlessPurchaseNotice>> = {}) =>
-      render(
+      limitsRender(
         <I18nProvider value='de'>
           <SeamlessPurchaseNotice {...purchaseProps} {...props} />
         </I18nProvider>,
@@ -139,14 +139,14 @@ describe('SeamlessPurchaseNotice.ResultModal', () => {
   });
 
   test('Verify Contact support leads to supportLink or to the default support page', () => {
-    const custom = render(
+    const custom = limitsRender(
       <SeamlessPurchaseNotice.ResultModal state='error' ctaAction={() => {}} supportLink='https://example.com/support' visible />,
     );
 
     expect(custom.getByRole('link', { name: 'Contact support' }).getAttribute('href')).toBe('https://example.com/support');
     custom.unmount();
 
-    const fallback = render(<SeamlessPurchaseNotice.ResultModal state='error' ctaAction={() => {}} visible />);
+    const fallback = limitsRender(<SeamlessPurchaseNotice.ResultModal state='error' ctaAction={() => {}} visible />);
 
     expect(fallback.getByRole('link', { name: 'Contact support' }).getAttribute('href')).toBe('https://www.semrush.com/kb/support/');
   });

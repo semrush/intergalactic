@@ -1,10 +1,10 @@
 import { extractUIName } from '@semcore/testing-utils/shared/extractUINameTree.ts';
-import { cleanup, render } from '@semcore/testing-utils/testing-library';
+import { cleanup } from '@semcore/testing-utils/testing-library';
 import { afterEach, beforeEach, describe, expect, test, vi } from '@semcore/testing-utils/vitest';
 import React from 'react';
 
-import { expectOnlyDisabledCtaIsBlocked, ignoreMissingTranslations } from './helpers';
 import { LimitsDropdownContent } from '../src';
+import { expectOnlyDisabledCtaIsBlocked, ignoreMissingTranslations, limitsRender } from './helpers';
 
 const contentProps = {
   title: 'Title',
@@ -22,7 +22,7 @@ describe('LimitsDropdownContent', () => {
   });
 
   test('Verify data-ui-name', () => {
-    const { container } = render(
+    const { container } = limitsRender(
       <LimitsDropdownContent
         {...contentProps}
         usage={{ feature: 'Audit', value: 100, max: 100 }}
@@ -36,7 +36,7 @@ describe('LimitsDropdownContent', () => {
 
   test('Verify ref, className, style, id and data-testid reach the root element', () => {
     const ref = React.createRef<HTMLDivElement>();
-    const { container } = render(
+    const { container } = limitsRender(
       <LimitsDropdownContent
         {...contentProps}
         ref={ref}
@@ -56,17 +56,17 @@ describe('LimitsDropdownContent', () => {
   });
 
   test('Verify only the CTA with disabled is disabled and does not call its action', () => {
-    expectOnlyDisabledCtaIsBlocked((primaryCta, secondaryCta) => render(<LimitsDropdownContent {...contentProps} primaryCta={primaryCta} secondaryCta={secondaryCta} />));
+    expectOnlyDisabledCtaIsBlocked((primaryCta, secondaryCta) => limitsRender(<LimitsDropdownContent {...contentProps} primaryCta={primaryCta} secondaryCta={secondaryCta} />));
   });
 
   test('Verify title prop does not become a native tooltip on the root', () => {
-    const { container } = render(<LimitsDropdownContent {...contentProps} />);
+    const { container } = limitsRender(<LimitsDropdownContent {...contentProps} />);
 
     expect(getRoot(container).hasAttribute('title')).toBe(false);
   });
 
   test('Verify an empty usage list renders no meters and no counters', () => {
-    const { container, queryAllByRole } = render(<LimitsDropdownContent {...contentProps} usage={[]} />);
+    const { container, queryAllByRole } = limitsRender(<LimitsDropdownContent {...contentProps} usage={[]} />);
 
     expect(queryAllByRole('meter')).toHaveLength(0);
     expect(container.textContent).not.toContain('used');
