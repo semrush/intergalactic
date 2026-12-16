@@ -47,7 +47,7 @@ const waitForAnimations = (page: Page) => page.evaluate(() => Promise.all(docume
 /** The examples open the modal on load; the List example has the usage meter off unless a test turns it on. */
 const loadModal = async (page: Page, story: string, props: Record<string, unknown> = {}, width = WIDE) => {
   await page.setViewportSize({ width, height: 1000 });
-  await loadPage(page, story, 'en', props);
+  await loadPage(page, story, 'en', { _withLimitsProvider: true, ...props });
   await expect(locators.dialog(page)).toBeVisible();
   await waitForAnimations(page);
 };

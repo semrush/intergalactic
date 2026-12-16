@@ -1,7 +1,22 @@
-import { fireEvent } from '@semcore/testing-utils/testing-library';
+import { I18nProvider } from '@semcore/core/lib/utils/enhances/WithI18n';
+import type { Lang } from '@semcore/limits-mf-provider';
+import { LimitsProvider as LimitsTexts } from '@semcore/limits-mf-provider';
+import { fireEvent, render as baseRender } from '@semcore/testing-utils/testing-library';
 import type { RenderResult } from '@semcore/testing-utils/testing-library';
 import { expect, vi } from '@semcore/testing-utils/vitest';
 import React from 'react';
+
+import { LimitsProvider } from '../src';
+
+/** Renders inside the language and limits texts providers: without the latter the trust line and the seamless purchase texts are skeletons. */
+export const render = (ui: React.ReactElement, { locale = 'en' }: { locale?: Lang } = {}) =>
+  baseRender(ui, {
+    wrapper: ({ children }: React.PropsWithChildren) => (
+      <I18nProvider value={locale}>
+        <LimitsProvider value={LimitsTexts}>{children}</LimitsProvider>
+      </I18nProvider>
+    ),
+  });
 
 /** formatjs reports a missing translation through console.error, which overflows the jsdom console; translations have their own test. */
 export const ignoreMissingTranslations = () => {

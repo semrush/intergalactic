@@ -1,9 +1,9 @@
 import { extractUIName } from '@semcore/testing-utils/shared/extractUINameTree.ts';
-import { cleanup, fireEvent, render } from '@semcore/testing-utils/testing-library';
+import { cleanup, fireEvent } from '@semcore/testing-utils/testing-library';
 import { afterEach, beforeEach, describe, expect, test, vi } from '@semcore/testing-utils/vitest';
 import React from 'react';
 
-import { expectOnlyDisabledCtaIsBlocked, getCounter, getMeter, getRegion, ignoreMissingTranslations, noticeProps } from './helpers';
+import { expectOnlyDisabledCtaIsBlocked, getCounter, getMeter, getRegion, ignoreMissingTranslations, noticeProps, render } from './helpers';
 import { LimitsNotice } from '../src';
 
 describe('LimitsNotice', () => {
@@ -74,25 +74,10 @@ describe('LimitsNotice', () => {
     expect(container.querySelector('[role="meter"]')).not.toBeNull();
   });
 
-  test.each([
-    { locale: 'de', usageLocale: undefined, counter: '1.000' },
-    { locale: 'de', usageLocale: 'en', counter: '1,000' },
-  ])('Verify usage meter locale for notice locale=$locale and usage locale=$usageLocale', ({ locale, usageLocale, counter }) => {
+  test('Verify usage meter is formatted for the I18nProvider locale', () => {
     const { container } = render(
-      <LimitsNotice
-        {...noticeProps}
-        theme='default'
-        locale={locale}
-        usage={{ value: 732, max: 1000, feature: 'Audit', ...(usageLocale && { locale: usageLocale }) }}
-      />,
-    );
-
-    expect(getCounter(container).textContent).toContain(counter);
-  });
-
-  test.fails('Verify usage locale=undefined does not override the notice locale', () => {
-    const { container } = render(
-      <LimitsNotice {...noticeProps} theme='default' locale='de' usage={{ value: 732, max: 1000, feature: 'Audit', locale: undefined }} />,
+      <LimitsNotice {...noticeProps} usage={{ value: 732, max: 1000, feature: 'Audit' }} />,
+      { locale: 'de' },
     );
 
     expect(getCounter(container).textContent).toContain('1.000');

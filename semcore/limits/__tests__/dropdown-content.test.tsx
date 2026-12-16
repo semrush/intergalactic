@@ -1,9 +1,9 @@
 import { extractUIName } from '@semcore/testing-utils/shared/extractUINameTree.ts';
-import { cleanup, render } from '@semcore/testing-utils/testing-library';
+import { cleanup } from '@semcore/testing-utils/testing-library';
 import { afterEach, beforeEach, describe, expect, test, vi } from '@semcore/testing-utils/vitest';
 import React from 'react';
 
-import { expectOnlyDisabledCtaIsBlocked, ignoreMissingTranslations } from './helpers';
+import { expectOnlyDisabledCtaIsBlocked, ignoreMissingTranslations, render } from './helpers';
 import { LimitsDropdownContent } from '../src';
 
 const contentProps = {

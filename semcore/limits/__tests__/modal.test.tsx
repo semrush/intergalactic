@@ -1,9 +1,9 @@
 import { extractUIName } from '@semcore/testing-utils/shared/extractUINameTree.ts';
-import { cleanup, fireEvent, render, screen } from '@semcore/testing-utils/testing-library';
+import { cleanup, fireEvent, screen } from '@semcore/testing-utils/testing-library';
 import { afterEach, beforeEach, describe, expect, test, vi } from '@semcore/testing-utils/vitest';
 import React from 'react';
 
-import { expectOnlyDisabledCtaIsBlocked, ignoreMissingTranslations } from './helpers';
+import { expectOnlyDisabledCtaIsBlocked, ignoreMissingTranslations, render } from './helpers';
 import type { NSLimits } from '../src';
 import { LimitsModal } from '../src';
 

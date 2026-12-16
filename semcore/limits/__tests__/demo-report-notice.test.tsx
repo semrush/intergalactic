@@ -1,9 +1,9 @@
 import { extractUIName } from '@semcore/testing-utils/shared/extractUINameTree.ts';
-import { cleanup, fireEvent, render } from '@semcore/testing-utils/testing-library';
+import { cleanup, fireEvent } from '@semcore/testing-utils/testing-library';
 import { afterEach, beforeEach, describe, expect, test, vi } from '@semcore/testing-utils/vitest';
 import React from 'react';
 
-import { expectOnlyDisabledCtaIsBlocked, getRegion, ignoreMissingTranslations, noticeProps } from './helpers';
+import { expectOnlyDisabledCtaIsBlocked, getRegion, ignoreMissingTranslations, noticeProps, render } from './helpers';
 import { LimitsDemoReportNotice } from '../src';
 
 describe('LimitsDemoReportNotice', () => {

@@ -1,11 +1,12 @@
 import { I18nProvider } from '@semcore/core/lib/utils/enhances/WithI18n';
+import { LimitsProvider as LimitsTexts } from '@semcore/limits-mf-provider';
 import { extractUIName } from '@semcore/testing-utils/shared/extractUINameTree.ts';
-import { cleanup, fireEvent, render } from '@semcore/testing-utils/testing-library';
+import { cleanup, fireEvent, render as baseRender } from '@semcore/testing-utils/testing-library';
 import { afterEach, beforeEach, describe, expect, test, vi } from '@semcore/testing-utils/vitest';
 import React from 'react';
 
-import { ignoreMissingTranslations } from './helpers';
-import { SeamlessPurchaseNotice } from '../src';
+import { ignoreMissingTranslations, render } from './helpers';
+import { LimitsProvider, SeamlessPurchaseNotice } from '../src';
 
 const purchaseProps = { price: '$100', name: 'SuperApp' };
 const PRICE_TITLE = 'Today’s charge: $100 (incl. tax)';
@@ -100,13 +101,42 @@ describe('SeamlessPurchaseNotice', () => {
     expect(getRoot(processing.container).hasAttribute('name')).toBe(false);
   });
 
+  describe('texts provider', () => {
+    const renderWithTexts = (locale: string, texts: typeof LimitsTexts | undefined) => (
+      <I18nProvider value={locale}>
+        <LimitsProvider value={texts}>
+          <SeamlessPurchaseNotice {...purchaseProps} />
+        </LimitsProvider>
+      </I18nProvider>
+    );
+
+    test('Verify the skeleton is replaced with texts when the provider loads', () => {
+      const { queryByRole, queryByText, rerender } = baseRender(renderWithTexts('en', undefined));
+
+      expect(queryByRole('img', { name: 'Loading…' })).not.toBeNull();
+      expect(queryByText(PRICE_TITLE)).toBeNull();
+
+      rerender(renderWithTexts('en', LimitsTexts));
+
+      expect(queryByRole('img', { name: 'Loading…' })).toBeNull();
+      expect(queryByText(PRICE_TITLE)).not.toBeNull();
+    });
+
+    test('Verify texts follow the language change', () => {
+      const { queryByText, rerender } = baseRender(renderWithTexts('en', LimitsTexts));
+
+      expect(queryByText(PRICE_TITLE)).not.toBeNull();
+
+      rerender(renderWithTexts('de', LimitsTexts));
+
+      expect(queryByText(PRICE_TITLE)).toBeNull();
+      expect(queryByText('Gebühr heute: $100 (einschl. USt)')).not.toBeNull();
+    });
+  });
+
   describe('locale=de', () => {
     const renderDe = (props: Partial<React.ComponentProps<typeof SeamlessPurchaseNotice>> = {}) =>
-      render(
-        <I18nProvider value='de'>
-          <SeamlessPurchaseNotice {...purchaseProps} {...props} />
-        </I18nProvider>,
-      );
+      render(<SeamlessPurchaseNotice {...purchaseProps} {...props} />, { locale: 'de' });
 
     test('Verify price and name are substituted into the translated texts', () => {
       const { getByText } = renderDe();
