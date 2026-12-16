@@ -8,7 +8,6 @@ import type { LocalizedMessages } from './translations/__intergalactic-dynamic-l
 import { localizedMessages } from './translations/__intergalactic-dynamic-locales';
 import type { TrustLineTexts } from './TrustLine';
 import { createTrustLine } from './TrustLine';
-const messagesCache = createIntlCache();
 
 export interface LimitsRenderer<T> {
   bold(children: Array<string | T>): T;
@@ -17,11 +16,6 @@ export interface LimitsRenderer<T> {
 
 export type Lang = keyof LocalizedMessages;
 
-const LINKS = {
-  support: 'https://www.semrush.com/kb/support/',
-  taxCollectedKb: 'https://www.semrush.com/kb/251-taxes-collected',
-};
-
 export interface ILimitsProvider {
   changeLanguage(lang: Lang): void;
 
@@ -29,6 +23,13 @@ export interface ILimitsProvider {
   readonly spnResult: SeamlessPurchaseResultTexts;
   readonly trustLine: TrustLineTexts;
 }
+
+const messagesCache = createIntlCache();
+
+const LINKS = {
+  support: 'https://www.semrush.com/kb/support/',
+  taxCollectedKb: 'https://www.semrush.com/kb/251-taxes-collected',
+};
 
 export class LimitsProvider<T> implements ILimitsProvider {
   private readonly links = LINKS;
