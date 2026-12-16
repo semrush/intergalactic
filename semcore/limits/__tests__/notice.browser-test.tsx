@@ -25,6 +25,7 @@ const noticeProps = {
   _title: TITLE,
   _description: DESCRIPTION,
   _locale: 'en',
+  _withLimitsProvider: true,
   theme: 'default',
   closable: true,
   actions_secondaryViewType: 'link',

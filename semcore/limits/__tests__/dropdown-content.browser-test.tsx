@@ -25,6 +25,7 @@ const contentProps = {
   _title: TITLE,
   _description: DESCRIPTION,
   _locale: 'en',
+  _withLimitsProvider: true,
   actions_secondaryViewType: 'link',
   trustLine__show: true,
   trustLine_description: true,

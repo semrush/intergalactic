@@ -15,6 +15,7 @@ const noticeProps = {
   _title: 'Title',
   _description: 'Description, refer to the UX Copy page for the guidelines',
   _locale: 'en',
+  _withLimitsProvider: true,
   container: 'dropdown-menu',
   itemsCount: 4,
   actions_secondaryViewType: 'none',
