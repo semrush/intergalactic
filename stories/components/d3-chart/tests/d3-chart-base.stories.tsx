@@ -8,7 +8,7 @@ import ReferenceLinePropsExample from './examples/d3-chart/reference-line-props'
 import TooltipDefaultFormatExample, { defaultProps as TooltipDefaultFormatProps } from './examples/d3-chart/tooltip-default-format';
 import TooltipDeltaEdgeCasesExample, { defaultProps as TooltipDeltaEdgeCasesProps } from './examples/d3-chart/tooltip-delta-edge-cases';
 import XAsisiRenderDelayedExample from './examples/d3-chart/xAxis-ticks-render-delayed';
-import { getChartArgTypes } from './examples/stories_props_helper';
+import { fixedContainerControl, getChartArgTypes } from './examples/stories_props_helper';
 
 const meta: Meta = {
   title: 'Components/d3Charts/Tests/D3-Chart',
@@ -91,6 +91,7 @@ export const CustomPatterns: StoryObj = {
 export const TooltipDeltaEdgeCases = {
   render: TooltipDeltaEdgeCasesExample,
   argTypes: getChartArgTypes({
+    ...fixedContainerControl,
     deltaOverride: {
       control: 'select',
       options: ['off', 'custom', 'divideByZero', 'includesFirstPoint'],
@@ -102,6 +103,7 @@ export const TooltipDeltaEdgeCases = {
 export const TooltipDefaultFormat = {
   render: TooltipDefaultFormatExample,
   argTypes: getChartArgTypes({
+    ...fixedContainerControl,
     titleFormat: {
       control: 'select',
       options: ['off', 'withoutWeekday', 'short', 'monthAndYear'],
