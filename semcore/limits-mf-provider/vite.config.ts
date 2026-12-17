@@ -3,7 +3,12 @@ import { resolve } from 'node:path';
 import { federation } from '@module-federation/vite';
 import { defineConfig } from 'vite';
 
+import { version } from './package.json';
+
 export default defineConfig({
+  define: {
+    __LIMITS_MF_PROVIDER_VERSION__: JSON.stringify(Number(version.split('.')[0])),
+  },
   build: {
     outDir: 'lib',
     rollupOptions: { input: [

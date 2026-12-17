@@ -32,6 +32,11 @@ export interface ILimitsMFProvider {
   readonly trustLine: TrustLineTexts;
 }
 
+export interface LimitsProviderCtor<T> {
+  readonly version: number;
+  new (lang: Lang, renderer: LimitsRenderer<T>): ILimitsMFProvider;
+}
+
 export class LimitsMFProvider<T> implements ILimitsMFProvider {
   private readonly links = LINKS;
 
@@ -46,7 +51,7 @@ export class LimitsMFProvider<T> implements ILimitsMFProvider {
   /**
    * Major version of LimitsMFProvider
    */
-  public static version = 18;
+  public static readonly version = __LIMITS_MF_PROVIDER_VERSION__;
 
   constructor(lang: Lang, renderer: LimitsRenderer<T>) {
     this.lang = lang;

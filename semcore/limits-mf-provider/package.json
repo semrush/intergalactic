@@ -10,7 +10,7 @@
     "preview:mf": "pnpm vite preview"
   },
   "exports": {
-    "types": "./lib/@mf-types/LimitsProvider.d.ts",
+    "types": "./lib/@mf-types/compiled-types/index.d.ts",
     "import": "./lib/index.js"
   },
   "repository": {
