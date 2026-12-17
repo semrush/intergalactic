@@ -1,7 +1,7 @@
 {
   "name": "@semcore/color-picker",
   "description": "Semrush ColorPicker Component",
-  "version": "18.0.2",
+  "version": "18.0.3",
   "main": "lib/cjs/index.js",
   "module": "lib/es6/index.js",
   "typings": "lib/types/index.d.ts",
@@ -20,7 +20,7 @@
     "@semcore/button": "^18.0.1",
     "@semcore/divider": "^18.0.0",
     "@semcore/dropdown": "^18.0.0",
-    "@semcore/input": "^18.0.0"
+    "@semcore/input": "^18.0.1"
   },
   "peerDependencies": {
     "@semcore/base-components": "^18.0.0",

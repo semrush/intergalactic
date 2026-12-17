@@ -1,7 +1,7 @@
 {
   "name": "@semcore/time-picker",
   "description": "Semrush TimePicker Component",
-  "version": "18.0.2",
+  "version": "18.0.3",
   "main": "lib/cjs/index.js",
   "module": "lib/es6/index.js",
   "typings": "lib/types/index.d.ts",
@@ -18,7 +18,7 @@
   },
   "dependencies": {
     "@semcore/button": "^18.0.1",
-    "@semcore/input": "^18.0.0",
+    "@semcore/input": "^18.0.1",
     "@semcore/select": "^18.0.2"
   },
   "peerDependencies": {
