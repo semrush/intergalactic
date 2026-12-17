@@ -2,6 +2,12 @@
 
 CHANGELOG.md standards are inspired by [keepachangelog.com](https://keepachangelog.com/en/1.0.0/).
 
+## [18.1.0] - 2026-12-17
+
+### Added
+
+- LayoutScheduler for calculations and layout changes.
+
 ## [18.0.2] - 2026-11-30
 
 ### Fixed

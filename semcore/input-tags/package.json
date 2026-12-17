@@ -1,7 +1,7 @@
 {
   "name": "@semcore/input-tags",
   "description": "Semrush InputTags Component",
-  "version": "18.0.1",
+  "version": "18.0.2",
   "main": "lib/cjs/index.js",
   "module": "lib/es6/index.js",
   "typings": "lib/types/index.d.ts",
@@ -17,7 +17,7 @@
     "require": "./lib/cjs/index.js"
   },
   "dependencies": {
-    "@semcore/input": "^18.0.0",
+    "@semcore/input": "^18.0.1",
     "@semcore/tag": "^18.0.0"
   },
   "peerDependencies": {
