@@ -1,28 +1,20 @@
-import semver from 'semver';
 import { defineConfig, mergeConfig } from 'vite';
 
 import { peerDependencies } from './package.json';
 import viteConfig from '../../commonVite.config';
 
-export const limitsMfProviderVersions = peerDependencies['@semcore/limits-mf-provider']
-  .split('||')
-  .map((item) => {
-    const version = item.trim().replaceAll('^', '').replaceAll('~', '');
-    return semver.major(version);
-  })
-  .filter(Boolean);
-
 export default mergeConfig(
   viteConfig,
   defineConfig({
     define: {
-      __LIMITS_MF_PROVIDER_VERSION__: JSON.stringify(limitsMfProviderVersions),
+      __LIMITS_MF_PROVIDER_RANGE__: JSON.stringify(peerDependencies['@semcore/limits-mf-provider']),
     },
     build: {
       lib: {
         entry: './src/index.ts',
       },
       rollupOptions: {
+        treeshake: true,
         output: [
           {
             preserveModules: true,

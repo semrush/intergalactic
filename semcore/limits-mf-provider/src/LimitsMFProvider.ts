@@ -1,5 +1,6 @@
 import { createIntl, createIntlCache } from '@formatjs/intl';
 
+import { version as packageVersion } from '../package.json';
 import type { SeamlessPurchaseTexts } from './SeamlessPurchaseNotice';
 import { createSpn } from './SeamlessPurchaseNotice';
 import type { SeamlessPurchaseResultTexts } from './SeamlessPurchaseResult';
@@ -51,7 +52,9 @@ export class LimitsMFProvider<T> implements ILimitsMFProvider {
   /**
    * Major version of LimitsMFProvider
    */
-  public static readonly version = __LIMITS_MF_PROVIDER_VERSION__;
+  public static readonly version = typeof __LIMITS_MF_PROVIDER_VERSION__ !== 'undefined'
+    ? __LIMITS_MF_PROVIDER_VERSION__
+    : Number(packageVersion.split('.')[0]);
 
   constructor(lang: Lang, renderer: LimitsRenderer<T>) {
     this.lang = lang;

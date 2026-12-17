@@ -3,11 +3,11 @@ import { resolve } from 'node:path';
 import { federation } from '@module-federation/vite';
 import { defineConfig } from 'vite';
 
-import { version } from './package.json';
+import { version as packageVersion } from './package.json';
 
 export default defineConfig({
   define: {
-    __LIMITS_MF_PROVIDER_VERSION__: JSON.stringify(Number(version.split('.')[0])),
+    __LIMITS_MF_PROVIDER_VERSION__: JSON.stringify(Number(packageVersion.split('.')[0])),
   },
   build: {
     outDir: 'lib',

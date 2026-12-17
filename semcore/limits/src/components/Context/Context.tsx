@@ -5,14 +5,24 @@ import Link from '@semcore/link';
 import type { ProviderProps } from 'react';
 import React, { createContext } from 'react';
 
+import { peerDependencies } from '../../../package.json';
+
+const providerRange = typeof __LIMITS_MF_PROVIDER_RANGE__ !== 'undefined'
+  ? __LIMITS_MF_PROVIDER_RANGE__
+  : peerDependencies['@semcore/limits-mf-provider'];
+
+export const limitsMfProviderVersions = providerRange
+  .split('||')
+  .map((item) => Number.parseInt(item.trim().replace(/^[~^]/, ''), 10));
+
 const isValidMfProviderVersion = (mfVersion: number) => {
-  if (__LIMITS_MF_PROVIDER_VERSION__.includes(mfVersion)) {
+  if (limitsMfProviderVersions.includes(mfVersion)) {
     return true;
   }
 
   logger.console(
     'error',
-    `The LimitsProvider version is [${mfVersion}] whereas the @semcore/limits package only accepts one of [${__LIMITS_MF_PROVIDER_VERSION__.join(', ')}]`,
+    `The LimitsProvider version is [${mfVersion}] whereas the @semcore/limits package only accepts one of [${limitsMfProviderVersions.join(', ')}]`,
     'LimitsContext',
   );
   return false;
