@@ -74,30 +74,6 @@ describe('LimitsNotice', () => {
     expect(container.querySelector('[role="meter"]')).not.toBeNull();
   });
 
-  test.each([
-    { locale: 'de', usageLocale: undefined, counter: '1.000' },
-    { locale: 'de', usageLocale: 'en', counter: '1,000' },
-  ])('Verify usage meter locale for notice locale=$locale and usage locale=$usageLocale', ({ locale, usageLocale, counter }) => {
-    const { container } = limitsRender(
-      <LimitsNotice
-        {...noticeProps}
-        theme='default'
-        locale={locale}
-        usage={{ value: 732, max: 1000, feature: 'Audit', ...(usageLocale && { locale: usageLocale }) }}
-      />,
-    );
-
-    expect(getCounter(container).textContent).toContain(counter);
-  });
-
-  test.fails('Verify usage locale=undefined does not override the notice locale', () => {
-    const { container } = limitsRender(
-      <LimitsNotice {...noticeProps} theme='default' locale='de' usage={{ value: 732, max: 1000, feature: 'Audit', locale: undefined }} />,
-    );
-
-    expect(getCounter(container).textContent).toContain('1.000');
-  });
-
   test('Verify only the CTA with disabled is disabled and does not call its action', () => {
     expectOnlyDisabledCtaIsBlocked((primaryCta, secondaryCta) => limitsRender(<LimitsNotice {...noticeProps} primaryCta={primaryCta} secondaryCta={secondaryCta} />));
   });

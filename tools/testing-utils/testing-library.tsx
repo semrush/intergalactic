@@ -11,7 +11,7 @@ import React from 'react';
 // eslint-disable-next-line import/export
 export const fireEvent = fireEvent_;
 
-interface CustomRenderOptions extends RenderOptions {
+export interface CustomRenderOptions extends RenderOptions {
   locale?: string;
 }
 
@@ -19,8 +19,17 @@ interface CustomRenderOptions extends RenderOptions {
 export const render = (
   ui: React.ReactElement,
   options?: CustomRenderOptions,
-): RenderResult => render_(ui, { wrapper: ({ children }: React.PropsWithChildren) => (
-  <I18nProvider value={options?.locale}>
-    {children}
-  </I18nProvider>
-), ...options });
+): RenderResult => {
+  const Wrapper = ({ children }: React.PropsWithChildren) => {
+    const ExternalWrapper = options?.wrapper;
+    const content = ExternalWrapper ? <ExternalWrapper>{children}</ExternalWrapper> : children;
+
+    return (
+      <I18nProvider value={options?.locale}>
+        {content}
+      </I18nProvider>
+    );
+  };
+
+  return render_(ui, { ...options, wrapper: Wrapper });
+};

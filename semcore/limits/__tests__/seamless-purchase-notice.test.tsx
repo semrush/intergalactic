@@ -102,11 +102,7 @@ describe('SeamlessPurchaseNotice', () => {
 
   describe('locale=de', () => {
     const renderDe = (props: Partial<React.ComponentProps<typeof SeamlessPurchaseNotice>> = {}) =>
-      limitsRender(
-        <I18nProvider value='de'>
-          <SeamlessPurchaseNotice {...purchaseProps} {...props} />
-        </I18nProvider>,
-      );
+      limitsRender(<SeamlessPurchaseNotice {...purchaseProps} {...props} />, { locale: 'de' });
 
     test('Verify price and name are substituted into the translated texts', () => {
       const { getByText } = renderDe();

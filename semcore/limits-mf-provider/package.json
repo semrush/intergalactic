@@ -19,6 +19,6 @@
     "directory": "semcore/limits-mf-provider"
   },
   "dependencies": {
-    "@formatjs/intl": "^6.2.1"
+    "@formatjs/intl": "4.1.13"
   }
 }
