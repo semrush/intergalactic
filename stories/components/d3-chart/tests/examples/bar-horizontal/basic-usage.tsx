@@ -4,10 +4,10 @@ import { Chart } from '@semcore/ui/d3-chart';
 import React from 'react';
 
 import BarMockData from '../../../__mocks__/bar';
-import { getChartProps, getPropsToChart } from '../stories_props_helper';
+import { type FixedContainerProps, getChartProps, getPropsToChart } from '../stories_props_helper';
 
-const Demo = (props: BarChartProps) => {
-  const { plotWidth, plotHeight, ...chartProps } = getPropsToChart(props);
+const Demo = (props: BarChartProps & FixedContainerProps) => {
+  const { plotWidth, plotHeight, withFixedContainer, ...chartProps } = getPropsToChart(props);
 
   return (
     <Box
@@ -16,7 +16,7 @@ const Demo = (props: BarChartProps) => {
       resize='both'
       w={plotWidth}
       h={plotHeight}
-      overflow='auto'
+      overflow={withFixedContainer ? undefined : 'auto'}
       pr={5}
     >
       <Chart.Bar

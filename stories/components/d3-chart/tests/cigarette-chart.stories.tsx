@@ -14,7 +14,7 @@ import BasicUsageExample, {
   dataNA,
 
 } from './examples/cigarette-chart/basic-usage';
-import { getNoAxisChartArgTypes, legendTypeControl } from './examples/stories_props_helper';
+import { fixedContainerControl, getNoAxisChartArgTypes, legendTypeControl } from './examples/stories_props_helper';
 const dataVariations = {
   default: basicUsageProps.data,
   tinyValue: dataTinyValue,
@@ -35,6 +35,7 @@ export default meta;
 export const BasicUsage = {
   render: BasicUsageExample,
   argTypes: getNoAxisChartArgTypes({
+    ...fixedContainerControl,
     ...legendTypeControl,
     showPercentValueInTooltip: { control: { type: 'boolean' } },
     tooltipTitle: { control: { type: 'text' } },
