@@ -3,13 +3,13 @@ import type { RadarChartProps } from '@semcore/ui/d3-chart';
 import { Chart } from '@semcore/ui/d3-chart';
 import React from 'react';
 
-import { getNoAxisChartProps, getPropsToChart } from '../stories_props_helper';
+import { type FixedContainerProps, getNoAxisChartProps, getPropsToChart } from '../stories_props_helper';
 
-const Demo = (props: RadarChartProps) => {
+const Demo = (props: RadarChartProps & FixedContainerProps) => {
   const onClickHandler = () => {
     console.log('Clicked radar chart');
   };
-  const { plotWidth, plotHeight, ...chartProps } = getPropsToChart(props);
+  const { plotWidth, plotHeight, withFixedContainer, ...chartProps } = getPropsToChart(props);
 
   return (
     <Box
@@ -18,7 +18,7 @@ const Demo = (props: RadarChartProps) => {
       resize='both'
       w={plotWidth}
       h={plotHeight}
-      overflow='auto'
+      overflow={withFixedContainer ? undefined : 'auto'}
     >
       <Chart.Radar
         {...chartProps}

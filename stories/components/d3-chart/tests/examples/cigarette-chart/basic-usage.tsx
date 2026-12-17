@@ -3,7 +3,7 @@ import type { CigaretteChartProps } from '@semcore/ui/d3-chart';
 import { Chart, interpolateValue } from '@semcore/ui/d3-chart';
 import React from 'react';
 
-import { getNoAxisChartProps } from '../stories_props_helper';
+import { type FixedContainerProps, getNoAxisChartProps } from '../stories_props_helper';
 
 const data: Record<string, number | typeof interpolateValue> = {
   Cats: 3524,
@@ -90,8 +90,9 @@ const Demo = ({
   plotWidth,
   plotHeight,
   tooltipTitle,
+  withFixedContainer,
   ...props
-}: CigaretteChartProps & { enableMinimalBarWidth?: boolean }) => {
+}: CigaretteChartProps & FixedContainerProps & { enableMinimalBarWidth?: boolean }) => {
   return (
     <Box
       border='1px solid #ddd'
@@ -99,7 +100,7 @@ const Demo = ({
       resize='both'
       w={500}
       h={300}
-      overflow='auto'
+      overflow={withFixedContainer ? undefined : 'auto'}
     >
       <Chart.Cigarette
         {...props}

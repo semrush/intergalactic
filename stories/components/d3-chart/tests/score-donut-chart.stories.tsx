@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/react-vite';
 
 import BasicUsageExample, { defaultProps as basicUsageProps } from './examples/score-donut-chart/basic-usage';
-import { getNoAxisChartArgTypes, legendTypeControl } from './examples/stories_props_helper';
+import { fixedContainerControl, getNoAxisChartArgTypes, legendTypeControl } from './examples/stories_props_helper';
 
 const meta: Meta = {
   title: 'Components/d3Charts/Tests/Score-Donut-Chart',
@@ -14,6 +14,7 @@ const hidden = { table: { disable: true } } as const;
 export const BasicUsage = {
   render: BasicUsageExample,
   argTypes: getNoAxisChartArgTypes({
+    ...fixedContainerControl,
     ...legendTypeControl,
     data: { control: { type: 'object' } },
     innerRadius: { control: { type: 'number', min: 0, max: 150 } },
