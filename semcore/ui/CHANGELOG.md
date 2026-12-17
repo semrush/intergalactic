@@ -1,3 +1,68 @@
+## [18.3.0] - 2026-12-17
+
+### @semcore/textarea
+
+- **Changed** Reduced focus outline from 2px to 1px.
+
+### @semcore/pagination
+
+- **Changed** Reduced the `PageInput` focus outline from 2px to 1px.
+
+### @semcore/link
+
+- **Changed** Use `rounded-extra-small` variable instead of 2px for the
+border-radius.
+
+### @semcore/input-tags
+
+- **Changed** Reduced focus outline from 2px to 1px.
+
+### @semcore/inline-input
+
+- **Changed** Reduced focus outline from 2px to 1px.
+
+### @semcore/input
+
+- **Changed** Reduced focus outline from 2px to 1px.
+
+### @semcore/date-picker
+
+- **Changed** Reduced the date input focus outline from 2px to 1px.
+
+### @semcore/color-picker
+
+- **Changed** Added a 2px border-radius for the trigger focus outline.
+- **Changed** Reduced the `InputColor` focus outline from 2px to 1px.
+
+### @semcore/bulk-textarea
+
+- **Changed** Reduced focus outline from 2px to 1px.
+
+### @semcore/add-filter
+
+- **Changed** Reduced the filter input focus outline from 2px to 1px.
+
+### @semcore/feedback-form
+
+- **Changed** Theme for `SubmitButton`: from `brand` to the default `info`.
+- **Fixed** Illustration for the success state was changed to our `MailSent`
+component.
+
+### @semcore/data-table
+
+- **Fixed** Performance issues when expanding/collapsing accordion rows, resizing
+the table, and scrolling.
+- **Fixed** Unnecessary rerenders of rows without accordion.
+
+### @semcore/d3-chart
+
+- **Added** `xAxisTitle` / `yAxisTitle` properties for axis titles in charts with
+axes. Use `xAxisTitlePosition` (`top` or `bottom`) and
+`yAxisTitlePosition` (`left` or `right`) to set their placement.
+- **Added** `yAxisVerticalWritingMode` property to show the Y axis title as an
+upright vertical column. Enabled by default for `zh` and `ja` locales.
+- **Fixed** Missing white stroke on Bubbles.
+
 ## [18.2.0] - 2026-11-30
 
 ### @semcore/input-tags

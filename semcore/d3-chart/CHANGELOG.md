@@ -2,6 +2,20 @@
 
 CHANGELOG.md standards are inspired by [keepachangelog.com](https://keepachangelog.com/en/1.0.0/).
 
+## [18.3.0] - 2026-12-17
+
+### Added
+
+- `xAxisTitle` / `yAxisTitle` properties for axis titles in charts with
+axes. Use `xAxisTitlePosition` (`top` or `bottom`) and
+`yAxisTitlePosition` (`left` or `right`) to set their placement.
+- `yAxisVerticalWritingMode` property to show the Y axis title as an
+upright vertical column. Enabled by default for `zh` and `ja` locales.
+
+### Fixed
+
+- Missing white stroke on Bubbles.
+
 ## [18.2.0] - 2026-11-30
 
 ### Added
