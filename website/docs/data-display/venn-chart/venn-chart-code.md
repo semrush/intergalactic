@@ -10,37 +10,12 @@ For core principles, concept description, API and changelog, refer to the [D3 ch
 
 ## Basic usage
 
+A Venn chart allows you to see all kinds of intersections between two or three data sets.
+
 ::: sandbox
 
 <script lang="tsx">
   export Demo from 'stories/components/d3-chart/docs/examples/venn-chart/basic-usage.tsx';
-</script>
-
-:::
-
-## Venn
-
-A Venn chart allows you to see all kinds of intersections between two or more data sets.
-
-- `Circle` are a component for circles.
-- `Intersection` is for intersections between the circles.
-
-::: sandbox
-
-<script lang="tsx">
-  export Demo from 'stories/components/d3-chart/docs/examples/venn-chart/venn.tsx';
-</script>
-
-:::
-
-## Custom intersection styles
-
-If you want to change the intersection styles, you can add additional styles to the selected intersection.
-
-::: sandbox
-
-<script lang="tsx">
-  export Demo from 'stories/components/d3-chart/docs/examples/venn-chart/custom-intersection-styles.tsx';
 </script>
 
 :::

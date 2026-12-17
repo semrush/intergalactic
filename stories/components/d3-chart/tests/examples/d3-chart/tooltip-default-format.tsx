@@ -3,7 +3,7 @@ import type { LineChartProps } from '@semcore/ui/d3-chart';
 import { Chart } from '@semcore/ui/d3-chart';
 import React from 'react';
 
-import { getChartProps, getPropsToChart } from '../stories_props_helper';
+import { type FixedContainerProps, getChartProps, getPropsToChart } from '../stories_props_helper';
 
 /**
  * Deliberately does NOT pass `tooltipValueFormatter`, so the chart falls back to
@@ -55,8 +55,8 @@ type TooltipFormatStoryProps = LineChartProps & {
   titleFormat?: 'off' | keyof typeof titleFormats;
 };
 
-const Demo = (props: TooltipFormatStoryProps) => {
-  const { plotWidth, plotHeight, titleFormat, ...chartProps } = getPropsToChart(props) as any;
+const Demo = (props: TooltipFormatStoryProps & FixedContainerProps) => {
+  const { plotWidth, plotHeight, withFixedContainer, titleFormat, ...chartProps } = getPropsToChart(props) as any;
 
   const options = titleFormat && titleFormat !== 'off'
     ? titleFormats[titleFormat as keyof typeof titleFormats]
@@ -73,7 +73,7 @@ const Demo = (props: TooltipFormatStoryProps) => {
       resize='both'
       w={plotWidth}
       h={plotHeight}
-      overflow='auto'
+      overflow={withFixedContainer ? undefined : 'auto'}
     >
       <Chart.Line
         {...chartProps}

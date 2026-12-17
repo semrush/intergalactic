@@ -3,7 +3,7 @@ import type { BubbleChartProps } from '@semcore/ui/d3-chart';
 import { Chart } from '@semcore/ui/d3-chart';
 import React from 'react';
 
-import { getChartPropsWithoutAxisToggles, getPropsToChart } from '../stories_props_helper';
+import { type FixedContainerProps, getChartPropsWithoutAxisToggles, getPropsToChart } from '../stories_props_helper';
 
 type BubbleChartStoryProps = BubbleChartProps & {
   /**
@@ -37,10 +37,11 @@ type BubbleChartStoryProps = BubbleChartProps & {
 const formatAxisX = (value: unknown) => `${value} px`;
 const formatAxisY = (value: unknown) => `$${value}`;
 
-const Demo = (props: BubbleChartStoryProps) => {
+const Demo = (props: BubbleChartStoryProps & FixedContainerProps) => {
   const {
     plotWidth,
     plotHeight,
+    withFixedContainer,
     fractionalValues,
     axisValueFormat,
     manyBubbles,
@@ -61,7 +62,7 @@ const Demo = (props: BubbleChartStoryProps) => {
       resize='both'
       w={plotWidth}
       h={plotHeight}
-      overflow='auto'
+      overflow={withFixedContainer ? undefined : 'auto'}
     >
       <Chart.Bubble
         {...(chartProps as BubbleChartProps)}

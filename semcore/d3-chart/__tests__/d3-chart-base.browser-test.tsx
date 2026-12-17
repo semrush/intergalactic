@@ -79,6 +79,7 @@ const LINE_CHART_EXAMPLE = 'stories/components/d3-chart/tests/examples/line-char
 const BAR_CHART_EXAMPLE = 'stories/components/d3-chart/tests/examples/bar-chart/basic-usage.tsx';
 const BUBBLE_CHART_EXAMPLE = 'stories/components/d3-chart/tests/examples/bubble-chart/basic-usage.tsx';
 const SCATTERPLOT_CHART_EXAMPLE = 'stories/components/d3-chart/tests/examples/scatterplot-chart/basic-usage.tsx';
+const BAR_HORIZONTAL_EXAMPLE = 'stories/components/d3-chart/tests/examples/bar-horizontal/basic-usage.tsx';
 const DELTA_EDGE_CASES_EXAMPLE = 'stories/components/d3-chart/tests/examples/d3-chart/tooltip-delta-edge-cases.tsx';
 const CUSTOM_PATTERNS_EXAMPLE = 'stories/components/d3-chart/tests/examples/d3-chart/custom-patterns.tsx';
 
@@ -198,6 +199,28 @@ const hoverAreaPoint = async (page: Page, index: number, expectedTitle: string) 
 
   // Guards against a silent miss: every assertion below relies on the hovered point.
   await expect(locators.tooltipTitle(page)).toHaveText(expectedTitle);
+};
+
+const X_TITLE = 'X title';
+const Y_TITLE = 'Y title';
+const JA_TITLE = '検索ボリューム';
+const LONG_TITLE = 'A very long axis title that describes the metric, the data source and the period in full detail';
+const axisTitles = { xAxisTitle: X_TITLE, yAxisTitle: Y_TITLE };
+
+const axisTitle = (page: Page, text: string) => locators.axisTitle(page).filter({ hasText: text });
+const xAxis = (page: Page) => page.locator('[data-ui-name="Axis"]:not([class*="SYAxis"])');
+/** The box the story puts the chart in. */
+const chartContainer = (page: Page) => locators.chartRoot(page).locator('xpath=..');
+
+const loadWithTitles = async (page: Page, example: string, props: Record<string, unknown>) => {
+  await loadPage(page, example, 'en', { withFixedContainer: true, duration: 0, showLegend: false, ...props });
+  await locators.plot(page).waitFor({ state: 'visible' });
+};
+
+const readEdges = async (locator: Locator) => {
+  const { x, y, width, height } = (await locator.boundingBox())!;
+
+  return { left: x, top: y, right: x + width, bottom: y + height };
 };
 
 /* =====================================================
@@ -397,6 +420,28 @@ test.describe(`${TAG.VISUAL}`, () => {
       });
       await locators.plot(page).waitFor({ state: 'visible' });
       await expect(locators.chartRoot(page)).toHaveScreenshot('y-axis-position-bar-horizontal-both.png');
+    });
+  });
+
+  test.describe('Axis titles', () => {
+    [
+      { name: 'left', example: LINE_CHART_EXAMPLE, props: axisTitles },
+      { name: 'right', example: LINE_CHART_EXAMPLE, props: { ...axisTitles, yAxisPosition: 'right' } },
+      { name: 'both', example: LINE_CHART_EXAMPLE, props: { ...axisTitles, yAxisPosition: 'both' } },
+      { name: 'long-x-title', example: LINE_CHART_EXAMPLE, props: { ...axisTitles, xAxisTitle: LONG_TITLE } },
+      {
+        name: 'vertical-writing-mode',
+        example: LINE_CHART_EXAMPLE,
+        props: { xAxisTitle: JA_TITLE, yAxisTitle: JA_TITLE, locale: 'ja', yAxisPosition: 'both', yAxisVerticalWritingMode: true },
+      },
+      { name: 'bar-horizontal', example: BAR_HORIZONTAL_EXAMPLE, props: axisTitles },
+    ].forEach(({ name, example, props }) => {
+      test(`Verify axis titles: ${name}`, {
+        tag: [TAG.PRIORITY_MEDIUM, '@d3-chart', name === 'bar-horizontal' ? '@bar-chart' : '@line-chart'],
+      }, async ({ page }) => {
+        await loadWithTitles(page, example, { ...props, plotWidth: 400, plotHeight: 220 });
+        await expect(chartContainer(page)).toHaveScreenshot(`axis-titles-${name}.png`);
+      });
     });
   });
 
@@ -862,6 +907,115 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
         const plot = (await locators.plot(page).boundingBox())!;
         expect(plot.x).toBeLessThanOrEqual(chart.x + 1);
         expect(plot.x + plot.width).toBeGreaterThanOrEqual(chart.x + chart.width - 1);
+      });
+    });
+  });
+
+  test.describe('Axis titles', () => {
+    test.describe('Y title side', () => {
+      [
+        { props: {}, sides: ['left'] },
+        { props: { yAxisPosition: 'right' }, sides: ['right'] },
+        { props: { yAxisPosition: 'both' }, sides: ['left', 'right'] },
+        { props: { yAxisPosition: 'left', yAxisTitlePosition: 'right' }, sides: ['right'] },
+        { props: { yAxisPosition: 'right', showYAxis: false }, sides: ['left'] },
+      ].forEach(({ props, sides }) => {
+        test(`Verify the Y title is on the ${sides.join(' and ')} with ${JSON.stringify(props)}`, {
+          tag: [TAG.PRIORITY_HIGH, '@d3-chart', '@line-chart'],
+        }, async ({ page }) => {
+          await loadWithTitles(page, LINE_CHART_EXAMPLE, { yAxisTitle: Y_TITLE, ...props });
+
+          const yTitles = axisTitle(page, Y_TITLE);
+          await expect(yTitles).toHaveCount(sides.length);
+
+          const plot = await readEdges(locators.plot(page));
+
+          for (const [index, side] of sides.entries()) {
+            await test.step(`Title ${index + 1} is to the ${side} of the plot`, async () => {
+              const title = await readEdges(yTitles.nth(index));
+
+              if (side === 'left') {
+                expect(title.right).toBeLessThanOrEqual(plot.left + 1);
+              } else {
+                expect(title.left).toBeGreaterThanOrEqual(plot.right - 1);
+              }
+            });
+          }
+        });
+      });
+    });
+
+    test.describe('Layout', () => {
+      [
+        { name: 'Line', example: LINE_CHART_EXAMPLE, tag: '@line-chart' },
+        { name: 'Bar', example: BAR_CHART_EXAMPLE, tag: '@bar-chart' },
+        { name: 'Horizontal bar', example: BAR_HORIZONTAL_EXAMPLE, tag: '@bar-chart' },
+        { name: 'ScatterPlot', example: SCATTERPLOT_CHART_EXAMPLE, tag: '@scatterplot-chart' },
+        { name: 'Bubble', example: BUBBLE_CHART_EXAMPLE, tag: '@bubble-chart' },
+      ].forEach(({ name, example, tag }) => {
+        test(`Verify the titles of ${name} fit the container and do not overlap the axes`, {
+          tag: [TAG.PRIORITY_HIGH, '@d3-chart', tag],
+        }, async ({ page }) => {
+          await loadWithTitles(page, example, { ...axisTitles, yAxisPosition: 'both' });
+          await expect(axisTitle(page, X_TITLE)).toHaveCount(1);
+          await expect(axisTitle(page, Y_TITLE)).toHaveCount(2);
+          await expect(locators.yAxes(page)).toHaveCount(2);
+
+          const container = await readEdges(chartContainer(page));
+          const xTitle = await readEdges(axisTitle(page, X_TITLE));
+          const leftTitle = await readEdges(axisTitle(page, Y_TITLE).nth(0));
+          const rightTitle = await readEdges(axisTitle(page, Y_TITLE).nth(1));
+
+          await test.step('Titles are inside the container', async () => {
+            expect(leftTitle.left).toBeGreaterThanOrEqual(container.left - 1);
+            expect(rightTitle.right).toBeLessThanOrEqual(container.right + 1);
+            expect(xTitle.bottom).toBeLessThanOrEqual(container.bottom + 1);
+          });
+
+          await test.step('Y titles are outside the Y axes', async () => {
+            expect(leftTitle.right).toBeLessThanOrEqual((await readEdges(locators.yAxes(page).nth(0))).left + 1);
+            expect(rightTitle.left).toBeGreaterThanOrEqual((await readEdges(locators.yAxes(page).nth(1))).right - 1);
+          });
+
+          await test.step('X title is below the X axis', async () => {
+            expect(xTitle.top).toBeGreaterThanOrEqual((await readEdges(xAxis(page))).bottom - 1);
+          });
+        });
+      });
+    });
+
+    [
+      { locale: 'ja', vertical: true },
+      { locale: 'zh-TW', vertical: true },
+      { locale: 'en', yAxisVerticalWritingMode: true, vertical: true },
+      { locale: 'ja', yAxisVerticalWritingMode: false, vertical: false },
+    ].forEach(({ vertical, ...props }) => {
+      test(`Verify the Y title is ${vertical ? 'vertical' : 'rotated'} with ${JSON.stringify(props)}`, {
+        tag: [TAG.PRIORITY_HIGH, '@d3-chart', '@line-chart'],
+      }, async ({ page }) => {
+        await loadWithTitles(page, LINE_CHART_EXAMPLE, { yAxisTitle: JA_TITLE, ...props });
+
+        await expect(axisTitle(page, JA_TITLE)).toHaveCSS('writing-mode', vertical ? 'vertical-rl' : 'sideways-lr');
+        await expect(axisTitle(page, JA_TITLE)).toHaveCSS('text-orientation', vertical ? 'upright' : 'mixed');
+      });
+    });
+
+    test('Verify hovering the titles does not open the tooltip', {
+      tag: [TAG.PRIORITY_LOW, TAG.MOUSE, '@d3-chart', '@line-chart'],
+    }, async ({ page }) => {
+      await loadWithTitles(page, LINE_CHART_EXAMPLE, axisTitles);
+
+      for (const text of [X_TITLE, Y_TITLE]) {
+        await test.step(`Hovering "${text}" opens no tooltip`, async () => {
+          await axisTitle(page, text).hover();
+          await page.waitForTimeout(300);
+          await expect(locators.tooltip(page)).toHaveCount(0);
+        });
+      }
+
+      await test.step('Hovering the plot opens the tooltip', async () => {
+        await locators.plot(page).hover();
+        await expect(locators.tooltip(page)).toBeVisible();
       });
     });
   });

@@ -9,7 +9,7 @@ import dataPipeline, {
   type DataTypeMode,
   type HighlightDotsMode,
 } from './__mocks__';
-import { getChartProps, getPropsToChart } from '../stories_props_helper';
+import { type FixedContainerProps, getChartProps, getPropsToChart } from '../stories_props_helper';
 
 export type { DataTypeMode, HighlightDotsMode };
 
@@ -116,7 +116,7 @@ const deltaOverrides = {
   },
 };
 
-const Demo = (props: LineChartStoryProps) => {
+const Demo = (props: LineChartStoryProps & FixedContainerProps) => {
   const [measuredSize, setMeasuredSize] = React.useState<[number, number] | null>(null);
   const onClickHandler = () => {
     console.log('Clicked line chart');
@@ -128,6 +128,7 @@ const Demo = (props: LineChartStoryProps) => {
     onResize,
     plotWidth,
     plotHeight,
+    withFixedContainer,
     useExplicitPlotWidth,
     highlightDots,
     dataType,
@@ -233,7 +234,7 @@ const Demo = (props: LineChartStoryProps) => {
         resize='both'
         w={plotWidth}
         h={plotHeight}
-        overflow='auto'
+        overflow={withFixedContainer ? undefined : 'auto'}
         pr={5}
       >
         <Chart.Line
