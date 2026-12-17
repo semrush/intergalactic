@@ -65,7 +65,7 @@ class DropdownContentRoot extends Component<
           </SDropdownContentContent>
         </SDropdownContentBody>
         <SDropdownContentFooter>
-          <Actions primaryCta={primaryCta} secondaryCta={secondaryCta} size='m' />
+          <Actions primaryCta={primaryCta} secondaryCta={secondaryCta} size='m' withSeamlessPurchase={Boolean(seamlessPurchase)} />
           {trustLine && <TrustLine {...(typeof trustLine === 'object' ? trustLine : {})} />}
 
           {seamlessPurchase && (

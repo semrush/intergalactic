@@ -108,7 +108,7 @@ class ModalRoot extends Component<
         {!hasActionCards && primaryCta && (
           <SModalActions>
             {primaryCta && (
-              <Actions primaryCta={primaryCta} secondaryCta={secondaryCta} size='l' />
+              <Actions primaryCta={primaryCta} secondaryCta={secondaryCta} size='l' withSeamlessPurchase={Boolean(seamlessPurchase)} />
             )}
             <SModalAdditionActions>
               {trustLine && <TrustLine {...(typeof trustLine === 'object' ? trustLine : {})} />}

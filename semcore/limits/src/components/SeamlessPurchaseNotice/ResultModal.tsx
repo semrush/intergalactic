@@ -23,7 +23,7 @@ class SeamlessPurchaseNoticeResultModalRoot extends Component<
   {},
   {},
   {},
-  ILimitsMFProvider | null
+  ILimitsMFProvider | undefined
 > {
   static displayName = 'Limits.SeamlessPurchaseNoticeResultModal';
   static enhance = [uniqueIDEnhancement()] as const;

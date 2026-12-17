@@ -38,7 +38,7 @@ class DropdownNoticeRoot extends Component<
           </SDropdownNoticeText>
         </SDropdownNoticeBody>
         <SDropdownNoticeFooter>
-          <Actions gap={2} primaryCta={primaryCta} secondaryCta={secondaryCta} size='m' />
+          <Actions gap={2} primaryCta={primaryCta} secondaryCta={secondaryCta} size='m' withSeamlessPurchase={Boolean(seamlessPurchase)} />
 
           {trustLine && <TrustLine {...(typeof trustLine === 'object' ? trustLine : {})} />}
 

@@ -2,22 +2,30 @@ import { Flex, Box } from '@semcore/base-components';
 import { Component, createComponent, Root, sstyled, type Intergalactic } from '@semcore/core';
 import uniqueIDEnhancement from '@semcore/core/lib/utils/uniqueID';
 import Divider from '@semcore/divider';
+import type { ILimitsMFProvider } from '@semcore/limits-mf-provider';
 import SemcoreNotice from '@semcore/notice';
 import React from 'react';
 
 import style from './noticeBase.shadow.css';
 import type { NSLimitsNoticeBase } from './NoticeBase.type';
+import { Context } from '../../components/Context/Context';
 import SeamlessPurchaseNotice from '../../components/SeamlessPurchaseNotice/SeamlessPurchaseNotice';
 import Action from '../Actions/Action';
 import TrustLine from '../TrustLine/TrustLine';
 
 class NoticeBaseRoot extends Component<
   Intergalactic.InternalTypings.InferComponentProps<NSLimitsNoticeBase.Component>,
-  typeof NoticeBaseRoot.enhance
+  typeof NoticeBaseRoot.enhance,
+  {},
+  {},
+  {},
+  {},
+  ILimitsMFProvider | undefined
 > {
   static style = style;
   static displayName = 'Limits.NoticeBase';
   static enhance = [uniqueIDEnhancement()] as const;
+  static contextType = Context;
 
   render() {
     const SNotice = Root;
@@ -51,6 +59,7 @@ class NoticeBaseRoot extends Component<
 
     const titleId = `igc-${uid}-title`;
     const hasAside = Boolean(aside);
+    const limitsProvider = this.context;
 
     return sstyled(styles)(
       <SNotice

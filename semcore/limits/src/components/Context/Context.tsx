@@ -5,6 +5,19 @@ import Link from '@semcore/link';
 import type { ProviderProps } from 'react';
 import React, { createContext } from 'react';
 
+const isValidMfProviderVersion = (mfVersion: number) => {
+  if (__LIMITS_MF_PROVIDER_VERSION__.includes(mfVersion)) {
+    return true;
+  }
+
+  logger.console(
+    'error',
+    `The LimitsProvider version is [${mfVersion}] whereas the @semcore/limits package only accepts one of [${__LIMITS_MF_PROVIDER_VERSION__.join(', ')}]`,
+    'LimitsContext',
+  );
+  return false;
+};
+
 export const Context = createContext<ILimitsMFProvider | undefined>(undefined);
 
 export const LimitsProvider: React.FC<ProviderProps<LimitsProviderCtor<React.ReactNode> | undefined>> = (props) => {
@@ -12,16 +25,7 @@ export const LimitsProvider: React.FC<ProviderProps<LimitsProviderCtor<React.Rea
   const LimitsProviderCtor = props.value;
 
   const limitsProvider = React.useMemo(() => {
-    if (LimitsProviderCtor === undefined) {
-      return undefined;
-    }
-
-    if (!__LIMITS_MF_PROVIDER_VERSION__.includes(LimitsProviderCtor.version)) {
-      logger.warn(
-        true,
-        `Version of LimitsMFProvider is [${LimitsProviderCtor.version}] while limits package accepts only one of [${__LIMITS_MF_PROVIDER_VERSION__.join(', ')}]`,
-        'LimitsProvider',
-      );
+    if (LimitsProviderCtor === undefined || !isValidMfProviderVersion(LimitsProviderCtor.version)) {
       return undefined;
     }
 

@@ -77,7 +77,7 @@ class OverlayRoot extends Component<
           {cards && (<Cards cards={cards} headingLevel={cardHeadingLevel} />)}
           {!hasActionCards && (
             <>
-              {primaryCta && (<Actions primaryCta={primaryCta} secondaryCta={secondaryCta} size='l' />)}
+              {primaryCta && (<Actions primaryCta={primaryCta} secondaryCta={secondaryCta} size='l' withSeamlessPurchase={Boolean(seamlessPurchase)} />)}
 
               {trustLine && <TrustLine {...(typeof trustLine === 'object' ? trustLine : {})} />}
 
