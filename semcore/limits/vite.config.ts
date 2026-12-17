@@ -7,8 +7,15 @@ import viteConfig from '../../commonVite.config';
 const limitsMfProviderVersions = peerDependencies['@semcore/limits-mf-provider']
   .split('||')
   .map((item) => {
-    return semver.major(item.trim());
-  });
+    const version = semver.clean(item);
+
+    if (!version) {
+      return null;
+    }
+
+    return semver.major(version);
+  })
+  .filter(Boolean);
 
 export default mergeConfig(
   viteConfig,

@@ -29,12 +29,6 @@ export default defineConfig({
           entryFileNames: 'esm/[name].mjs',
           format: 'esm',
         },
-        {
-          preserveModules: true,
-          assetFileNames: 'cjs/[name][extname]',
-          entryFileNames: 'cjs/[name].js',
-          format: 'cjs',
-        },
       ],
       plugins: [
         // @ts-ignore

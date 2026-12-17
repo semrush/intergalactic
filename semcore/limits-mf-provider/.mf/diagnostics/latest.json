@@ -1,0 +1,10 @@
+{
+  "latestErrorEvent": {
+    "code": "TYPE-001",
+    "message": "Failed to generate type declaration. Execute the below cmd to reproduce and fix the error. #TYPE-001\nargs: {\"cmd\":\"/Users/ilia/.nvm/versions/node/v24.24.0/bin/node /Users/ilia/semrush/uikit/intergalactic/node_modules/.pnpm/typescript@6.0.2/node_modules/typescript/bin/tsc --project /Users/ilia/semrush/uikit/intergalactic/semcore/limits-mf-provider/node_modules/.federation/tsconfig.886fadf5966dc33592535ab89d567e04.json\"}\nView the docs to see how to solve: https://module-federation.io/guide/troubleshooting/type#type-001",
+    "args": {
+      "cmd": "/Users/ilia/.nvm/versions/node/v24.24.0/bin/node /Users/ilia/semrush/uikit/intergalactic/node_modules/.pnpm/typescript@6.0.2/node_modules/typescript/bin/tsc --project /Users/ilia/semrush/uikit/intergalactic/semcore/limits-mf-provider/node_modules/.federation/tsconfig.886fadf5966dc33592535ab89d567e04.json"
+    },
+    "timestamp": 1797502930343
+  }
+}
