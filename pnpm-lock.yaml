@@ -375,7 +375,7 @@ importers:
         specifier: ^18.0.1
         version: link:../dropdown-menu
       '@semcore/input':
-        specifier: ^18.0.0
+        specifier: ^18.0.1
         version: link:../input
       '@semcore/select':
         specifier: ^18.0.2
@@ -524,7 +524,7 @@ importers:
   semcore/button:
     dependencies:
       '@semcore/link':
-        specifier: ^18.0.0
+        specifier: ^18.0.2
         version: link:../link
       '@semcore/spin':
         specifier: ^18.0.0
@@ -621,7 +621,7 @@ importers:
         specifier: ^18.0.0
         version: link:../dropdown
       '@semcore/input':
-        specifier: ^18.0.0
+        specifier: ^18.0.1
         version: link:../input
     devDependencies:
       '@semcore/base-components':
@@ -701,7 +701,7 @@ importers:
         specifier: ^18.0.0
         version: link:../divider
       '@semcore/link':
-        specifier: ^18.0.0
+        specifier: ^18.0.2
         version: link:../link
       '@semcore/typography':
         specifier: ^18.0.0
@@ -786,7 +786,7 @@ importers:
         specifier: ^18.0.0
         version: link:../divider
       '@semcore/link':
-        specifier: ^18.0.0
+        specifier: ^18.0.2
         version: link:../link
       '@semcore/spin':
         specifier: ^18.0.0
@@ -856,7 +856,7 @@ importers:
         specifier: ^18.0.0
         version: link:../dropdown
       '@semcore/input':
-        specifier: ^18.0.0
+        specifier: ^18.0.1
         version: link:../input
       '@semcore/input-mask':
         specifier: ^18.0.0
@@ -1045,7 +1045,7 @@ importers:
         specifier: ^18.0.1
         version: link:../icon
       '@semcore/input':
-        specifier: ^18.0.0
+        specifier: ^18.0.1
         version: link:../input
       '@semcore/notice':
         specifier: ^18.0.0
@@ -1119,10 +1119,10 @@ importers:
         specifier: ^18.0.0
         version: link:../illustration
       '@semcore/input':
-        specifier: ^18.0.0
+        specifier: ^18.0.1
         version: link:../input
       '@semcore/link':
-        specifier: ^18.0.0
+        specifier: ^18.0.2
         version: link:../link
       '@semcore/modal':
         specifier: ^18.0.0
@@ -1137,7 +1137,7 @@ importers:
         specifier: ^18.0.1
         version: link:../spin-container
       '@semcore/textarea':
-        specifier: ^18.0.0
+        specifier: ^18.0.1
         version: link:../textarea
       '@semcore/tooltip':
         specifier: ^18.0.1
@@ -1306,7 +1306,7 @@ importers:
         specifier: ^18.0.1
         version: link:../button
       '@semcore/input':
-        specifier: ^18.0.0
+        specifier: ^18.0.1
         version: link:../input
       '@semcore/input-number':
         specifier: ^18.0.0
@@ -1349,7 +1349,7 @@ importers:
   semcore/input-mask:
     dependencies:
       '@semcore/input':
-        specifier: ^18.0.0
+        specifier: ^18.0.1
         version: link:../input
       text-mask-core:
         specifier: 5.1.2
@@ -1371,7 +1371,7 @@ importers:
   semcore/input-number:
     dependencies:
       '@semcore/input':
-        specifier: ^18.0.0
+        specifier: ^18.0.1
         version: link:../input
     devDependencies:
       '@semcore/base-components':
@@ -1387,7 +1387,7 @@ importers:
   semcore/input-tags:
     dependencies:
       '@semcore/input':
-        specifier: ^18.0.0
+        specifier: ^18.0.1
         version: link:../input
       '@semcore/tag':
         specifier: ^18.0.0
@@ -1574,13 +1574,13 @@ importers:
         specifier: ^18.0.1
         version: link:../button
       '@semcore/input':
-        specifier: ^18.0.0
+        specifier: ^18.0.1
         version: link:../input
       '@semcore/input-number':
         specifier: ^18.0.0
         version: link:../input-number
       '@semcore/link':
-        specifier: ^18.0.0
+        specifier: ^18.0.2
         version: link:../link
       '@semcore/typography':
         specifier: ^18.0.0
@@ -1704,7 +1704,7 @@ importers:
         specifier: ^18.0.1
         version: link:../dropdown-menu
       '@semcore/input':
-        specifier: ^18.0.0
+        specifier: ^18.0.1
         version: link:../input
       '@semcore/spin':
         specifier: ^18.0.0
@@ -1893,7 +1893,7 @@ importers:
         specifier: ^18.0.1
         version: link:../button
       '@semcore/input':
-        specifier: ^18.0.0
+        specifier: ^18.0.1
         version: link:../input
       '@semcore/select':
         specifier: ^18.0.2
@@ -1948,13 +1948,13 @@ importers:
         specifier: ^18.0.2
         version: link:../accordion
       '@semcore/add-filter':
-        specifier: ^18.0.2
+        specifier: ^18.0.3
         version: link:../add-filter
       '@semcore/badge':
         specifier: ^18.0.0
         version: link:../badge
       '@semcore/base-components':
-        specifier: ^18.0.2
+        specifier: ^18.0.3
         version: link:../base-components
       '@semcore/base-trigger':
         specifier: ^18.0.2
@@ -1963,10 +1963,10 @@ importers:
         specifier: ^18.0.1
         version: link:../breadcrumbs
       '@semcore/bulk-textarea':
-        specifier: ^18.0.2
+        specifier: ^18.0.3
         version: link:../bulk-textarea
       '@semcore/button':
-        specifier: ^18.0.1
+        specifier: ^18.0.2
         version: link:../button
       '@semcore/card':
         specifier: ^18.0.2
@@ -1978,22 +1978,22 @@ importers:
         specifier: ^18.0.1
         version: link:../checkbox
       '@semcore/color-picker':
-        specifier: ^18.0.2
+        specifier: ^18.0.3
         version: link:../color-picker
       '@semcore/core':
-        specifier: ^18.0.2
+        specifier: ^18.1.0
         version: link:../core
       '@semcore/counter':
         specifier: ^18.0.0
         version: link:../counter
       '@semcore/d3-chart':
-        specifier: ^18.2.0
+        specifier: ^18.3.0
         version: link:../d3-chart
       '@semcore/data-table':
-        specifier: ^18.0.2
+        specifier: ^18.0.3
         version: link:../data-table
       '@semcore/date-picker':
-        specifier: ^18.0.2
+        specifier: ^18.0.3
         version: link:../date-picker
       '@semcore/divider':
         specifier: ^18.0.0
@@ -2017,13 +2017,13 @@ importers:
         specifier: ^18.0.1
         version: link:../errors
       '@semcore/feature-highlight':
-        specifier: ^18.0.2
+        specifier: ^18.0.3
         version: link:../feature-highlight
       '@semcore/feature-popover':
         specifier: ^18.0.2
         version: link:../feature-popover
       '@semcore/feedback-form':
-        specifier: ^18.1.1
+        specifier: ^18.1.2
         version: link:../feedback-form
       '@semcore/flags':
         specifier: ^18.1.0
@@ -2041,22 +2041,22 @@ importers:
         specifier: ^18.1.0
         version: link:../inline-edit
       '@semcore/inline-input':
-        specifier: ^18.0.2
+        specifier: ^18.0.3
         version: link:../inline-input
       '@semcore/input':
-        specifier: ^18.0.0
+        specifier: ^18.0.1
         version: link:../input
       '@semcore/input-mask':
-        specifier: ^18.0.0
+        specifier: ^18.0.1
         version: link:../input-mask
       '@semcore/input-number':
-        specifier: ^18.0.0
+        specifier: ^18.0.1
         version: link:../input-number
       '@semcore/input-tags':
-        specifier: ^18.0.1
+        specifier: ^18.0.2
         version: link:../input-tags
       '@semcore/link':
-        specifier: ^18.0.1
+        specifier: ^18.0.2
         version: link:../link
       '@semcore/mini-chart':
         specifier: ^18.0.1
@@ -2071,7 +2071,7 @@ importers:
         specifier: ^18.0.2
         version: link:../notice-bubble
       '@semcore/pagination':
-        specifier: ^18.0.2
+        specifier: ^18.0.3
         version: link:../pagination
       '@semcore/pills':
         specifier: ^18.0.0
@@ -2089,7 +2089,7 @@ importers:
         specifier: ^18.0.1
         version: link:../radio-cards
       '@semcore/select':
-        specifier: ^18.0.2
+        specifier: ^18.0.3
         version: link:../select
       '@semcore/side-panel':
         specifier: ^18.0.2
@@ -2119,10 +2119,10 @@ importers:
         specifier: ^18.0.1
         version: link:../tag
       '@semcore/textarea':
-        specifier: ^18.0.0
+        specifier: ^18.0.1
         version: link:../textarea
       '@semcore/time-picker':
-        specifier: ^18.0.2
+        specifier: ^18.0.3
         version: link:../time-picker
       '@semcore/tooltip':
         specifier: ^18.0.1
