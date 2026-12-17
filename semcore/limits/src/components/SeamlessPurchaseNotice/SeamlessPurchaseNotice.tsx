@@ -46,7 +46,7 @@ class SeamlessPurchaseNoticeRoot extends Component<
     if (limitsProvider === undefined) {
       return sstyled(styles)(
         <SContainer render={Box} __excludeProps={['name']}>
-          <Skeleton h={24}>
+          <Skeleton h={26}>
             <Skeleton.Text width='60%' />
             <Skeleton.Text y={18} />
           </Skeleton>
