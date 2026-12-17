@@ -103,12 +103,22 @@ export abstract class AbstractChart<
     if (this.chartRef.current) {
       this.observer?.observe(this.chartRef.current);
     }
+
+    this.handleResize([]);
   }
 
   public componentDidUpdate(prevProps: Props) {
     if (prevProps.data !== this.props.data || prevProps.legendProps !== this.props.legendProps) {
       this.setState({ dataDefinitions: this.getDefaultDataDefinitions() });
     }
+
+    if (this.observer && this.layoutAffectingProps.some((key) => prevProps[key] !== this.props[key])) {
+      this.handleResize([]);
+    }
+  }
+
+  protected get layoutAffectingProps(): Array<keyof Props> {
+    return ['data', 'legendProps', 'direction', 'aspect', 'showXAxis', 'showYAxis'];
   }
 
   public componentWillUnmount(): void {
@@ -650,9 +660,19 @@ export abstract class AbstractChart<
     const yRightAxisRect = this.yRightAxisRef?.current?.getBoundingClientRect();
     // @ts-expect-error yAxisRef is in AbstractAxisChart only
     const xAxisRef = this.xAxisRef?.current?.getBoundingClientRect();
+    // @ts-expect-error xAxisTitleRef is in AbstractAxisChart only
+    const xAxisTitleRef = this.xAxisTitleRef?.current?.getBoundingClientRect();
+    // @ts-expect-error yLeftAxisTitleRef is in AbstractAxisChart only
+    const yLeftAxisTitleRect = this.yLeftAxisTitleRef?.current?.getBoundingClientRect();
+    // @ts-expect-error yRightAxisTitleRef is in AbstractAxisChart only
+    const yRightAxisTitleRect = this.yRightAxisTitleRef?.current?.getBoundingClientRect();
 
-    width = width - (yLeftAxisRect?.width ?? 0) - (yRightAxisRect?.width ?? 0);
-    height = height - (xAxisRef?.height ?? 0);
+    width = width -
+      (yLeftAxisRect?.width ?? 0) -
+      (yRightAxisRect?.width ?? 0) -
+      (yLeftAxisTitleRect?.width ?? 0) -
+      (yRightAxisTitleRect?.width ?? 0);
+    height = height - (xAxisRef?.height ?? 0) - (xAxisTitleRef?.height ?? 0);
 
     if (aspect) {
       const minHeight = cssToIntDefault(computedStyles.getPropertyValue('min-height'), -1);
@@ -667,11 +687,20 @@ export abstract class AbstractChart<
       }
     }
 
-    this.setState({
-      plotWidth: plotWidth ? 0 : width,
-      plotHeight: plotHeight ? 0 : height,
-    });
+    const nextPlotWidth = plotWidth ? 0 : width;
+    const nextPlotHeight = plotHeight ? 0 : height;
 
-    onResize?.([width, height], entities);
+    const isSizeChanged = nextPlotWidth !== this.state.plotWidth || nextPlotHeight !== this.state.plotHeight;
+
+    if (isSizeChanged) {
+      this.setState({
+        plotWidth: nextPlotWidth,
+        plotHeight: nextPlotHeight,
+      });
+    }
+
+    if (isSizeChanged || entities.length > 0) {
+      onResize?.([width, height], entities);
+    }
   }
 }

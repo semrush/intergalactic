@@ -37,6 +37,7 @@ export type HighlightDotsMode = 'none' | 'good' | 'bad' | 'insightful' | 'mixed'
 export type DataTypeMode = 'none' | 'forecast' | 'potential' | 'both';
 
 type AreaChartStoryProps = Omit<AreaChartProps, 'patterns'> & {
+  withFixedContainer?: boolean;
   patterns?: AreaChartProps['patterns'] | false;
   /** Set to true to replace the built-in tooltip value formatter with `formatValue`. */
   useCustomValueFormatter?: boolean;
@@ -71,6 +72,7 @@ type AreaChartStoryProps = Omit<AreaChartProps, 'patterns'> & {
 };
 
 const Demo = (props: AreaChartStoryProps) => {
+  const { withFixedContainer, ...restChartProps } = props;
   const {
     plotWidth,
     plotHeight,
@@ -83,7 +85,7 @@ const Demo = (props: AreaChartStoryProps) => {
     withInterpolatedGaps,
     data,
     ...chartProps
-  } = getPropsToChart(props);
+  } = getPropsToChart(restChartProps);
 
   const chartData = dataPipeline(
     {
@@ -111,7 +113,7 @@ const Demo = (props: AreaChartStoryProps) => {
       resize='both'
       w={plotWidth}
       h={plotHeight}
-      overflow='auto'
+      overflow={withFixedContainer ? undefined : 'auto'}
     >
       <Chart.Area
         data-testid='TEST'
