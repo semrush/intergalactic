@@ -89,7 +89,7 @@ SAxisTitle {
   &[titlePosition='bottom'] {
     grid-area: xAxisTitle;
     justify-self: center;
-    padding-top: var(--intergalactic-spacing-4x, 16px);
+    padding-top: calc(var(--intergalactic-spacing-4x, 16px) - 3px);
   }
 
   &[titlePosition='left'] {
