@@ -32,7 +32,7 @@ class AxisTitleComponent extends Component<NSAxisTitle.Props> {
     const { styles } = this.asProps;
 
     return sstyled(styles)(
-      <SAxisTitle render={Text} size={100} verticalWritingMode={this.verticalWritingMode} />,
+      <SAxisTitle render={Text} size={100} use:verticalWritingMode={this.verticalWritingMode} />,
     );
   }
 }

@@ -43,6 +43,22 @@ export abstract class AbstractAxisChart<
     this.preventPlotMoveEvents = this.preventPlotMoveEvents.bind(this);
   }
 
+  protected get layoutAffectingProps(): Array<keyof Props> {
+    return [
+      ...super.layoutAffectingProps,
+      'invertAxis',
+      'yAxisPosition',
+      'xTicksCount',
+      'yTicksCount',
+      'axisXValueFormatter',
+      'axisYValueFormatter',
+      'xAxisTitle',
+      'yAxisTitle',
+      'yAxisTitlePosition',
+      'yAxisVerticalWritingMode',
+    ];
+  }
+
   protected get xTicks(): number[] | Date[] | undefined {
     const { invertAxis, xTicksCount, yTicksCount } = this.asProps;
 

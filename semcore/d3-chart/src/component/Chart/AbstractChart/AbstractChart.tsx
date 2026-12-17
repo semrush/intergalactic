@@ -109,6 +109,14 @@ export abstract class AbstractChart<
     if (prevProps.data !== this.props.data || prevProps.legendProps !== this.props.legendProps) {
       this.setState({ dataDefinitions: this.getDefaultDataDefinitions() });
     }
+
+    if (this.observer && this.layoutAffectingProps.some((key) => prevProps[key] !== this.props[key])) {
+      this.handleResize([]);
+    }
+  }
+
+  protected get layoutAffectingProps(): Array<keyof Props> {
+    return ['data', 'legendProps', 'direction', 'aspect', 'showXAxis', 'showYAxis'];
   }
 
   public componentWillUnmount(): void {
@@ -677,11 +685,20 @@ export abstract class AbstractChart<
       }
     }
 
-    this.setState({
-      plotWidth: plotWidth ? 0 : width,
-      plotHeight: plotHeight ? 0 : height,
-    });
+    const nextPlotWidth = plotWidth ? 0 : width;
+    const nextPlotHeight = plotHeight ? 0 : height;
 
-    onResize?.([width, height], entities);
+    const isSizeChanged = nextPlotWidth !== this.state.plotWidth || nextPlotHeight !== this.state.plotHeight;
+
+    if (isSizeChanged) {
+      this.setState({
+        plotWidth: nextPlotWidth,
+        plotHeight: nextPlotHeight,
+      });
+    }
+
+    if (isSizeChanged || entities.length > 0) {
+      onResize?.([width, height], entities);
+    }
   }
 }
