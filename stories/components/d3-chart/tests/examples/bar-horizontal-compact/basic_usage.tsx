@@ -3,10 +3,10 @@ import type { CompactHorizontalBarChartProps } from '@semcore/ui/d3-chart';
 import { Chart } from '@semcore/ui/d3-chart';
 import React from 'react';
 
-import { getNoAxisChartProps, getPropsToChart } from '../stories_props_helper';
+import { type FixedContainerProps, getNoAxisChartProps, getPropsToChart } from '../stories_props_helper';
 
-const Demo = (props: CompactHorizontalBarChartProps) => {
-  const { plotWidth, plotHeight, ...chartProps } = getPropsToChart(props);
+const Demo = (props: CompactHorizontalBarChartProps & FixedContainerProps) => {
+  const { plotWidth, plotHeight, withFixedContainer, ...chartProps } = getPropsToChart(props);
 
   return (
     <Box
@@ -15,7 +15,7 @@ const Demo = (props: CompactHorizontalBarChartProps) => {
       resize='both'
       w={plotWidth}
       h={plotHeight}
-      overflow='auto'
+      overflow={withFixedContainer ? undefined : 'auto'}
     >
       <Chart.CompactHorizontalBar
         {...chartProps}

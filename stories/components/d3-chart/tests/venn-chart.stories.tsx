@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-import { getNoAxisChartArgTypes } from './examples/stories_props_helper';
+import { fixedContainerControl, getNoAxisChartArgTypes } from './examples/stories_props_helper';
 import BasicUsageExample, { defaultProps as ShowLegendPropExampleProps } from './examples/venn-chart/basic-usage';
 import onClickVennExample from './examples/venn-chart/on-click-venn';
 import VennInTabLineExample from './examples/venn-chart/venn-in-tab-line';
@@ -14,6 +14,7 @@ export default meta;
 export const BasicUsage = {
   render: BasicUsageExample,
   argTypes: getNoAxisChartArgTypes({
+    ...fixedContainerControl,
     fractionalValues: { control: 'boolean' },
     orientation: { control: { type: 'number', step: 0.1 } },
     orientationOrderName: { control: 'select', options: ['radiusDesc', 'radiusAsc'] },

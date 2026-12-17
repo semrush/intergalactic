@@ -4,7 +4,7 @@ import { Chart } from '@semcore/ui/d3-chart';
 import React from 'react';
 
 import StackedAreaMockData from '../../../__mocks__/stacked-area';
-import { getChartProps, getPropsToChart } from '../stories_props_helper';
+import { type FixedContainerProps, getChartProps, getPropsToChart } from '../stories_props_helper';
 
 /**
  * Only the X axis carries dates. The tooltip title is rendered by the built-in formatter
@@ -19,8 +19,8 @@ const formatAxisDate = (value: any) =>
     day: 'numeric',
   }).format(value);
 
-const Demo = (props: AreaChartProps) => {
-  const { plotWidth, plotHeight, ...chartProps } = getPropsToChart(props);
+const Demo = (props: AreaChartProps & FixedContainerProps) => {
+  const { plotWidth, plotHeight, withFixedContainer, ...chartProps } = getPropsToChart(props);
 
   return (
     <Box
@@ -29,7 +29,7 @@ const Demo = (props: AreaChartProps) => {
       resize='both'
       w={plotWidth}
       h={plotHeight}
-      overflow='auto'
+      overflow={withFixedContainer ? undefined : 'auto'}
       pr={8}
     >
       <Chart.Area

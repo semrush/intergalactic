@@ -4,6 +4,15 @@ type StoryChartProps<T, LP = BaseLegendProps> = T & {
   [key in keyof LP as `legendProps.${key & string}`]?: LP[key];
 };
 
+/** Story-only prop of the charts placed in a resizable box, see `fixedContainerControl`. */
+export type FixedContainerProps = {
+  /**
+   * Turns off `overflow: auto` of the box. The scrollbars of a scrollable box can trigger a
+   * resize and hide a missing recalculation of the plot size.
+   */
+  withFixedContainer?: boolean;
+};
+
 export const baseLegendProps: Omit<BaseLegendProps, 'withTrend' | 'trendIsVisible' | 'onTrendIsVisibleChange'> = {
   size: 'm',
   shape: 'Checkbox',
@@ -169,6 +178,11 @@ const inCategory = (category: string, control: Record<string, any>) => ({
   ...control,
   table: { category, ...control.table },
 });
+
+/** Opt-in, like `legendTypeControl`: only for the stories that use `FixedContainerProps`. */
+export const fixedContainerControl = {
+  withFixedContainer: inCategory(CATEGORY.size, { control: 'boolean' }),
+};
 
 /** Controls a story adds itself that still belong to a common group. */
 const categoryOfStoryControl: Record<string, string> = {

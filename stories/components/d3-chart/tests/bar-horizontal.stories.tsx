@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import BasicUsageExample, { defaultProps as BasicUsageProps } from './examples/bar-horizontal/basic-usage';
 import HorizontalBarPropsExample, { defaultProps as HorizontalBarPropsDefaultProps } from './examples/bar-horizontal/horizontal-bar-props';
-import { getChartArgTypes } from './examples/stories_props_helper';
+import { fixedContainerControl, getChartArgTypes } from './examples/stories_props_helper';
 
 const meta: Meta = {
   title: 'Components/d3Charts/Tests/Bar-Horizontal-Chart',
@@ -27,6 +27,7 @@ export const HorizontalBarProps: StoryObj = {
 export const BasicUsage = {
   render: BasicUsageExample,
   argTypes: getChartArgTypes({
+    ...fixedContainerControl,
     invertAxis: { control: 'boolean' },
     maxBarSize: { control: { type: 'number', min: 0, max: 100, step: 1 } },
   }),

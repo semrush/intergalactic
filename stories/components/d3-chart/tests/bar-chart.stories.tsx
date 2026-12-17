@@ -9,7 +9,7 @@ import BasicUsageExample, {
   plainData,
 } from './examples/bar-chart/basic-usage';
 import HiddenTabPanelExample from './examples/bar-chart/hidden-tab-panel';
-import { getChartArgTypes, referenceControls } from './examples/stories_props_helper';
+import { fixedContainerControl, getChartArgTypes, referenceControls } from './examples/stories_props_helper';
 
 const meta: Meta = {
   title: 'Components/d3Charts/Tests/Bar-Chart',
@@ -72,6 +72,7 @@ const barReferenceControls = {
 
 export const BasicUsage: StoryObj = {
   argTypes: getChartArgTypes({
+    ...fixedContainerControl,
     invertAxis: { control: 'boolean' },
     type: { control: 'select', options: ['stack', 'group'] },
     maxBarSize: { control: { type: 'number', min: 0, max: 100, step: 1 } },

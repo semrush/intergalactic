@@ -3,7 +3,7 @@ import type { VennChartProps } from '@semcore/ui/d3-chart';
 import { Chart } from '@semcore/ui/d3-chart';
 import React from 'react';
 
-import { getNoAxisChartProps, getPropsToChart } from '../stories_props_helper';
+import { type FixedContainerProps, getNoAxisChartProps, getPropsToChart } from '../stories_props_helper';
 
 type VennChartStoryProps = VennChartProps & {
   /**
@@ -38,9 +38,9 @@ const orientationOrders: Record<OrientationOrderName, NonNullable<VennChartProps
 
 const getOrientationOrder = (name: OrientationOrderName) => orientationOrders[name];
 
-const Demo = (props: VennChartStoryProps) => {
-  const { plotWidth, plotHeight, fractionalValues, orientationOrderName, ...chartProps } =
-    getPropsToChart<VennChartStoryProps>(props);
+const Demo = (props: VennChartStoryProps & FixedContainerProps) => {
+  const { plotWidth, plotHeight, withFixedContainer, fractionalValues, orientationOrderName, ...chartProps } =
+    getPropsToChart<VennChartStoryProps & FixedContainerProps>(props);
 
   return (
     <Box
@@ -49,7 +49,7 @@ const Demo = (props: VennChartStoryProps) => {
       resize='both'
       w={plotWidth}
       h={plotHeight}
-      overflow='auto'
+      overflow={withFixedContainer ? undefined : 'auto'}
     >
       <Chart.Venn
         {...(chartProps as VennChartProps)}
