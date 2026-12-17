@@ -8,6 +8,8 @@ const AUTOFOCUS_EXAMPLE =
   'stories/components/spin-container/tests/examples/spin-container-with-autofocus-input.tsx';
 const BASE_EXAMPLE = 'stories/components/spin-container/tests/examples/spin-container-base.tsx';
 const CONTENT_EXAMPLE = 'stories/components/spin-container/docs/examples/usage_in_content.tsx';
+const ZERO_DURATION_EXAMPLE =
+  'stories/components/spin-container/advanced/examples/zero-duration.tsx';
 
 /** size: rendered box of the nested Spin */
 const SIZES = {
@@ -379,5 +381,52 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
       const svg = locators.fadeInOut(page).locator('[data-ui-name="Spin"]');
       await expect(svg).not.toBeVisible();
     });
+  });
+
+  test('Verify content stays clickable after loading with zero duration', {
+    tag: [TAG.PRIORITY_HIGH, TAG.MOUSE, '@spin-container'],
+  }, async ({ page }) => {
+    await loadPage(page, ZERO_DURATION_EXAMPLE, 'en');
+
+    const trigger = page.getByRole('button', { name: 'Trigger spinner (0ms)' });
+    const contentButton = page.getByRole('button', { name: 'Click me' });
+    const counter = page.getByText('Button clicks:');
+
+    let clicks = 0;
+
+    for (const cycle of [1, 2, 3]) {
+      await test.step(`Cycle ${cycle}: Click me increases the counter before loading`, async () => {
+        for (let i = 0; i < 3; i++) {
+          await contentButton.click();
+          clicks++;
+          await expect(counter).toHaveText(`Button clicks: ${clicks}`);
+        }
+      });
+
+      await test.step(`Cycle ${cycle}: clicks on Click me are ignored while loading`, async () => {
+        const box = await contentButton.boundingBox();
+        expect(box).not.toBeNull();
+
+        await trigger.click();
+
+        const loadingStart = Date.now();
+        while (Date.now() - loadingStart < 100) {
+          await page.mouse.click(box!.x + box!.width / 2, box!.y + box!.height / 2);
+          await page.waitForTimeout(30);
+        }
+        await expect(trigger).toBeEnabled();
+        await expect(counter).toHaveText(`Button clicks: ${clicks}`);
+      });
+
+      await test.step(`Cycle ${cycle}: Click me increases the counter after loading`, async () => {
+        await contentButton.click();
+        clicks++;
+        await expect(counter).toHaveText(`Button clicks: ${clicks}`);
+        await expect(locators.spinContainerOverlay(page)).toHaveCount(0);
+        await expect(locators.spinContainerContent(page)).not.toHaveAttribute('inert', '');
+      });
+    }
+
+    await expect(counter).toHaveText('Button clicks: 12');
   });
 });

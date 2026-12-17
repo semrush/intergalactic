@@ -55,29 +55,41 @@ class Animation extends Component<
     if (props.visible || props.preserveNode || state.wasInvisible !== wasInvisible) {
       return { render: true, wasInvisible };
     }
-    return state;
+
+    return null;
   }
 
   state: NSAnimation.State = {
-    animationRunning: false,
     render: this.props.visible || this.props.preserveNode,
     wasInvisible: !this.props.visible,
   };
 
-  animationSupported = false;
   animationContext = makeAnimationContextValue();
+  fallbackTimer: ReturnType<typeof setTimeout> | null = null;
 
-  onAnimationStart = () => {
-    this.animationSupported = true;
+  onAnimationStart = (event: React.AnimationEvent) => {
+    if (event.target !== event.currentTarget) return;
+
     const { animationsDisabled, parentAnimationContext } = this.asProps;
     const duration = animationsDisabled ? [0, 0] : propToArray(this.asProps.duration);
     const animationContext = parentAnimationContext ?? this.animationContext;
     animationContext.onAnimationStartSubscribers.forEach((callback) => callback(duration[0]));
   };
 
-  onAnimationEnd = () => {
-    this.animationSupported = true;
+  onAnimationEnd = (event: React.AnimationEvent) => {
+    if (event.target !== event.currentTarget) return;
+
+    if (this.fallbackTimer === null) return;
+    this.clearFallbackTimer();
+
     this.handleAnimationEnd();
+  };
+
+  clearFallbackTimer = () => {
+    if (this.fallbackTimer !== null) {
+      clearTimeout(this.fallbackTimer);
+      this.fallbackTimer = null;
+    }
   };
 
   handleAnimationEnd = () => {
@@ -90,8 +102,10 @@ class Animation extends Component<
   };
 
   animationEventFallback = () => {
+    this.clearFallbackTimer();
+
     if (!this.state.render) return;
-    if (this.animationSupported) return;
+
     const { animationsDisabled, visible } = this.asProps;
 
     const delayArr = animationsDisabled ? [0, 0] : propToArray(this.asProps.delay);
@@ -101,14 +115,18 @@ class Animation extends Component<
       ? 0
       : visible ? durationArr[0] + 100 : durationArr[1] + 100;
 
-    setTimeout(() => {
-      if (this.animationSupported) return;
+    this.fallbackTimer = setTimeout(() => {
+      this.fallbackTimer = null;
       this.handleAnimationEnd();
     }, duration + delay);
   };
 
   componentDidMount() {
     this.animationEventFallback();
+  }
+
+  componentWillUnmount() {
+    this.clearFallbackTimer();
   }
 
   componentDidUpdate(prevProps: typeof this.asProps, prevState: typeof this.state) {

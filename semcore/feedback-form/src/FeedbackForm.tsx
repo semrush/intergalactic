@@ -2,6 +2,7 @@ import { Box } from '@semcore/base-components';
 import Button from '@semcore/button';
 import type { Intergalactic } from '@semcore/core';
 import { createComponent, Component, sstyled, Root } from '@semcore/core';
+import MailSent from '@semcore/illustration/MailSent';
 import { NoticeSmart } from '@semcore/notice';
 import SpinContainer from '@semcore/spin-container';
 import React from 'react';
@@ -91,7 +92,7 @@ class FeedbackForm extends Component<
 function Success(props: Intergalactic.InternalTypings.InferComponentProps<NSFeedbackForm.Success.Component>) {
   const { Children, styles } = props;
   const SSuccess = Root;
-  const SEmail = 'div';
+  const SEmail = MailSent;
 
   return sstyled(styles)(
     <SSuccess render={Box} tabIndex={-1}>

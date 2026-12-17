@@ -233,6 +233,17 @@ function BubbleCircle(props) {
           <stop offset='100%' stopColor={colorValue} />
         </SGradient>
       </defs>
+      <circle
+        aria-hidden
+        pointerEvents='none'
+        clipPath={`url(#${uid})`}
+        cx={cx}
+        cy={cy}
+        stroke={resolveColor('chart-grid-border')}
+        fill='none'
+        strokeWidth={2}
+        r={z(circleData[value]) + 1}
+      />
       <SBubble
         aria-hidden
         id={`${uid}${uid}`}

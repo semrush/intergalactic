@@ -7,6 +7,7 @@ import type {
   ColumnGroupConfig,
   ColumnItemConfig,
   DataTableData,
+  DataTableFixedColumnsSizes,
   DataTableProps,
   DTUse,
   SortDirection,
@@ -97,5 +98,5 @@ export type ColumnPropsInner<
   sticky: boolean;
   onClick: DataTableCellProps<Data, UniqKeyType>['onClick'];
   scrollDirection?: 'horizontal' | 'vertical' | 'both';
-  headerNodesMap: Map<string, React.RefObject<HTMLDivElement>>;
+  headerNodesMap: DataTableFixedColumnsSizes;
 };

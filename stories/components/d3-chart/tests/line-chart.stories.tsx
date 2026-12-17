@@ -5,7 +5,7 @@ import HiddenHoverPropExample from './examples/line-chart/disable-hover-line';
 import LineAreWithEmptyExample from './examples/line-chart/line-area-with-empty';
 import LinesExample from './examples/line-chart/lines';
 import PatternDasharrayExample, { defaultProps as PatternDasharrayProps } from './examples/line-chart/pattern-dasharray';
-import { getChartArgTypes, referenceControls } from './examples/stories_props_helper';
+import { fixedContainerControl, getChartArgTypes, referenceControls } from './examples/stories_props_helper';
 
 const meta: Meta = {
   title: 'Components/d3Charts/Tests/Line-Chart',
@@ -45,6 +45,7 @@ const storyKnob = { table: { category: 'Story data knobs' } } as const;
 export const BasicUsage = {
   render: BasicUsageExample,
   argTypes: getChartArgTypes({
+    ...fixedContainerControl,
     aspect: { control: { type: 'number', min: 0, max: 2, step: 0.1 } },
     hMin: { control: { type: 'number', min: 0, max: 600, step: 10 } },
     hMax: { control: { type: 'number', min: 0, max: 600, step: 10 } },

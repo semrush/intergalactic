@@ -3,7 +3,7 @@ import type { BarChartProps } from '@semcore/ui/d3-chart';
 import { Chart } from '@semcore/ui/d3-chart';
 import React from 'react';
 
-import { getChartProps, getPropsToChart } from '../stories_props_helper';
+import { type FixedContainerProps, getChartProps, getPropsToChart } from '../stories_props_helper';
 
 /**
  * Edge cases of the tooltip percent delta, one per series.
@@ -140,8 +140,8 @@ type DeltaEdgeCasesStoryProps = BarChartProps & {
   deltaOverride?: 'off' | keyof typeof deltaOverrides;
 };
 
-const Demo = (props: DeltaEdgeCasesStoryProps) => {
-  const { plotWidth, plotHeight, deltaOverride, ...chartProps } = getPropsToChart(props) as any;
+const Demo = (props: DeltaEdgeCasesStoryProps & FixedContainerProps) => {
+  const { plotWidth, plotHeight, withFixedContainer, deltaOverride, ...chartProps } = getPropsToChart(props) as any;
 
   const getPercentDelta =
     deltaOverride && deltaOverride !== 'off'
@@ -155,7 +155,7 @@ const Demo = (props: DeltaEdgeCasesStoryProps) => {
       resize='both'
       w={plotWidth}
       h={plotHeight}
-      overflow='auto'
+      overflow={withFixedContainer ? undefined : 'auto'}
     >
       <Chart.Bar
         {...chartProps}

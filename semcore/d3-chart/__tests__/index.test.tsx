@@ -1,7 +1,7 @@
 import { I18nProvider } from '@semcore/core/lib/utils/enhances/WithI18n';
 import Icon from '@semcore/icon/Video/m';
 import { runDependencyCheckTests, runTranslationsCheckTest } from '@semcore/testing-utils/shared-tests';
-import { render, fireEvent, cleanup, queryAllByAttribute, queryByAttribute, userEvent } from '@semcore/testing-utils/testing-library';
+import { render, fireEvent, cleanup, queryAllByAttribute, queryByAttribute, userEvent, waitFor } from '@semcore/testing-utils/testing-library';
 import { expect, test, describe, beforeEach, vi, afterEach, type MockInstance } from '@semcore/testing-utils/vitest';
 import { scaleLinear, scaleBand } from 'd3-scale';
 import React from 'react';
@@ -27,6 +27,7 @@ import {
   // @ts-expect-error src/index.js has no declarations, and DATA_TYPE/FORECAST/HIGHLIGHT_DOT are missing from src/types
 } from '../src';
 import { PlotA11yView } from '../src/a11y/PlotA11yView';
+import type { VennChartProps } from '../src/component/Chart/VennChart.type';
 import { calculateBubbleDomain, getBubbleChartValueScale, getIndexFromData } from '../src/utils';
 import { TextMeasurer } from '../src/utils/TextMeasurer';
 
@@ -1332,6 +1333,83 @@ describe('Chart.Line', () => {
 
     await userEvent.click(dots[0]);
   });
+
+  describe('axis titles', () => {
+    const renderTitles = (props: Record<string, unknown>) => {
+      const { container } = render(
+        <Chart.Line
+          data={ChartOptions.line.data}
+          plotWidth={width}
+          plotHeight={height}
+          groupKey='x'
+          aria-label='Line chart'
+          {...props}
+        />,
+      );
+
+      expect(queryByAttribute('data-ui-name', container, 'Plot')).not.toBeNull();
+
+      return queryAllByAttribute('data-ui-name', container, 'Axis.Title').map((title) => title.textContent);
+    };
+
+    test.each([
+      { name: 'no title props', props: {}, expected: [] },
+      { name: 'empty strings', props: { xAxisTitle: '', yAxisTitle: '' }, expected: [] },
+      { name: 'only a position', props: { yAxisTitlePosition: 'both' }, expected: [] },
+      { name: 'only xAxisTitle', props: { xAxisTitle: 'Days' }, expected: ['Days'] },
+      { name: 'only yAxisTitle', props: { yAxisTitle: 'Visits' }, expected: ['Visits'] },
+      {
+        name: 'both titles, Y on both sides',
+        props: { xAxisTitle: 'Days', yAxisTitle: 'Visits', yAxisTitlePosition: 'both' },
+        expected: ['Days', 'Visits', 'Visits'],
+      },
+    ])('renders the expected titles with $name', ({ props, expected }) => {
+      expect(renderTitles(props)).toEqual(expected);
+    });
+
+    describe('plot size', () => {
+      const CHART = { width: 500, height: 300 };
+      const TITLE = { width: 20, height: 30 };
+
+      beforeEach(() => {
+        vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(CHART.width);
+        vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(CHART.height);
+        vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+          const isTitle = this.getAttribute('data-ui-name') === 'Axis.Title';
+          return new DOMRect(0, 0, isTitle ? TITLE.width : 0, isTitle ? TITLE.height : 0);
+        });
+      });
+
+      afterEach(() => {
+        vi.restoreAllMocks();
+      });
+
+      test.sequential('is recalculated when the titles of a rendered chart change', async () => {
+        const chart = (props: Record<string, unknown> = {}) => (
+          <Chart.Line data={ChartOptions.line.data} groupKey='x' showLegend={false} aria-label='Line chart' {...props} />
+        );
+        const { container, rerender } = render(chart());
+
+        const expectPlotSize = (width: number, height: number) =>
+          waitFor(() => {
+            const plot = queryByAttribute('data-ui-name', container, 'Plot');
+            expect([plot?.getAttribute('width'), plot?.getAttribute('height')]).toEqual([String(width), String(height)]);
+          });
+
+        rerender(chart({ xAxisTitle: 'Days', yAxisTitle: 'Visits' }));
+        await expectPlotSize(CHART.width - TITLE.width, CHART.height - TITLE.height);
+
+        rerender(chart({ xAxisTitle: 'Days', yAxisTitle: 'Visits', yAxisTitlePosition: 'both' }));
+        await expectPlotSize(CHART.width - TITLE.width * 2, CHART.height - TITLE.height);
+
+        rerender(chart({ xAxisTitle: 'Days', yAxisTitle: 'Visits', yAxisTitlePosition: 'right' }));
+        await expectPlotSize(CHART.width - TITLE.width, CHART.height - TITLE.height);
+
+        rerender(chart());
+        await expectPlotSize(CHART.width, CHART.height);
+      });
+    });
+  });
 });
 
 describe('Chart.Radar', () => {
@@ -1502,6 +1580,96 @@ describe('Chart.Venn', () => {
     expect(circles.length).toBe(Object.keys(ChartOptions.venn.legendMap).length);
 
     await userEvent.click(circles[0]);
+  });
+
+  describe('layout props', () => {
+    const uniqIndex = Object.keys(ChartOptions.venn.legendMap).indexOf('U');
+    // venn.js layout differs between runs by ~1e-6, so positions are compared to 0.01px.
+    const round = (value: number) => Math.round(value * 100) / 100;
+
+    const renderVenn = (
+      props: Partial<Pick<VennChartProps, 'data' | 'legendProps' | 'minRadius' | 'orientation' | 'orientationOrder'>> = {},
+    ) => {
+      const { container, unmount } = render(
+        <Chart.Venn
+          data={ChartOptions.venn.data}
+          plotWidth={width}
+          plotHeight={height}
+          legendProps={{ legendMap: ChartOptions.venn.legendMap }}
+          aria-label='Venn chart'
+          {...props}
+        />,
+      );
+      const circles = queryAllByAttribute('data-ui-name', container, 'Venn.Circle').map((circle) => ({
+        cx: round(Number(circle.getAttribute('cx'))),
+        cy: round(Number(circle.getAttribute('cy'))),
+        r: round(Number(circle.getAttribute('r'))),
+      }));
+      unmount();
+      expect(circles.length, 'no Venn.Circle rendered').toBeGreaterThan(0);
+      return circles;
+    };
+
+    test('Verify minRadius above the natural radius enlarges the small set', () => {
+      const natural = renderVenn({ minRadius: 0 })[uniqIndex].r;
+      const minRadius = Math.ceil(natural) + 20;
+
+      const circles = renderVenn({ minRadius });
+
+      expect(circles[uniqIndex].r).toBe(minRadius);
+    });
+
+    test('Verify minRadius below the natural radius keeps it', () => {
+      const natural = renderVenn({ minRadius: 0 })[uniqIndex].r;
+
+      const circles = renderVenn({ minRadius: natural - 1 });
+
+      expect(natural).toBeGreaterThan(1);
+      expect(circles[uniqIndex].r).toBe(natural);
+    });
+
+    test('Verify minRadius does not change large sets', () => {
+      const natural = renderVenn({ minRadius: 0 });
+      const smallSetRadius = natural[uniqIndex].r;
+
+      const circles = renderVenn({ minRadius: Math.ceil(smallSetRadius) + 20 });
+
+      circles.forEach((circle, index) => {
+        if (index !== uniqIndex) expect(circle.r).toBe(natural[index].r);
+      });
+    });
+
+    test('Verify set with zero size is not drawn even with minRadius', () => {
+      const legendMap = { ...ChartOptions.venn.legendMap, Z: { label: 'Zero' } };
+
+      const circles = renderVenn({
+        data: { ...ChartOptions.venn.data, Z: 0 },
+        legendProps: { legendMap },
+        minRadius: 30,
+      });
+
+      expect(circles.length).toBe(Object.keys(ChartOptions.venn.legendMap).length);
+    });
+
+    test('Verify layout is stable for the same props', () => {
+      expect(renderVenn()).toEqual(renderVenn());
+    });
+
+    test('Verify orientationOrder changes the layout', () => {
+      const byDefault = renderVenn();
+
+      const reversed = renderVenn({ orientationOrder: (c1, c2) => c1.radius - c2.radius });
+
+      expect(reversed).not.toEqual(byDefault);
+    });
+
+    test('Verify orientation changes the layout', () => {
+      const byDefault = renderVenn();
+
+      const rotated = renderVenn({ orientation: Math.PI });
+
+      expect(rotated).not.toEqual(byDefault);
+    });
   });
 });
 

@@ -18,6 +18,8 @@ export const locators = {
     page
       .locator('g:has(> circle[data-ui-name="Bubble.Circle"])')
       .filter({ has: page.getByText(label, { exact: true }) }),
+  bubbleGroupCircle: (page: Page, label: string) =>
+    locators.bubbleGroup(page, label).locator('circle[data-ui-name="Bubble.Circle"]'),
   legend: (page: Page) => page.getByLabel('Chart legend'),
   legendItem: (page: Page, text?: string) =>
     text ? page.getByText(text) : page.locator('[data-ui-name="Legend.Item"]'),
@@ -231,7 +233,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
 
     for (const [index, label] of ['label 1', 'label 2', 'label 3', 'label 4', 'label 5'].entries()) {
       await test.step(`Verify click on ${label}`, async () => {
-        const box = await locators.bubbleGroup(page, label).locator('circle').boundingBox();
+        const box = await locators.bubbleGroupCircle(page, label).boundingBox();
         expect(box).not.toBeNull();
         await page.mouse.click(box!.x + box!.width / 2, box!.y + box!.height / 2);
         await expect(clicked).toHaveText(`onClickBubble index: ${index}, data[index].label: ${label}`);
@@ -251,7 +253,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     });
 
     await test.step('Verify both tick pills show 0 on hover', async () => {
-      const box = await locators.bubbleGroup(page, 'zero').locator('circle').boundingBox();
+      const box = await locators.bubbleGroupCircle(page, 'zero').boundingBox();
       expect(box).not.toBeNull();
       await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
 
@@ -441,7 +443,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     });
 
     await test.step('Verify the hovered tick pills use the same format', async () => {
-      const box = await locators.bubbleGroup(page, 'label 1').locator('circle').boundingBox();
+      const box = await locators.bubbleGroupCircle(page, 'label 1').boundingBox();
       await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
       await expect(page.locator('[data-ui-name="Axis"][class*="_SXAxis"] [data-ui-name="Text"]')).toHaveText('2 px');
       await expect(page.locator('[data-ui-name="Axis"][class*="_SYAxis"] [data-ui-name="Text"]')).toHaveText('$3');
@@ -461,8 +463,8 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     });
 
     await test.step('Verify only the mapped bubble gets the color', async () => {
-      await expect(locators.bubbleGroup(page, 'label 2').locator('circle')).toHaveCSS('stroke', 'rgb(255, 0, 0)');
-      await expect(locators.bubbleGroup(page, 'label 1').locator('circle')).not.toHaveCSS('stroke', 'rgb(255, 0, 0)');
+      await expect(locators.bubbleGroupCircle(page, 'label 2')).toHaveCSS('stroke', 'rgb(255, 0, 0)');
+      await expect(locators.bubbleGroupCircle(page, 'label 1')).not.toHaveCSS('stroke', 'rgb(255, 0, 0)');
     });
   });
 });

@@ -3,7 +3,7 @@ import type { BarChartProps } from '@semcore/ui/d3-chart';
 import { Chart, DATA_TYPE, FORECAST, GOOD, BAD, HIGHLIGHT_DOT, POTENTIAL, INSIGHTFUL } from '@semcore/ui/d3-chart';
 import React from 'react';
 
-import { getChartProps, getPropsToChart } from '../stories_props_helper';
+import { type FixedContainerProps, getChartProps, getPropsToChart } from '../stories_props_helper';
 
 export const categories = ['Category 0', 'Category 1', 'Category 2', 'Category 3', 'Category 4'];
 
@@ -53,9 +53,9 @@ export const applyDataKnobs = (
 const getData = (highlightDots: HighlightDots, dataType: DataTypeKnob, secondSeries = false) =>
   applyDataKnobs(plainData, highlightDots, dataType, secondSeries);
 
-const Demo = (props: BarChartProps) => {
+const Demo = (props: BarChartProps & FixedContainerProps) => {
   const {
-    plotWidth, plotHeight,
+    plotWidth, plotHeight, withFixedContainer,
     highlightDots = 'mixed',
     dataType = 'both',
     secondSeries,
@@ -114,7 +114,7 @@ const Demo = (props: BarChartProps) => {
       resize='both'
       w={plotWidth}
       h={plotHeight}
-      overflow='auto'
+      overflow={withFixedContainer ? undefined : 'auto'}
       px={5}
     >
       <Chart.Bar
