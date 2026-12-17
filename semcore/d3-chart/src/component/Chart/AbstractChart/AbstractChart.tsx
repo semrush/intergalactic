@@ -103,6 +103,8 @@ export abstract class AbstractChart<
     if (this.chartRef.current) {
       this.observer?.observe(this.chartRef.current);
     }
+
+    this.handleResize([]);
   }
 
   public componentDidUpdate(prevProps: Props) {
