@@ -6,7 +6,7 @@ import React from 'react';
 import styles from './card.shadow.css';
 import type { NSLimitsTierCards } from './Cards.type';
 
-function Item(props: Intergalactic.InternalTypings.InferComponentProps<NSLimitsTierCards.Item.Component>) {
+function Item(props: Intergalactic.InternalTypings.InferComponentProps<NSLimitsTierCards.Item.Component>, ref: React.Ref<any>) {
   const { description, changes, count } = props;
   const SItem = Root;
 
