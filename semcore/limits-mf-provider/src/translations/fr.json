@@ -1,7 +1,7 @@
 {
   "cancelAnytime": "Résiliation possible à tout moment",
   "cancelAnytimeDetails": "Détails de l’annulation",
-  "seamlessPurchaseNotice.title": "Frais pour aujourd’hui : {price} (TVA comprise)",
+  "seamlessPurchaseNotice.title": "Frais pour aujourd’hui\u00A0: {price} (TVA comprise)",
   "seamlessPurchaseNotice.description": "En cliquant sur le bouton, vous acceptez d’ajouter {name} à votre forfait pour {price}.",
   "seamlessPurchaseNotice.showDetails:aria-labels": "Calcul du montant facturé aujourd’hui",
   "seamlessPurchaseNotice.descriptionDetails": "Le coût est calculé en fonction de la période comprise entre la date actuelle et la date de votre prochaine facturation.",
