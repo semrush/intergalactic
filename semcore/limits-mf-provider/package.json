@@ -18,6 +18,9 @@
     "url": "https://github.com/semrush/intergalactic.git",
     "directory": "semcore/limits-mf-provider"
   },
+  "devDependencies": {
+    "@formatjs/icu-messageformat-parser": "3.5.11"
+  },
   "dependencies": {
     "@formatjs/intl": "4.1.13"
   }

@@ -1478,6 +1478,10 @@ importers:
       '@formatjs/intl':
         specifier: 4.1.13
         version: 4.1.13
+    devDependencies:
+      '@formatjs/icu-messageformat-parser':
+        specifier: 3.5.11
+        version: 3.5.11
 
   semcore/link:
     dependencies:
