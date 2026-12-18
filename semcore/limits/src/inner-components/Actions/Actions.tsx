@@ -29,7 +29,7 @@ class ActionsRoot extends Component<
     const SContainer = Root;
     const limitsProvider = this.context;
     const { styles, primaryCta, secondaryCta, size, withSeamlessPurchase } = this.asProps;
-    const isDisabledPrimary = withSeamlessPurchase && limitsProvider === undefined;
+    const isDisabledPrimary = primaryCta?.disabled || withSeamlessPurchase && limitsProvider === undefined;
 
     return sstyled(styles)(
       <SContainer render={Flex}>
