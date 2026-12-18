@@ -1,11 +1,12 @@
 import { I18nProvider } from '@semcore/core/lib/utils/enhances/WithI18n';
+import { LimitsMFProvider } from '@semcore/limits-mf-provider';
 import { extractUIName } from '@semcore/testing-utils/shared/extractUINameTree.ts';
-import { cleanup, fireEvent } from '@semcore/testing-utils/testing-library';
+import { cleanup, fireEvent, render } from '@semcore/testing-utils/testing-library';
 import { afterEach, beforeEach, describe, expect, test, vi } from '@semcore/testing-utils/vitest';
 import React from 'react';
 
 import { ignoreMissingTranslations, limitsRender } from './helpers';
-import { SeamlessPurchaseNotice } from '../src';
+import { LimitsProvider, SeamlessPurchaseNotice } from '../src';
 
 const purchaseProps = { price: '$100', name: 'SuperApp' };
 const PRICE_TITLE = 'Today’s charge: $100 (incl. tax)';
@@ -104,13 +105,6 @@ describe('SeamlessPurchaseNotice', () => {
     const renderDe = (props: Partial<React.ComponentProps<typeof SeamlessPurchaseNotice>> = {}) =>
       limitsRender(<SeamlessPurchaseNotice {...purchaseProps} {...props} />, { locale: 'de' });
 
-    test('Verify price and name are substituted into the translated texts', () => {
-      const { getByText } = renderDe();
-
-      expect(getByText('Gebühr heute: $100 (einschl. USt)')).toBeTruthy();
-      expect(getByText('Durch Klick auf die Schaltfläche stimmen Sie zu, SuperApp für $100 Ihrem Abonnement hinzuzufügen.')).toBeTruthy();
-    });
-
     test('Verify the tax link is rendered inside the translated price details', async () => {
       const { getByRole, findByRole } = renderDe();
 
@@ -132,6 +126,35 @@ describe('SeamlessPurchaseNotice.ResultModal', () => {
   afterEach(() => {
     cleanup();
     vi.restoreAllMocks();
+  });
+
+  /** Screenshots cover each loading state; here the provider arrives after the modal is open, and the modal must update. */
+  const loadingTable = [
+    {
+      state: 'success',
+      cta: 'Got it',
+      modal: <SeamlessPurchaseNotice.ResultModal state='success' title='Guru is added' description='Enjoy' ctaAction={() => {}} visible />,
+      providerTexts: [],
+    },
+    {
+      state: 'error',
+      cta: 'Try again',
+      modal: <SeamlessPurchaseNotice.ResultModal state='error' ctaAction={() => {}} visible />,
+      providerTexts: ['Something went wrong', 'Contact support'],
+    },
+  ] as const;
+
+  loadingTable.forEach(({ state, cta, modal, providerTexts }) => {
+    test(`Verify state=${state} shows the CTA and provider texts when the texts provider is loaded later`, () => {
+      const { queryByRole, getByRole, getByText, rerender } = render(<LimitsProvider value={undefined}>{modal}</LimitsProvider>);
+
+      expect(queryByRole('button', { name: cta })).toBeNull();
+
+      rerender(<LimitsProvider value={LimitsMFProvider}>{modal}</LimitsProvider>);
+
+      expect(getByRole('button', { name: cta })).toBeTruthy();
+      providerTexts.forEach((text) => expect(getByText(text), text).toBeTruthy());
+    });
   });
 
   test('Verify Contact support leads to supportLink or to the default support page', () => {

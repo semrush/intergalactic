@@ -3,7 +3,7 @@ import { cleanup, fireEvent } from '@semcore/testing-utils/testing-library';
 import { afterEach, beforeEach, describe, expect, test, vi } from '@semcore/testing-utils/vitest';
 import React from 'react';
 
-import { expectOnlyDisabledCtaIsBlocked, getRegion, ignoreMissingTranslations, noticeProps, limitsRender } from './helpers';
+import { expectPrimaryCtaWaitsForPurchaseTexts, getRegion, ignoreMissingTranslations, noticeProps, limitsRender } from './helpers';
 import { LimitsDemoReportNotice } from '../src';
 
 describe('LimitsDemoReportNotice', () => {
@@ -13,8 +13,8 @@ describe('LimitsDemoReportNotice', () => {
     vi.restoreAllMocks();
   });
 
-  test('Verify only the CTA with disabled is disabled and does not call its action', () => {
-    expectOnlyDisabledCtaIsBlocked((primaryCta, secondaryCta) => limitsRender(<LimitsDemoReportNotice {...noticeProps} primaryCta={primaryCta} secondaryCta={secondaryCta} />));
+  test('Verify the primary CTA waits for the seamless purchase texts', () => {
+    expectPrimaryCtaWaitsForPurchaseTexts((primaryCta, purchase) => <LimitsDemoReportNotice {...noticeProps} primaryCta={primaryCta} seamlessPurchase={purchase} />);
   });
 
   test('Verify data-ui-name', () => {

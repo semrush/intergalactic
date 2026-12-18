@@ -85,3 +85,40 @@ export const expectOnlyDisabledCtaIsBlocked = (
     unmount();
   }
 };
+
+const seamlessPurchase = { price: '$99', name: 'Guru' };
+
+/**
+ * With the seamless purchase notice, the primary CTA stays disabled until the texts provider is loaded,
+ * so the charge is never hidden behind a skeleton. `disabled` of the CTA itself is kept in both directions.
+ */
+export const expectPrimaryCtaWaitsForPurchaseTexts = (
+  renderUi: (primaryCta: ActionCta, purchase?: typeof seamlessPurchase) => React.ReactElement,
+) => {
+  const action = vi.fn();
+  const primaryCta = { text: 'Primary', action };
+  const ui = (provider: typeof LimitsMFProvider | undefined, cta: ActionCta, withPurchase = true) => (
+    <LimitsProvider value={provider}>{renderUi(cta, withPurchase ? seamlessPurchase : undefined)}</LimitsProvider>
+  );
+  const { getByRole, rerender, unmount } = render(ui(undefined, primaryCta));
+  const primary = () => getByRole('button', { name: 'Primary' });
+
+  expect(primary(), 'texts are not loaded').toHaveProperty('disabled', true);
+  fireEvent.click(primary());
+  expect(action, 'texts are not loaded').not.toHaveBeenCalled();
+
+  rerender(ui(LimitsMFProvider, primaryCta));
+  expect(primary(), 'texts are loaded').toHaveProperty('disabled', false);
+  fireEvent.click(primary());
+  expect(action, 'texts are loaded').toHaveBeenCalledTimes(1);
+
+  rerender(ui(undefined, primaryCta, false));
+  expect(primary(), 'no seamless purchase').toHaveProperty('disabled', false);
+
+  rerender(ui(undefined, { ...primaryCta, disabled: false }));
+  expect(primary(), 'disabled: false, texts are not loaded').toHaveProperty('disabled', true);
+
+  rerender(ui(LimitsMFProvider, { ...primaryCta, disabled: true }));
+  expect(primary(), 'disabled: true, texts are loaded').toHaveProperty('disabled', true);
+  unmount();
+};

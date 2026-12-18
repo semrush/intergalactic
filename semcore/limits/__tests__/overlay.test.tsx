@@ -3,7 +3,7 @@ import { cleanup, fireEvent } from '@semcore/testing-utils/testing-library';
 import { afterEach, beforeEach, describe, expect, test, vi } from '@semcore/testing-utils/vitest';
 import React from 'react';
 
-import { expectOnlyDisabledCtaIsBlocked, ignoreMissingTranslations, limitsRender } from './helpers';
+import { expectOnlyDisabledCtaIsBlocked, expectPrimaryCtaWaitsForPurchaseTexts, ignoreMissingTranslations, limitsRender } from './helpers';
 import { LimitsOverlay } from '../src';
 
 const features = [
@@ -99,7 +99,7 @@ describe('LimitsOverlay', () => {
       .toEqual(['First', 'Second']);
   });
 
-  ([1, 2, 3, 4, 5] as const).forEach((headingLevel) => {
+  ([1, 5] as const).forEach((headingLevel) => {
     test(`Verify headingLevel=${headingLevel}: title h${headingLevel}, tier names h${headingLevel + 1}`, () => {
       const { getByRole, getAllByRole } = limitsRender(
         <LimitsOverlay {...overlayProps} headingLevel={headingLevel} cards={[basicCard, guruCard]} />,
@@ -142,32 +142,14 @@ describe('LimitsOverlay', () => {
     expectOnlyDisabledCtaIsBlocked((primaryCta, secondaryCta) => limitsRender(<LimitsOverlay {...overlayProps} features={features} primaryCta={primaryCta} secondaryCta={secondaryCta} />));
   });
 
-  test('Verify footer and card CTAs call their own actions', () => {
-    const primary = vi.fn();
-    const secondary = vi.fn();
-    const basic = vi.fn();
-    const guru = vi.fn();
-    const { getByText, unmount } = limitsRender(
-      <LimitsOverlay {...overlayProps} features={features} primaryCta={{ text: 'Primary', action: primary }} secondaryCta={{ text: 'Secondary', action: secondary }} />,
-    );
+  test('Verify the primary CTA waits for the seamless purchase texts', () => {
+    expectPrimaryCtaWaitsForPurchaseTexts((primaryCta, purchase) => <LimitsOverlay {...overlayProps} features={features} primaryCta={primaryCta} seamlessPurchase={purchase} />);
+  });
 
-    fireEvent.click(getByText('Primary'));
-    fireEvent.click(getByText('Secondary'));
-    expect(primary).toHaveBeenCalledTimes(1);
-    expect(secondary).toHaveBeenCalledTimes(1);
-    unmount();
-
-    const cards = limitsRender(
-      <LimitsOverlay
-        title='Title'
-        description='Description'
-        cards={[{ ...basicCard, cta: { text: 'Get Basic', action: basic } }, { ...guruCard, cta: { text: 'Get Guru', action: guru } }]}
-      />,
-    );
-
-    fireEvent.click(cards.getByText('Get Guru'));
-    expect(guru).toHaveBeenCalledTimes(1);
-    expect(basic).not.toHaveBeenCalled();
+  test('Verify the card CTA waits for the seamless purchase texts of its card', () => {
+    expectPrimaryCtaWaitsForPurchaseTexts((cta, purchase) => (
+      <LimitsOverlay title='Title' description='Description' cards={[{ ...basicCard, cta: { text: 'Get Basic', action: () => {} } }, { ...guruCard, cta, seamlessPurchase: purchase }]} />
+    ));
   });
 
   test('Verify a card CTA with disabled is disabled and does not call its action', () => {

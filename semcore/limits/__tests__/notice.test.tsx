@@ -3,7 +3,7 @@ import { cleanup, fireEvent } from '@semcore/testing-utils/testing-library';
 import { afterEach, beforeEach, describe, expect, test, vi } from '@semcore/testing-utils/vitest';
 import React from 'react';
 
-import { expectOnlyDisabledCtaIsBlocked, getCounter, getMeter, getRegion, ignoreMissingTranslations, noticeProps, limitsRender } from './helpers';
+import { expectOnlyDisabledCtaIsBlocked, expectPrimaryCtaWaitsForPurchaseTexts, getCounter, getMeter, getRegion, ignoreMissingTranslations, noticeProps, limitsRender } from './helpers';
 import { LimitsNotice } from '../src';
 
 describe('LimitsNotice', () => {
@@ -76,6 +76,10 @@ describe('LimitsNotice', () => {
 
   test('Verify only the CTA with disabled is disabled and does not call its action', () => {
     expectOnlyDisabledCtaIsBlocked((primaryCta, secondaryCta) => limitsRender(<LimitsNotice {...noticeProps} primaryCta={primaryCta} secondaryCta={secondaryCta} />));
+  });
+
+  test('Verify the primary CTA waits for the seamless purchase texts', () => {
+    expectPrimaryCtaWaitsForPurchaseTexts((primaryCta, purchase) => <LimitsNotice {...noticeProps} primaryCta={primaryCta} seamlessPurchase={purchase} />);
   });
 
   test('Verify close button is rendered only when closable and calls onClose', () => {

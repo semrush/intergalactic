@@ -1482,6 +1482,9 @@ importers:
       '@formatjs/icu-messageformat-parser':
         specifier: 3.5.11
         version: 3.5.11
+      '@semcore/testing-utils':
+        specifier: workspace:*
+        version: link:../../tools/testing-utils
 
   semcore/link:
     dependencies:

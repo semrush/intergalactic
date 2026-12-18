@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from '@semcore/test
 import React from 'react';
 
 import { LimitsDropdownContent } from '../src';
-import { expectOnlyDisabledCtaIsBlocked, ignoreMissingTranslations, limitsRender } from './helpers';
+import { expectPrimaryCtaWaitsForPurchaseTexts, ignoreMissingTranslations, limitsRender } from './helpers';
 
 const contentProps = {
   title: 'Title',
@@ -55,8 +55,8 @@ describe('LimitsDropdownContent', () => {
     expect(root).toHaveAttribute('data-testid', 'dropdown-content');
   });
 
-  test('Verify only the CTA with disabled is disabled and does not call its action', () => {
-    expectOnlyDisabledCtaIsBlocked((primaryCta, secondaryCta) => limitsRender(<LimitsDropdownContent {...contentProps} primaryCta={primaryCta} secondaryCta={secondaryCta} />));
+  test('Verify the primary CTA waits for the seamless purchase texts', () => {
+    expectPrimaryCtaWaitsForPurchaseTexts((primaryCta, purchase) => <LimitsDropdownContent {...contentProps} primaryCta={primaryCta} seamlessPurchase={purchase} />);
   });
 
   test('Verify title prop does not become a native tooltip on the root', () => {

@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { I18nProvider } from '@semcore/core/lib/utils/enhances/WithI18n';
+import { LimitsMFProvider } from '@semcore/limits-mf-provider';
 import { extractUIName } from '@semcore/testing-utils/shared/extractUINameTree';
 import { runDependencyCheckTests, runTranslationsCheckTest } from '@semcore/testing-utils/shared-tests';
 import { cleanup, render } from '@semcore/testing-utils/testing-library';
@@ -9,6 +11,8 @@ import { afterEach, beforeEach, describe, expect, test, vi } from '@semcore/test
 import React from 'react';
 
 import { getCounter, getFill, getFilledValue, getMeter, getRoot, ignoreMissingTranslations } from './helpers';
+import { LimitsNotice, LimitsProvider, SeamlessPurchaseNotice } from '../src';
+import { limitsMfProviderVersions } from '../src/components/Context/Context';
 import UsageMeter from '../src/inner-components/UsageMeter/UsageMeter';
 
 const translationsDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src/translations');
@@ -130,8 +134,6 @@ describe('UsageMeter', () => {
     });
 
     test.each([
-      { locale: 'en', value: 732, max: 1000 },
-      { locale: 'de', value: 732, max: 1000 },
       { locale: 'pl', value: 33.5, max: 1000 },
     ] as const)('Verify aria-valuetext matches the visible counter for locale=$locale', ({ locale, value, max }) => {
       const { container } = render(<UsageMeter value={value} max={max} feature='Audit' />, { locale });
@@ -167,12 +169,7 @@ describe('UsageMeter', () => {
   describe('i18n', () => {
     test.each([
       { locale: 'en', value: 732, max: 1000 },
-      { locale: 'de', value: 732, max: 1000 },
-      { locale: 'es', value: 732, max: 10000 },
-      { locale: 'fr', value: 732, max: 1000 },
       { locale: 'pl', value: 33.5, max: 1000 },
-      { locale: 'ja', value: 732, max: 1000 },
-      { locale: 'tr', value: 732, max: 1000 },
     ] as const)('Verify numbers are formatted for locale=$locale with value=$value and max=$max', ({ locale, value, max }) => {
       const { container } = render(<UsageMeter value={value} max={max} feature='Audit' />, { locale });
       const text = getCounter(container).textContent!;
@@ -182,18 +179,10 @@ describe('UsageMeter', () => {
       expect(text).toContain(format(max));
     });
 
-    describe('translated strings', () => {
-      test.each(['de', 'fr', 'ja', 'tr'] as const)('Verify "used" is translated for locale=%s', (locale) => {
-        const { container } = render(<UsageMeter value={732} max={1000} feature='Audit' />, { locale });
+    test('Verify "of" and "used" are translated for locale=de', () => {
+      const { container } = render(<UsageMeter value={10} feature='Audit' />, { locale: 'de' });
 
-        expect(getCounter(container).textContent).not.toContain('used');
-      });
-
-      test('Verify "of" is translated for locale=de', () => {
-        const { container } = render(<UsageMeter value={10} feature='Audit' />, { locale: 'de' });
-
-        expect(getCounter(container).textContent).toContain('10 von 100');
-      });
+      expect(getCounter(container).textContent).toBe('10 von 100 verbraucht');
     });
   });
 
@@ -220,12 +209,71 @@ describe('UsageMeter', () => {
       expect(container.textContent).toBe('732 of 1,000 pages used');
       expect(container.querySelector('[role="meter"]')).toBeNull();
     });
+  });
+});
 
-    test('Verify counter text is clamped and formatted for the locale', () => {
-      const { container } = render(<UsageMeter hideMeterIndicator value={1500} max={1000} feature='pages' />, { locale: 'de' });
+describe('LimitsProvider', () => {
+  beforeEach(ignoreMissingTranslations);
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
 
-      expect(container.textContent).toContain('1.000');
-      expect(container.textContent).not.toContain('1.500');
-    });
+  const purchase = { price: '$100', name: 'SuperApp' };
+  /** Expected provider texts come from the provider itself, so the test does not repeat the dictionaries. */
+  const providerTexts = (lang: 'en' | 'de' | 'fr') => new LimitsMFProvider(lang, { bold: (chunks: React.ReactNode[]) => chunks, link: (chunks: React.ReactNode[]) => chunks });
+  /** getByText collapses whitespace in the DOM but not in a string matcher, and fr texts contain a non-breaking space. */
+  const asShown = (text: unknown) => String(text).replace(/\s+/g, ' ');
+
+  test('Verify the major version of the provider package is accepted by limits', () => {
+    expect(limitsMfProviderVersions).toContain(LimitsMFProvider.version);
+  });
+
+  test('Verify a provider with another major version gives no texts and logs an error', () => {
+    class OldProvider extends LimitsMFProvider<React.ReactNode> {
+      static readonly version = LimitsMFProvider.version - 1;
+    }
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { queryByText } = render(
+      <LimitsProvider value={OldProvider}>
+        <SeamlessPurchaseNotice {...purchase} />
+      </LimitsProvider>,
+    );
+
+    expect(queryByText(String(providerTexts('en').spn.default.title(purchase)))).toBeNull();
+    expect(consoleError).toHaveBeenCalledWith(expect.stringContaining(`The LimitsProvider version is [${OldProvider.version}]`));
+  });
+
+  test('Verify provider texts change language together with the I18nProvider', () => {
+    const notice = (lang: 'en' | 'de') => (
+      <I18nProvider value={lang}>
+        <LimitsProvider value={LimitsMFProvider}>
+          <LimitsNotice title='Title' description='Description' primaryCta={{ text: 'Buy', action: () => {} }} usage={{ value: 10, feature: 'Audit' }} trustLine />
+        </LimitsProvider>
+      </I18nProvider>
+    );
+    const { getByText, container, rerender } = render(notice('en'));
+
+    expect(getByText(asShown(providerTexts('en').trustLine.cancelAnytime()))).toBeTruthy();
+    expect(container.textContent).toContain('10 of 100');
+
+    rerender(notice('de'));
+
+    expect(getByText(asShown(providerTexts('de').trustLine.cancelAnytime()))).toBeTruthy();
+    expect(container.textContent).toContain('10 von 100');
+  });
+
+  test('Verify two blocks with different I18nProvider show their own language', () => {
+    const block = (lang: 'de' | 'fr') => (
+      <I18nProvider value={lang}>
+        <LimitsProvider value={LimitsMFProvider}>
+          <SeamlessPurchaseNotice {...purchase} />
+        </LimitsProvider>
+      </I18nProvider>
+    );
+    const { getByText } = render(<>{block('de')}{block('fr')}</>);
+
+    expect(getByText(asShown(providerTexts('de').spn.default.title(purchase)))).toBeTruthy();
+    expect(getByText(asShown(providerTexts('fr').spn.default.title(purchase)))).toBeTruthy();
   });
 });

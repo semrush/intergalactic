@@ -223,7 +223,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     await expect(locators.modal(page)).toBeHidden();
   });
 
-  test('Verify Try again keeps the error modal open and Contact support leads to supportLink', {
+  test('Verify Try again keeps the error modal open', {
     tag: [TAG.PRIORITY_HIGH, TAG.MOUSE, ...MODAL_TAGS, '@link'],
   }, async ({ page }) => {
     await openModal(page, { state: 'error' });
@@ -235,7 +235,6 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     await locators.modalButton(page, 'Try again').click();
     await expect.poll(() => logs).toEqual(['try again']);
     await expect(locators.modal(page)).toBeVisible();
-    await expect(locators.modalButton(page, 'Contact support')).toHaveAttribute('href', modalProps.supportLink);
   });
 
   test('Verify modal is named by its level 2 heading, the illustration is hidden and Close is named', {

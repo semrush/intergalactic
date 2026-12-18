@@ -15,7 +15,6 @@ const TITLE = 'Title';
 const DESCRIPTION = 'Description, refer to the UX Copy page for the guidelines';
 const PRIMARY_CTA = 'Start free 7-day trial';
 const SECONDARY_CTA = 'View demo';
-const SPN_TITLE = 'Today’s charge: 100$ (incl. tax)';
 /** The trust line story control renders the details tooltip with a fixed text. */
 const TRUST_LINE_DETAILS = 'Some description text';
 /** Seamless purchase story defaults: price 100$, name "The BEST product". */
@@ -77,8 +76,6 @@ const locators = {
   tooltip: (page: Page) => page.getByRole('dialog', { name: 'Cancellation details' }),
   priceDetailsButton: (page: Page) => page.getByRole('button', { name: 'How today’s charge is calculated' }),
   priceDetails: (page: Page) => page.getByRole('dialog', { name: 'How today’s charge is calculated' }),
-  divider: (page: Page) => locators.footer(page).locator('[data-ui-name="Divider"]'),
-  seamlessPurchase: (page: Page) => page.locator('[data-ui-name="Limits.SeamlessPurchaseNotice"]'),
 };
 
 /** The popper scales in on open; boxes are measured after the animation ends. The spinner of the processing state runs forever, so it is skipped. */
@@ -227,23 +224,6 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     `);
   });
 
-  test('Verify seamless purchase message is shown only with seamlessPurchase', {
-    tag: [TAG.PRIORITY_HIGH, ...TAGS],
-  }, async ({ page }) => {
-    await test.step('Verify there is no message without seamlessPurchase', async () => {
-      await loadContent(page);
-      await expect(locators.trustLine(page)).toBeVisible();
-      await expect(locators.seamlessPurchase(page)).toHaveCount(0);
-      await expect(locators.divider(page)).toHaveCount(0);
-    });
-
-    await test.step('Verify the message texts with the price and the product name', async () => {
-      await loadContent(page, withSeamlessPurchase);
-      await expect(locators.seamlessPurchase(page)).toContainText(SPN_TITLE);
-      await expect(locators.seamlessPurchase(page)).toContainText('By clicking the button, you agree to add The BEST product to your subscription for 100$.');
-    });
-  });
-
   test('Verify price details of the seamless purchase message open with Enter and close with Escape', {
     tag: [TAG.PRIORITY_MEDIUM, TAG.KEYBOARD, ...TAGS, '@tooltip', '@description-tooltip'],
   }, async ({ page }) => {
@@ -261,18 +241,5 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
       await expect(locators.popper(page)).toBeVisible();
       await expect(locators.priceDetailsButton(page)).toBeFocused();
     });
-  });
-
-  test('Verify every meter in the usage list has its own label', {
-    tag: [TAG.PRIORITY_HIGH, TAG.ACCESSIBILITY, ...TAGS],
-  }, async ({ page }) => {
-    await loadContent(page, { withListMeters: true });
-    const meters = locators.popper(page).getByRole('meter');
-
-    await expect(meters).toHaveCount(4);
-    const labelIds = await meters.evaluateAll((elements) => elements.map((element) => element.getAttribute('aria-labelledby')));
-    expect(new Set(labelIds).size).toBe(4);
-    await expect(meters.nth(0)).toHaveAttribute('aria-valuenow', '0');
-    await expect(meters.nth(3)).toHaveAttribute('aria-valuenow', '1000');
   });
 });

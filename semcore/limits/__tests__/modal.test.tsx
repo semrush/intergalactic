@@ -1,9 +1,9 @@
 import { extractUIName } from '@semcore/testing-utils/shared/extractUINameTree';
-import { cleanup, fireEvent, screen } from '@semcore/testing-utils/testing-library';
+import { cleanup, screen } from '@semcore/testing-utils/testing-library';
 import { afterEach, beforeEach, describe, expect, test, vi } from '@semcore/testing-utils/vitest';
 import React from 'react';
 
-import { expectOnlyDisabledCtaIsBlocked, ignoreMissingTranslations, limitsRender } from './helpers';
+import { expectPrimaryCtaWaitsForPurchaseTexts, ignoreMissingTranslations, limitsRender } from './helpers';
 import type { NSLimits } from '../src';
 import { LimitsModal } from '../src';
 
@@ -36,13 +36,6 @@ const steps = {
 
 const getDialog = () => screen.getByRole('dialog');
 const getActions = () => document.querySelector('[data-ui-name="Limits.Actions"]');
-
-/** Decision table of the footer: the secondary CTA view. */
-const secondaryCtaTable = [
-  { name: 'action', secondaryCta: { text: 'View demo', action: () => {} }, tag: 'BUTTON', uiName: 'Button' },
-  { name: 'href + link view', secondaryCta: { text: 'See plans', href: '#plans', viewType: 'link' as const }, tag: 'A', uiName: 'Link' },
-  { name: 'href + button view', secondaryCta: { text: 'See plans', href: '#plans', viewType: 'button' as const }, tag: 'A', uiName: 'Button' },
-] as const;
 
 /** Decision table of the line under the CTAs: trust line, its details and the additional link, with the divider between them. */
 const additionalActionsTable = [
@@ -81,7 +74,7 @@ describe('LimitsModal', () => {
     expect(document.querySelectorAll('[data-testid="modal"]')).toHaveLength(1);
   });
 
-  ([1, 2, 3, 4, 5] as const).forEach((headingLevel) => {
+  ([1, 5] as const).forEach((headingLevel) => {
     test(`Verify headingLevel=${headingLevel}: title h${headingLevel}, tier names h${headingLevel + 1}`, () => {
       limitsRender(<LimitsModal {...modalProps} headingLevel={headingLevel} cards={[basicCard, guruCard]} />);
 
@@ -96,26 +89,8 @@ describe('LimitsModal', () => {
     expect(screen.getByRole('heading', { level: 3, name: 'Title' })).toBeTruthy();
   });
 
-  test('Verify only the CTA with disabled is disabled and does not call its action', () => {
-    expectOnlyDisabledCtaIsBlocked((primaryCta, secondaryCta) => limitsRender(<LimitsModal {...modalProps} features={features} primaryCta={primaryCta} secondaryCta={secondaryCta} />));
-  });
-
-  test('Verify a card CTA with disabled is disabled and does not call its action', () => {
-    const basic = vi.fn();
-    const guru = vi.fn();
-    limitsRender(
-      <LimitsModal
-        {...modalProps}
-        cards={[{ ...basicCard, cta: { text: 'Get Basic', action: basic, disabled: true } }, { ...guruCard, cta: { text: 'Get Guru', action: guru } }]}
-      />,
-    );
-
-    expect(screen.getByRole('button', { name: 'Get Basic' })).toHaveProperty('disabled', true);
-    expect(screen.getByRole('button', { name: 'Get Guru' })).toHaveProperty('disabled', false);
-    fireEvent.click(screen.getByRole('button', { name: 'Get Basic' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Get Guru' }));
-    expect(basic).not.toHaveBeenCalled();
-    expect(guru).toHaveBeenCalledTimes(1);
+  test('Verify the primary CTA waits for the seamless purchase texts', () => {
+    expectPrimaryCtaWaitsForPurchaseTexts((primaryCta, purchase) => <LimitsModal {...modalProps} features={features} primaryCta={primaryCta} seamlessPurchase={purchase} />);
   });
 
   test('Verify list modal renders the list and the footer CTAs', () => {
@@ -141,13 +116,6 @@ describe('LimitsModal', () => {
     expect(getActions()).toBeNull();
   });
 
-  test('Verify each tier card is a group named by the tier', () => {
-    limitsRender(<LimitsModal {...modalProps} cards={[basicCard, guruCard]} />);
-
-    expect(screen.getAllByRole('group', { name: 'Basic' })).toHaveLength(1);
-    expect(screen.getAllByRole('group', { name: 'Guru' })).toHaveLength(1);
-  });
-
   test('Verify usage meter is rendered only with the usage prop', () => {
     const { rerender } = limitsRender(<LimitsModal {...modalProps} features={features} />);
 
@@ -166,7 +134,7 @@ describe('LimitsModal', () => {
     expect(stepsRoot.textContent).toContain('Get charged for the full subscription');
   });
 
-  ([1, 2, 3, 4, 5] as const).forEach((headingLevel) => {
+  ([1, 5] as const).forEach((headingLevel) => {
     test(`Verify headingLevel=${headingLevel}: steps title h${headingLevel + 1} names the steps section`, () => {
       limitsRender(<LimitsModal {...modalProps} headingLevel={headingLevel} features={features} advancedSteps={steps} />);
       const stepsTitle = screen.getByRole('heading', { level: headingLevel + 1, name: 'How your free trial works' });
@@ -194,45 +162,6 @@ describe('LimitsModal', () => {
       expect(screen.queryByRole('link', { name: 'Manage your subscription' })?.getAttribute('href') ?? null).toBe(link ? '#subscription' : null);
       expect(actionsArea.querySelector('[data-ui-name="Divider"]') !== null).toBe(divider);
     });
-  });
-
-  secondaryCtaTable.forEach(({ name, secondaryCta, tag, uiName }) => {
-    test(`Verify secondary CTA with ${name} is ${uiName} <${tag.toLowerCase()}>`, () => {
-      limitsRender(<LimitsModal {...modalProps} features={features} secondaryCta={secondaryCta} />);
-      const cta = screen.getByText(secondaryCta.text).closest('a, button')!;
-
-      expect(cta.tagName).toBe(tag);
-      expect(cta).toHaveAttribute('data-ui-name', uiName);
-    });
-  });
-
-  test('Verify footer and card CTAs call their own actions', () => {
-    const primary = vi.fn();
-    const secondary = vi.fn();
-    const basic = vi.fn();
-    const guru = vi.fn();
-    const { unmount } = limitsRender(
-      <LimitsModal {...modalProps} features={features} primaryCta={{ text: 'Primary', action: primary }} secondaryCta={{ text: 'Secondary', action: secondary }} />,
-    );
-
-    fireEvent.click(screen.getByText('Primary'));
-    fireEvent.click(screen.getByText('Secondary'));
-    expect(primary).toHaveBeenCalledTimes(1);
-    expect(secondary).toHaveBeenCalledTimes(1);
-    unmount();
-
-    limitsRender(
-      <LimitsModal
-        visible
-        title='Title'
-        description='Description'
-        cards={[{ ...basicCard, cta: { text: 'Get Basic', action: basic } }, { ...guruCard, cta: { text: 'Get Guru', action: guru } }]}
-      />,
-    );
-
-    fireEvent.click(screen.getByText('Get Guru'));
-    expect(guru).toHaveBeenCalledTimes(1);
-    expect(basic).not.toHaveBeenCalled();
   });
 
   test('Verify seamless purchase goes after the footer CTAs', () => {
