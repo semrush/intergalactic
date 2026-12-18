@@ -88,7 +88,7 @@ declare namespace NSLimitsModal {
 
   type Props = NSModal.Props & {
     /**
-     * Title of the overlay
+     * Title of the modal window
      */
     title: React.ReactNode;
     /**
