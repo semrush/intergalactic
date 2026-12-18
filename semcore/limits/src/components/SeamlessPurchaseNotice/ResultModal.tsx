@@ -1,0 +1,129 @@
+import { Flex } from '@semcore/base-components';
+import Button from '@semcore/button';
+import { Component, createComponent, Root, sstyled, type Intergalactic } from '@semcore/core';
+import uniqueIDEnhancement from '@semcore/core/lib/utils/uniqueID';
+import ReloadM from '@semcore/icon/Reload/m';
+import CongratsIllustration from '@semcore/illustration/Congrats';
+import ErrorIllustration from '@semcore/illustration/PageError';
+import type { ILimitsMFProvider } from '@semcore/limits-mf-provider';
+import Link from '@semcore/link';
+import Modal from '@semcore/modal';
+import Skeleton from '@semcore/skeleton';
+import { Text } from '@semcore/typography';
+import React from 'react';
+
+import styles from './resultModal.shadow.css';
+import type { NSSeamlessPurchaseNoticeResultModal } from './ResultModal.type';
+import { Context } from '../Context/Context';
+
+class SeamlessPurchaseNoticeResultModalRoot extends Component<
+  Intergalactic.InternalTypings.InferComponentProps<NSSeamlessPurchaseNoticeResultModal.Component>,
+  typeof SeamlessPurchaseNoticeResultModalRoot.enhance,
+  {},
+  {},
+  {},
+  {},
+  ILimitsMFProvider | undefined
+> {
+  static displayName = 'Limits.SeamlessPurchaseNoticeResultModal';
+  static enhance = [uniqueIDEnhancement()] as const;
+  static style = styles;
+  static contextType = Context;
+
+  handleGotItClick = (event: React.MouseEvent) => {
+    this.asProps.onClose?.('onCloseClick', event);
+  };
+
+  renderSuccess() {
+    if (this.asProps.state === 'success') {
+      const { styles, ctaAction, title, description } = this.asProps;
+      const SContainer = Flex;
+      const STextBlock = Flex;
+      const STitle = Modal.Title;
+      const SDescription = Text;
+      const limitsProvider = this.context;
+
+      return sstyled(styles)(
+        <SContainer>
+          <CongratsIllustration w={130} h={130} primaryColor='illustration-violet' secondaryColor='gray-800' />
+          <STextBlock direction='column' alignItems='center' textAlign='center'>
+            <STitle use='primary' semibold>{title}</STitle>
+            <SDescription size={300}>{description}</SDescription>
+          </STextBlock>
+          {!limitsProvider
+            ? (
+                <Skeleton h={40}>
+                  <Skeleton.Text amount={2} />
+                </Skeleton>
+              )
+            : (
+                <Button use='primary' onClick={ctaAction ?? this.handleGotItClick} size='l'>
+                  {limitsProvider.spnResult.success.gotIt()}
+                </Button>
+              )}
+        </SContainer>,
+      );
+    }
+
+    return null;
+  }
+
+  renderError() {
+    if (this.asProps.state === 'error') {
+      const { styles, ctaAction, supportLink } = this.asProps;
+      const SContainer = Flex;
+      const STextBlock = Flex;
+      const STitle = Modal.Title;
+      const SDescription = Text;
+      const limitsProvider = this.context;
+
+      return sstyled(styles)(
+        <SContainer>
+          <ErrorIllustration w={200} h={200} primaryColor='illustration-orange' />
+          {!limitsProvider
+            ? (
+                <Skeleton h={120}>
+                  <Skeleton.Text amount={5} />
+                  <Skeleton.Text width='60%' y={100} />
+                </Skeleton>
+              )
+            : (
+                <>
+                  <STextBlock direction='column' alignItems='center'>
+                    <STitle use='primary' semibold>{limitsProvider.spnResult.error.title()}</STitle>
+                    <SDescription size={300} textAlign='center'>{limitsProvider.spnResult.error.description()}</SDescription>
+                  </STextBlock>
+                  <Flex direction='column' gap={3} alignItems='center'>
+                    <Button addonLeft={ReloadM} use='primary' onClick={ctaAction} size='l'>
+                      {limitsProvider.spnResult.error.tryAgain()}
+                    </Button>
+                    <Link href={supportLink ?? limitsProvider.getLink('support')}>{limitsProvider.spnResult.error.contactSupport()}</Link>
+                  </Flex>
+                </>
+              )}
+        </SContainer>,
+      );
+    }
+
+    return null;
+  }
+
+  render() {
+    const SModal = Root;
+
+    const { styles, state } = this.asProps;
+
+    return sstyled(styles)(
+      <SModal render={Modal} __excludeProps={['title']}>
+        {state === 'success' ? this.renderSuccess() : this.renderError()}
+      </SModal>,
+    );
+  }
+}
+
+const ResultModal = createComponent<
+  NSSeamlessPurchaseNoticeResultModal.Component,
+  typeof SeamlessPurchaseNoticeResultModalRoot
+>(SeamlessPurchaseNoticeResultModalRoot);
+
+export default ResultModal;

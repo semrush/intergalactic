@@ -12,6 +12,7 @@ const argv = mri<{
   modules: string;
   dir: string;
   coreUtils: string;
+  typesOnly: string;
 }>(process.argv.slice(2), {
   default: {
     source: 'ts',
@@ -72,7 +73,10 @@ if (process.platform === 'win32') process.exit(0);
 
 const source = argv.source.split(',');
 
-if (argv.modules) {
+if (argv.typesOnly) {
+  if (source.includes('jsx') || source.includes('js')) await runCommand('COPY_TYPES', 'types');
+  if (source.includes('tsx') || source.includes('ts')) await runCommand('TYPES', 'types');
+} else if (argv.modules) {
   const envName = MAP_BABEL_ENV[argv.modules];
   await runCommand(
     'BABEL',

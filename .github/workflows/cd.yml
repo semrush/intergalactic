@@ -581,6 +581,7 @@ jobs:
           pnpm --filter @semcore/theme build
           pnpm --filter @semcore/core build
           pnpm --filter @semcore/icon build
+          pnpm --filter @semcore/illustration build
 
           pnpm exec playwright test --pass-with-no-tests --config playwright.nvda.config.ts -- $components
         continue-on-error: true

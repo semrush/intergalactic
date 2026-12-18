@@ -1,0 +1,245 @@
+import { expect, test } from '@semcore/testing-utils/playwright';
+import type { Locator, Page } from '@semcore/testing-utils/playwright';
+import { loadPage } from '@semcore/testing-utils/shared/helpers';
+import { TAG } from '@semcore/testing-utils/shared/tags';
+
+const CONTENT = 'stories/components/limits/tests/examples/dropdown/dropdown-content.tsx';
+const SCREENSHOT_MARGIN = 8;
+const TAGS = ['@limits', '@base-components', '@flex-box', '@button', '@dropdown', '@link'];
+
+/** Width of Limit.Dropdown in Figma (Paywall - Limit system, node 2122:33006). */
+const FIGMA_WIDTH = 340;
+const LONG_TEXT = 'Analyze up to 500 keywords per report, export the results and compare your positions with competitors';
+
+const TITLE = 'Title';
+const DESCRIPTION = 'Description, refer to the UX Copy page for the guidelines';
+const PRIMARY_CTA = 'Start free 7-day trial';
+const SECONDARY_CTA = 'View demo';
+/** The trust line story control renders the details tooltip with a fixed text. */
+const TRUST_LINE_DETAILS = 'Some description text';
+/** Seamless purchase story defaults: price 100$, name "The BEST product". */
+const withSeamlessPurchase = { spn__show: true, actions_secondaryViewType: 'button' } as const;
+
+const contentProps = {
+  _title: TITLE,
+  _description: DESCRIPTION,
+  _locale: 'en',
+  _withLimitsProvider: true,
+  actions_secondaryViewType: 'link',
+  trustLine__show: true,
+  trustLine_description: true,
+  usage__show: true,
+  withListMeters: false,
+  usage_feature: '[Feature]',
+  usage_value: 100,
+  usage_max: 100,
+  usage_state: 'warning',
+  usageListCount: 4,
+  defaultVisible: true,
+};
+
+const trustLineProps = (trustLine: string) => ({
+  trustLine__show: trustLine !== 'none',
+  trustLine_description: trustLine === 'description',
+});
+
+/**
+ * Pairwise cover of usage (none / header meter / list) × secondaryCta (3) × trustLine (3).
+ * List rows also take each list length (1 / 2 / 4). Every meter has the bar.
+ */
+const pairwiseMatrix = [
+  { name: 'figma-mandatory', usage__show: false, actions_secondaryViewType: 'none', trustLine: 'none' },
+  { name: 'none-link-trust', usage__show: false, actions_secondaryViewType: 'link', trustLine: 'true' },
+  { name: 'none-link-details', usage__show: false, actions_secondaryViewType: 'link', trustLine: 'description' },
+  { name: 'none-button', usage__show: false, actions_secondaryViewType: 'button', trustLine: 'none' },
+  { name: 'header-bar-link', usage__show: true, actions_secondaryViewType: 'link', trustLine: 'none' },
+  { name: 'header-bar-details', usage__show: true, actions_secondaryViewType: 'none', trustLine: 'description' },
+  { name: 'header-bar-button-trust', usage__show: true, actions_secondaryViewType: 'button', trustLine: 'true' },
+  { name: 'figma-list-layout', withListMeters: true, usageListCount: 2, actions_secondaryViewType: 'none', trustLine: 'true' },
+  { name: 'list-4-bar-button-details', withListMeters: true, usageListCount: 4, actions_secondaryViewType: 'button', trustLine: 'description' },
+  { name: 'list-1-link', withListMeters: true, usageListCount: 1, actions_secondaryViewType: 'link', trustLine: 'none' },
+];
+
+const locators = {
+  trigger: (page: Page) => page.getByRole('button', { name: 'About' }),
+  popper: (page: Page) => page.getByRole('dialog', { name: 'About' }),
+  meterRoot: (page: Page, index?: number) => {
+    const base = page.getByRole('meter').locator('..');
+    return typeof index === 'number' ? base.nth(index) : base;
+  },
+  title: (page: Page) => page.getByText(TITLE, { exact: true }).first(),
+  primaryCta: (page: Page) => page.getByRole('button', { name: PRIMARY_CTA }),
+  actions: (page: Page) => locators.primaryCta(page).locator('..'),
+  footer: (page: Page) => locators.actions(page).locator('..'),
+  trustLine: (page: Page) => page.locator('[data-ui-name="Limits.TrustLine"]'),
+  infoButton: (page: Page) => page.getByRole('button', { name: 'Cancellation details' }),
+  tooltip: (page: Page) => page.getByRole('dialog', { name: 'Cancellation details' }),
+  priceDetailsButton: (page: Page) => page.getByRole('button', { name: 'How today’s charge is calculated' }),
+  priceDetails: (page: Page) => page.getByRole('dialog', { name: 'How today’s charge is calculated' }),
+};
+
+/** The popper scales in on open; boxes are measured after the animation ends. The spinner of the processing state runs forever, so it is skipped. */
+const waitForAnimations = (locator: Locator) =>
+  locator.evaluate((element) => Promise.all(element.getAnimations({ subtree: true })
+    .filter((animation) => animation.effect?.getTiming().iterations !== Infinity)
+    .map((animation) => animation.finished)));
+
+const getBox = async (locator: Locator) => {
+  const box = await locator.boundingBox();
+  expect(box).not.toBeNull();
+
+  return box!;
+};
+
+/** Snapshot of the popper with an 8px margin around it, so its border and shadow are visible. */
+const expectPopperScreenshot = async (page: Page, name: string) => {
+  await waitForAnimations(locators.popper(page));
+  const box = await getBox(locators.popper(page));
+  await expect(page).toHaveScreenshot(name, {
+    clip: { x: box.x - SCREENSHOT_MARGIN, y: box.y - SCREENSHOT_MARGIN, width: box.width + SCREENSHOT_MARGIN * 2, height: box.height + SCREENSHOT_MARGIN * 2 },
+  });
+};
+
+/** The story has no width control: the popper width of Figma (or a wider one) is set on the open popper. */
+const setPopperWidth = (page: Page, width: number) =>
+  locators.popper(page).evaluate((element, value) => {
+    (element as HTMLElement).style.width = `${value}px`;
+  }, width);
+
+/** Loads the story with the dropdown open and sets the popper to the Figma width, unless `width` is null. */
+const loadContent = async (page: Page, props: Record<string, unknown> = {}, width: number | null = FIGMA_WIDTH) => {
+  await loadPage(page, CONTENT, 'en', { ...contentProps, ...props });
+  if (width !== null) {
+    await setPopperWidth(page, width);
+  }
+};
+
+const right = (box: { x: number; width: number }) => box.x + box.width;
+
+/* =====================================================
+@visual
+Visual states, hover and focus styles, paddings, margins, and snapshots.
+===================================================== */
+test.describe(`${TAG.VISUAL}`, () => {
+  pairwiseMatrix.forEach(({ name, trustLine, ...props }) => {
+    test(`Verify dropdown content: ${name}`, {
+      tag: [TAG.PRIORITY_HIGH, ...TAGS],
+    }, async ({ page }) => {
+      await loadContent(page, { ...props, ...trustLineProps(trustLine) });
+      await expectPopperScreenshot(page, `${name}.png`);
+    });
+  });
+
+  [
+    { name: 'spn-default', props: {} },
+  ].forEach(({ name, props }) => {
+    test(`Verify dropdown content with seamless purchase message: ${name}`, {
+      tag: [TAG.PRIORITY_MEDIUM, ...TAGS],
+    }, async ({ page }) => {
+      await loadContent(page, { ...withSeamlessPurchase, ...props });
+      await expectPopperScreenshot(page, `${name}.png`);
+    });
+  });
+
+  test('Verify long texts wrap inside a 340px dropdown', {
+    tag: [TAG.PRIORITY_MEDIUM, ...TAGS],
+  }, async ({ page }) => {
+    const title = `${LONG_TEXT} title`;
+    const text = `${LONG_TEXT} description`;
+    await loadContent(page, {
+      _title: title,
+      _description: text,
+      usage_feature: 'Site Audit pages crawled per month across all projects',
+      actions_secondaryViewType: 'button',
+    });
+    const popper = await getBox(locators.popper(page));
+
+    expect(await locators.popper(page).evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
+    expect((await getBox(page.getByText(title))).height).toBeGreaterThan(20);
+    expect(right(await getBox(locators.meterRoot(page)))).toBeLessThanOrEqual(right(popper));
+    expect(right(await getBox(page.getByText(text)))).toBeLessThanOrEqual(right(popper));
+    expect(right(await getBox(locators.actions(page)))).toBeLessThanOrEqual(right(popper));
+  });
+});
+
+/* =====================================================
+@functional
+Keyboard and mouse interactions - no snapshots here.
+We verify states, visibility, and attributes.
+===================================================== */
+test.describe(`${TAG.FUNCTIONAL}`, () => {
+  test('Verify tab order in the dropdown, cancellation details and closing with Escape', {
+    tag: [TAG.PRIORITY_HIGH, TAG.KEYBOARD, ...TAGS, '@tooltip', '@description-tooltip'],
+  }, async ({ page }) => {
+    await loadContent(page, { defaultVisible: false }, null);
+
+    await test.step('Verify Enter on the trigger opens the dropdown', async () => {
+      await page.keyboard.press('Tab');
+      await expect(locators.trigger(page)).toBeFocused();
+      await page.keyboard.press('Enter');
+      await expect(locators.popper(page)).toBeVisible();
+    });
+
+    await test.step('Verify tab order: primary CTA, secondary CTA, cancellation details', async () => {
+      await page.keyboard.press('Tab');
+      await expect(locators.primaryCta(page)).toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(page.getByRole('link', { name: SECONDARY_CTA })).toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(locators.infoButton(page)).toBeFocused();
+    });
+
+    await test.step('Verify Enter opens cancellation details', async () => {
+      await page.keyboard.press('Enter');
+      await expect(locators.tooltip(page)).toBeVisible();
+      await expect(locators.tooltip(page)).toContainText(TRUST_LINE_DETAILS);
+    });
+
+    await test.step('Verify the first Escape closes only the cancellation details', async () => {
+      await page.keyboard.press('Escape');
+      await expect(locators.tooltip(page)).toBeHidden();
+      await expect(locators.popper(page)).toBeVisible();
+    });
+
+    await test.step('Verify the second Escape closes the dropdown and returns focus to the trigger', async () => {
+      await page.keyboard.press('Escape');
+      await expect(locators.popper(page)).toBeHidden();
+      await expect(locators.trigger(page)).toBeFocused();
+    });
+  });
+
+  test('Verify dropdown is a dialog labelled by the trigger, with the meter and controls', {
+    tag: [TAG.PRIORITY_HIGH, TAG.ACCESSIBILITY, ...TAGS],
+  }, async ({ page }) => {
+    await loadContent(page);
+
+    await expect(locators.popper(page)).toMatchAriaSnapshot(`
+      - dialog "About":
+        - meter "[Feature]"
+        - text: Title Description, refer to the UX Copy page for the guidelines
+        - button "Start free 7-day trial"
+        - link "View demo"
+        - text: Cancel anytime
+        - button "Cancellation details"
+    `);
+  });
+
+  test('Verify price details of the seamless purchase message open with Enter and close with Escape', {
+    tag: [TAG.PRIORITY_MEDIUM, TAG.KEYBOARD, ...TAGS, '@tooltip', '@description-tooltip'],
+  }, async ({ page }) => {
+    await test.step('Verify Enter opens the price details', async () => {
+      await loadContent(page, { ...withSeamlessPurchase, spn_hideDescriptionTooltip: false });
+      await locators.priceDetailsButton(page).focus();
+      await page.keyboard.press('Enter');
+      await expect(locators.priceDetails(page)).toBeVisible();
+      await expect(locators.priceDetails(page)).toContainText('The cost is based on the period between the current date and your next billing date.');
+    });
+
+    await test.step('Verify Escape closes only the price details and returns focus to its button', async () => {
+      await page.keyboard.press('Escape');
+      await expect(locators.priceDetails(page)).toBeHidden();
+      await expect(locators.popper(page)).toBeVisible();
+      await expect(locators.priceDetailsButton(page)).toBeFocused();
+    });
+  });
+});

@@ -1,0 +1,93 @@
+SWrap {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+
+SItem {
+  position: relative;
+  align-items: flex-start;
+}
+
+SLine {
+  width: 2px;
+  height: 20px;
+  background-color: var(--intergalactic-text-primary, oklch(0.23 0.009 245));
+  border-radius: var(--intergalactic-progress-bar-rounded, 6px);
+
+  &[animated] {
+    height: 0;
+    animation-name: animateLine;
+    animation-duration: 1s;
+    animation-fill-mode: forwards;
+    animation-delay: 0.5s;
+  }
+}
+
+SSpot {
+  margin-top: var(--intergalactic-spacing-1-5x, 6px);
+  position: relative;
+  width: 6px;
+  height: 6px;
+  background-color: var(--intergalactic-text-primary, oklch(0.23 0.009 245));
+  border-radius: 6px;
+
+  &[animated] {
+    width: 9px;
+    height: 9px;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: 50%;
+      animation-name: scaleSizeAndHide;
+      animation-duration: 1s;
+      animation-iteration-count: infinite;
+      animation-fill-mode: forwards;
+      animation-delay: 0.5s;
+      border-radius: 50%;
+      width: 9px;
+      height: 9px;
+      background-color: var(--intergalactic-text-secondary, oklch(0.182 0.045 244.8 / 0.593));
+    }
+  }
+
+  &[secondary] {
+    opacity: 0.1;
+  }
+}
+
+
+@keyframes animateLine {
+  from {
+    height: 0;
+  }
+  to {
+    height: 20px;
+  }
+}
+
+@keyframes scaleSizeAndHide {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2);
+  }
+}
+
+@media (prefers-reduced-motion) {
+  SLine[animated], SSpot[animated]::before {
+    animation: none;
+  }
+
+  SLine[animated] {
+    height: 20px;
+  }
+}
