@@ -1,12 +1,13 @@
-import path, { resolve as resolvePath } from 'path';
+import fs from 'node:fs/promises';
+import { resolve as resolvePath } from 'path';
 
 import ColorJSIO from 'colorjs.io';
 import esbuild from 'esbuild';
-import fs from 'fs-extra';
 import { Window } from 'happy-dom';
 import svgToJsx from 'svg-to-jsx';
 const Color = ColorJSIO as any;
 
+import packageJson from './package.json';
 const illustrations = await fs.readdir('svg');
 
 await Promise.all(
@@ -174,7 +175,7 @@ export default Illustration;
     try {
       await fs.access(resolvePath('lib', illustration));
     } catch {
-      await fs.mkdir(resolvePath('lib', illustration));
+      await fs.mkdir(resolvePath('lib', illustration), { recursive: true });
     }
 
     await fs.writeFile(resolvePath('lib', illustration, 'index.js'), cjs);
@@ -185,8 +186,7 @@ export default Illustration;
 
 async function patchExports(illustrations: string[]) {
   const rootDir = process.cwd();
-  const packageJsonPath = path.resolve(rootDir, 'package.json');
-  const packageJson = await fs.readJson(packageJsonPath);
+  const packageJsonPath = resolvePath(rootDir, 'package.json');
 
   const exports: Record<string, any> = {
     '.': {
@@ -206,9 +206,10 @@ async function patchExports(illustrations: string[]) {
     };
   });
 
+  // @ts-ignore
   packageJson.exports = exports;
 
-  await fs.writeJSON(packageJsonPath, packageJson, { spaces: 2 });
+  await fs.writeFile(packageJsonPath, JSON.stringify(packageJson, undefined, 2));
 
   // eslint-disable-next-line no-console
   console.log('Patched exports in package.json.');
