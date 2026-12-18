@@ -33,7 +33,7 @@ class ActionsRoot extends Component<
 
     return sstyled(styles)(
       <SContainer render={Flex}>
-        {primaryCta && (<Action disabled={isDisabledPrimary} {...primaryCta} use='primary' size={size} />)}
+        {primaryCta && (<Action {...primaryCta} use='primary' size={size} disabled={isDisabledPrimary} />)}
         {secondaryCta && (<Action {...secondaryCta} use='secondary' size={size} />)}
       </SContainer>,
     );
