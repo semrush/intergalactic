@@ -60,6 +60,7 @@ class NoticeBaseRoot extends Component<
     const titleId = `igc-${uid}-title`;
     const hasAside = Boolean(aside);
     const limitsProvider = this.context;
+    const disabled = primaryCta.disabled || Boolean(seamlessPurchase) && limitsProvider === undefined;
 
     return sstyled(styles)(
       <SNotice
@@ -79,7 +80,7 @@ class NoticeBaseRoot extends Component<
           <SNoticeActions>
             <SNoticeCtas>
               {beforeActions}
-              <Action {...primaryCta} use='primary' size='m' />
+              <Action {...primaryCta} use='primary' size='m' disabled={disabled} />
               {secondaryCta && (<Action {...secondaryCta} use='secondary' size='m' />)}
             </SNoticeCtas>
             {secondaryCta && trustLine && <SNoticeDivider orientation='vertical' />}

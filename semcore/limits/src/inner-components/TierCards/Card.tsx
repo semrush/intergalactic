@@ -37,6 +37,7 @@ class CardRoot extends Component<
     const priceValue = typeof price === 'string' ? price : price.value;
     const period = typeof price !== 'string' ? price.period : undefined;
     const limitsProvider = this.context;
+    const disabled = cta?.disabled || Boolean(seamlessPurchase) && limitsProvider === undefined;
 
     return sstyled(styles)(
       <SCard
@@ -58,7 +59,7 @@ class CardRoot extends Component<
         </Flex>
         <Card.List items={items} />
 
-        {cta && (<Action {...cta} use={use} size='l' mt='auto' />)}
+        {cta && (<Action {...cta} use={use} size='l' mt='auto' disabled={disabled} />)}
 
         {seamlessPurchase && (<SeamlessPurchaseNotice {...seamlessPurchase} />)}
       </SCard>,
