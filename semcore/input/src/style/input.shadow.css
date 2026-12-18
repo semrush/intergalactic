@@ -1,7 +1,6 @@
 SInput {
   display: inline-flex;
   width: 100%;
-  align-items: center;
   position: relative;
   z-index: 0;
   vertical-align: middle;
