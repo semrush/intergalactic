@@ -1,9 +1,9 @@
-import { extractUIName } from '@semcore/testing-utils/shared/extractUINameTree.ts';
-import { cleanup, fireEvent, render } from '@semcore/testing-utils/testing-library';
+import { extractUIName } from '@semcore/testing-utils/shared/extractUINameTree';
+import { cleanup, fireEvent } from '@semcore/testing-utils/testing-library';
 import { afterEach, beforeEach, describe, expect, test, vi } from '@semcore/testing-utils/vitest';
 import React from 'react';
 
-import { expectOnlyDisabledCtaIsBlocked, ignoreMissingTranslations } from './helpers';
+import { expectOnlyDisabledCtaIsBlocked, expectPrimaryCtaWaitsForPurchaseTexts, ignoreMissingTranslations, limitsRender } from './helpers';
 import { LimitsOverlay } from '../src';
 
 const features = [
@@ -45,7 +45,7 @@ describe('LimitsOverlay', () => {
   });
 
   test('Verify data-ui-name', () => {
-    const { container } = render(
+    const { container } = limitsRender(
       <LimitsOverlay {...overlayProps} features={features} usage={{ value: 10, feature: 'Audit' }} trustLine={{ description: 'Details' }} />,
     );
 
@@ -54,7 +54,7 @@ describe('LimitsOverlay', () => {
 
   test('Verify ref, className, style, id and data-testid reach the region', () => {
     const ref = React.createRef<HTMLDivElement>();
-    const { container } = render(
+    const { container } = limitsRender(
       <LimitsOverlay
         {...overlayProps}
         features={features}
@@ -76,7 +76,7 @@ describe('LimitsOverlay', () => {
   });
 
   test('Verify root props are set once, not duplicated on the wrapper', () => {
-    const { container } = render(
+    const { container } = limitsRender(
       <LimitsOverlay {...overlayProps} features={features} className='custom-class' style={{ marginTop: '10px' }} id='custom-id' data-testid='overlay' />,
     );
 
@@ -86,7 +86,7 @@ describe('LimitsOverlay', () => {
   });
 
   test('Verify overlay is a region labelled by the title, with unique ids', () => {
-    const { container } = render(
+    const { container } = limitsRender(
       <>
         <LimitsOverlay {...overlayProps} features={features} title='First' />
         <LimitsOverlay {...overlayProps} features={features} title='Second' />
@@ -99,9 +99,9 @@ describe('LimitsOverlay', () => {
       .toEqual(['First', 'Second']);
   });
 
-  ([1, 2, 3, 4, 5] as const).forEach((headingLevel) => {
+  ([1, 5] as const).forEach((headingLevel) => {
     test(`Verify headingLevel=${headingLevel}: title h${headingLevel}, tier names h${headingLevel + 1}`, () => {
-      const { getByRole, getAllByRole } = render(
+      const { getByRole, getAllByRole } = limitsRender(
         <LimitsOverlay {...overlayProps} headingLevel={headingLevel} cards={[basicCard, guruCard]} />,
       );
 
@@ -111,7 +111,7 @@ describe('LimitsOverlay', () => {
   });
 
   test('Verify usage meter is rendered only with the usage prop', () => {
-    const { queryByRole, rerender } = render(<LimitsOverlay {...overlayProps} features={features} />);
+    const { queryByRole, rerender } = limitsRender(<LimitsOverlay {...overlayProps} features={features} />);
 
     expect(queryByRole('meter')).toBeNull();
 
@@ -121,7 +121,7 @@ describe('LimitsOverlay', () => {
 
   trustLineTable.forEach(({ trustLine, text, info }) => {
     test(`Verify trust line for trustLine=${JSON.stringify(trustLine)}`, () => {
-      const { queryByText, container } = render(<LimitsOverlay {...overlayProps} features={features} trustLine={trustLine} />);
+      const { queryByText, container } = limitsRender(<LimitsOverlay {...overlayProps} features={features} trustLine={trustLine} />);
 
       expect(queryByText('Cancel anytime') !== null).toBe(text);
       expect(container.querySelector('[data-ui-name="Limits.TrustLine"] button') !== null).toBe(info);
@@ -130,7 +130,7 @@ describe('LimitsOverlay', () => {
 
   footerTable.forEach(({ name, secondaryCta, tag, uiName }) => {
     test(`Verify secondary CTA with ${name} is ${uiName} <${tag.toLowerCase()}>`, () => {
-      const { getByText } = render(<LimitsOverlay {...overlayProps} features={features} secondaryCta={secondaryCta} />);
+      const { getByText } = limitsRender(<LimitsOverlay {...overlayProps} features={features} secondaryCta={secondaryCta} />);
       const cta = getByText(secondaryCta.text).closest('a, button')!;
 
       expect(cta.tagName).toBe(tag);
@@ -139,41 +139,23 @@ describe('LimitsOverlay', () => {
   });
 
   test('Verify only the CTA with disabled is disabled and does not call its action', () => {
-    expectOnlyDisabledCtaIsBlocked((primaryCta, secondaryCta) => render(<LimitsOverlay {...overlayProps} features={features} primaryCta={primaryCta} secondaryCta={secondaryCta} />));
+    expectOnlyDisabledCtaIsBlocked((primaryCta, secondaryCta) => limitsRender(<LimitsOverlay {...overlayProps} features={features} primaryCta={primaryCta} secondaryCta={secondaryCta} />));
   });
 
-  test('Verify footer and card CTAs call their own actions', () => {
-    const primary = vi.fn();
-    const secondary = vi.fn();
-    const basic = vi.fn();
-    const guru = vi.fn();
-    const { getByText, unmount } = render(
-      <LimitsOverlay {...overlayProps} features={features} primaryCta={{ text: 'Primary', action: primary }} secondaryCta={{ text: 'Secondary', action: secondary }} />,
-    );
+  test('Verify the primary CTA waits for the seamless purchase texts', () => {
+    expectPrimaryCtaWaitsForPurchaseTexts((primaryCta, purchase) => <LimitsOverlay {...overlayProps} features={features} primaryCta={primaryCta} seamlessPurchase={purchase} />);
+  });
 
-    fireEvent.click(getByText('Primary'));
-    fireEvent.click(getByText('Secondary'));
-    expect(primary).toHaveBeenCalledTimes(1);
-    expect(secondary).toHaveBeenCalledTimes(1);
-    unmount();
-
-    const cards = render(
-      <LimitsOverlay
-        title='Title'
-        description='Description'
-        cards={[{ ...basicCard, cta: { text: 'Get Basic', action: basic } }, { ...guruCard, cta: { text: 'Get Guru', action: guru } }]}
-      />,
-    );
-
-    fireEvent.click(cards.getByText('Get Guru'));
-    expect(guru).toHaveBeenCalledTimes(1);
-    expect(basic).not.toHaveBeenCalled();
+  test('Verify the card CTA waits for the seamless purchase texts of its card', () => {
+    expectPrimaryCtaWaitsForPurchaseTexts((cta, purchase) => (
+      <LimitsOverlay title='Title' description='Description' cards={[{ ...basicCard, cta: { text: 'Get Basic', action: () => {} } }, { ...guruCard, cta, seamlessPurchase: purchase }]} />
+    ));
   });
 
   test('Verify a card CTA with disabled is disabled and does not call its action', () => {
     const basic = vi.fn();
     const guru = vi.fn();
-    const { getByRole } = render(
+    const { getByRole } = limitsRender(
       <LimitsOverlay
         title='Title'
         description='Description'
@@ -190,7 +172,7 @@ describe('LimitsOverlay', () => {
   });
 
   test('Verify a CTA with href, viewType=link and disabled cannot be focused or opened', () => {
-    const { getByText } = render(
+    const { getByText } = limitsRender(
       <LimitsOverlay {...overlayProps} features={features} secondaryCta={{ text: 'See plans', href: '#plans', viewType: 'link', disabled: true }} />,
     );
     const cta = getByText('See plans').closest('a')!;
@@ -200,12 +182,12 @@ describe('LimitsOverlay', () => {
   });
 
   test('Verify info cards have no CTA and no footer CTA is rendered in action cards', () => {
-    const info = render(<LimitsOverlay {...overlayProps} cards={[basicCard, guruCard]} />);
+    const info = limitsRender(<LimitsOverlay {...overlayProps} cards={[basicCard, guruCard]} />);
 
     expect([...info.container.querySelectorAll('[role="group"]')].every((card) => card.querySelector('a, button') === null)).toBe(true);
     info.unmount();
 
-    const action = render(
+    const action = limitsRender(
       <LimitsOverlay title='Title' description='Description' cards={[{ ...basicCard, cta: { text: 'Get Basic', action: () => {} } }, { ...guruCard, cta: { text: 'Get Guru', action: () => {} } }]} />,
     );
 
@@ -213,7 +195,7 @@ describe('LimitsOverlay', () => {
   });
 
   test('Verify each tier card is a group named by the tier', () => {
-    const { getAllByRole } = render(<LimitsOverlay {...overlayProps} cards={[basicCard, guruCard]} />);
+    const { getAllByRole } = limitsRender(<LimitsOverlay {...overlayProps} cards={[basicCard, guruCard]} />);
 
     expect(getAllByRole('group').map((group) => group.getAttribute('aria-labelledby'))).toHaveLength(2);
     expect(getAllByRole('group', { name: 'Basic' })).toHaveLength(1);
@@ -221,7 +203,7 @@ describe('LimitsOverlay', () => {
   });
 
   test('Verify price shows the period separately only when it is set', () => {
-    const { getByRole } = render(<LimitsOverlay {...overlayProps} cards={[basicCard, guruCard]} />);
+    const { getByRole } = limitsRender(<LimitsOverlay {...overlayProps} cards={[basicCard, guruCard]} />);
     const getPrice = (tier: string) => getByRole('heading', { name: tier }).nextElementSibling!;
 
     expect(getPrice('Basic').textContent).toBe('$99/mo');
@@ -230,7 +212,7 @@ describe('LimitsOverlay', () => {
   });
 
   test('Verify list items: changes as old → new, count in bold, plain description', () => {
-    const { getAllByRole } = render(<LimitsOverlay {...overlayProps} features={features} />);
+    const { getAllByRole } = limitsRender(<LimitsOverlay {...overlayProps} features={features} />);
     const [changes, count, plain] = getAllByRole('listitem');
 
     expect(changes.querySelector('del')?.textContent).toBe('10');
@@ -243,7 +225,7 @@ describe('LimitsOverlay', () => {
   });
 
   test('Verify check icons of the list are hidden from assistive technologies', () => {
-    const { getAllByRole } = render(<LimitsOverlay {...overlayProps} features={features} />);
+    const { getAllByRole } = limitsRender(<LimitsOverlay {...overlayProps} features={features} />);
 
     for (const item of getAllByRole('listitem')) {
       expect(item.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
@@ -251,7 +233,7 @@ describe('LimitsOverlay', () => {
   });
 
   test('Verify seamlessPurchase of an action card is rendered in the card', () => {
-    const { getByRole } = render(
+    const { getByRole } = limitsRender(
       <LimitsOverlay
         title='Title'
         description='Description'

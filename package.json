@@ -68,6 +68,7 @@
     "@guidepup/guidepup": "^0.28.1",
     "@guidepup/playwright": "0.17.0",
     "@jridgewell/set-array": "1.1.2",
+    "@module-federation/vite": "^1.26.0",
     "@playwright/test": "1.58.2",
     "@semcore/babel-plugin-react-semcore": "workspace:*",
     "@semcore/babel-plugin-root": "workspace:*",

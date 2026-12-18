@@ -86,7 +86,7 @@ declare namespace NSLimitsModal {
     advancedCustom?: never;
   };
 
-  type Props = NSModal.Props & WithI18nEnhanceProps & {
+  type Props = NSModal.Props & {
     /**
      * Title of the overlay
      */

@@ -30,29 +30,20 @@ const defaults: ActionsProps = {
   secondaryDisabled: false,
 };
 
+function createCta(text: string, disabled: boolean, viewType: ActionsProps['secondaryViewType']): NSLimits.Actions.BaseCta {
+  if (viewType === 'link' || viewType === 'buttonLink') {
+    return { text, disabled, href: '#', viewType: viewType === 'link' ? 'link' : 'button' };
+  }
+
+  return { text, disabled, action: fn() };
+}
+
 class Actions<R extends OptionalSecondaryActionProps = ResultActionProps> extends ArgsHelper<'actions', ActionsProps, R> {
   public override readonly defaultShow = true;
 
   public override getProps(args: Args<ActionsProps, 'actions'>): R {
-    const primaryCta: NSLimits.Actions.BaseCta = { text: args.actions_primaryCtaText, action: fn(), disabled: args.actions_primaryDisabled };
-
-    if (args.actions_primaryViewType === 'buttonLink') {
-      primaryCta.action = undefined;
-      primaryCta.href = '#';
-      primaryCta.viewType = 'button';
-    }
-
-    const secondaryCta: NSLimits.Actions.BaseCta = { text: args.actions_secondaryCtaText, action: fn(), disabled: args.actions_secondaryDisabled };
-
-    if (args.actions_secondaryViewType === 'link') {
-      secondaryCta.action = undefined;
-      secondaryCta.href = '#';
-      secondaryCta.viewType = 'link';
-    } else if (args.actions_secondaryViewType === 'buttonLink') {
-      secondaryCta.action = undefined;
-      secondaryCta.href = '#';
-      secondaryCta.viewType = 'button';
-    }
+    const primaryCta = createCta(args.actions_primaryCtaText, args.actions_primaryDisabled, args.actions_primaryViewType);
+    const secondaryCta = createCta(args.actions_secondaryCtaText, args.actions_secondaryDisabled, args.actions_secondaryViewType);
 
     return {
       primaryCta,

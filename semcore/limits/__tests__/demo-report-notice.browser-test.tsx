@@ -15,6 +15,7 @@ const demoReportProps = {
   _title: TITLE,
   _description: DESCRIPTION,
   _locale: 'en',
+  _withLimitsProvider: true,
   actions_secondaryViewType: 'none',
   trustLine__show: false,
   showBeforeActions: false,

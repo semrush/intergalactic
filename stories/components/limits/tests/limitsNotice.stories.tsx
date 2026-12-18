@@ -8,6 +8,7 @@ import { trustLine } from '../__mocks__/trustLine';
 import { usage } from '../__mocks__/usage';
 import LimitsDemoReportNoticeExample, { defaultProps as defaultLimitsDemoReportNoticeExampleProps } from './examples/notice/demo-report-notice';
 import LimitsNoticeExample, { defaultProps as defaultLimitsNoticeExampleProps } from './examples/notice/notice';
+import { LimitsProviderDecorator } from './limitsProviderDecorator';
 
 // Notices have no `headingLevel`: the `defaults` group's control would do nothing.
 const noHeadingLevel = { _headingLevel: { table: { disable: true } } };
@@ -34,6 +35,7 @@ export const Notice: StoryObj<typeof defaultLimitsNoticeExampleProps> = {
     ...noHeadingLevel,
   },
   args: defaultLimitsNoticeExampleProps,
+  decorators: [LimitsProviderDecorator],
 };
 
 export const DemoReportNotice: StoryObj<typeof defaultLimitsDemoReportNoticeExampleProps> = {
@@ -51,4 +53,5 @@ export const DemoReportNotice: StoryObj<typeof defaultLimitsDemoReportNoticeExam
     ...noHeadingLevel,
   },
   args: defaultLimitsDemoReportNoticeExampleProps,
+  decorators: [LimitsProviderDecorator],
 };

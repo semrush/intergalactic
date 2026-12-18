@@ -8,6 +8,7 @@ import { trustLine } from '../__mocks__/trustLine';
 import { usage } from '../__mocks__/usage';
 import LimitsDropdownContentExample, { defaultProps as defaultLimitsDropdownContentExampleProps } from './examples/dropdown/dropdown-content';
 import LimitsDropdownNoticeExample, { defaultProps as defaultLimitsDropdownNoticeExampleProps } from './examples/dropdown/dropdown-notice';
+import { LimitsProviderDecorator } from './limitsProviderDecorator';
 
 const meta: Meta = {
   title: 'Components/Limits/Tests/Dropdown',
@@ -41,6 +42,7 @@ export const LimitsDropdownContent: StoryObj<Parameters<typeof LimitsDropdownCon
     },
   },
   args: defaultLimitsDropdownContentExampleProps,
+  decorators: [LimitsProviderDecorator],
 };
 
 export const LimitsDropdownNotice: StoryObj<Parameters<typeof LimitsDropdownNoticeExample>[0]> = {
@@ -60,4 +62,5 @@ export const LimitsDropdownNotice: StoryObj<Parameters<typeof LimitsDropdownNoti
     ...noHeadingLevel,
   },
   args: defaultLimitsDropdownNoticeExampleProps,
+  decorators: [LimitsProviderDecorator],
 };

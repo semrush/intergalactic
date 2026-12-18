@@ -37,9 +37,9 @@ declare namespace NSLimitsActions {
      */
     size: NSButton.Size;
     /**
-     * Disabled flag
+     * Flag for disable primary CTA if there is no LimitsMFProvider in context.
      */
-    disabled?: boolean;
+    withSeamlessPurchase: boolean;
   };
 
   type Component = Intergalactic.Component<'div', Props & NSFlex.Props>;

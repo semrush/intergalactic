@@ -42,9 +42,11 @@ const defaultActions: ActionCardsType = {
   ...defaultsInfo,
   primaryCtaText: 'Start free 7-day trial',
   primaryViewType: 'button',
+  primaryDisabled: false,
   secondaryCtaText: 'Get Basic',
   secondaryViewType: 'button',
   seamlessPurchaseCards: 'guru',
+  secondaryDisabled: false,
 };
 
 class InfoCards extends ArgsHelper<'cards', InfoCardsType, [NSLimits.TierCards.Card.InfoCard, NSLimits.TierCards.Card.InfoCard]> {
@@ -85,18 +87,20 @@ class ActionCards extends ArgsHelper<'cards', ActionCardsType, [NSLimits.TierCar
   public override readonly defaultShow = true;
 
   public override getProps(args: Args<ActionCardsType, 'cards'> & Args<NSLimits.SeamlessPurchaseNotice.Props, 'spn'>): [NSLimits.TierCards.Card.ActionCard, NSLimits.TierCards.Card.ActionCard] {
-    let primaryCta: NSLimits.Actions.BaseCta = { text: args.cards_primaryCtaText, action: fn() };
+    const primaryDisabled = args.cards_primaryDisabled;
+    let primaryCta: NSLimits.Actions.BaseCta = { text: args.cards_primaryCtaText, action: fn(), disabled: primaryDisabled };
 
     if (args.cards_primaryViewType === 'buttonLink') {
-      primaryCta = { text: args.cards_primaryCtaText, viewType: 'button', href: '#' };
+      primaryCta = { text: args.cards_primaryCtaText, viewType: 'button', href: '#', disabled: primaryDisabled };
     }
 
-    let secondaryCta: NSLimits.Actions.BaseCta = { text: args.cards_secondaryCtaText, action: fn() };
+    const secondaryDisabled = args.cards_secondaryDisabled;
+    let secondaryCta: NSLimits.Actions.BaseCta = { text: args.cards_secondaryCtaText, action: fn(), disabled: secondaryDisabled };
 
     if (args.cards_secondaryViewType === 'link') {
-      secondaryCta = { text: args.cards_secondaryCtaText, viewType: 'link', href: '#' };
+      secondaryCta = { text: args.cards_secondaryCtaText, viewType: 'link', href: '#', disabled: secondaryDisabled };
     } else if (args.cards_secondaryViewType === 'buttonLink') {
-      secondaryCta = { text: args.cards_secondaryCtaText, viewType: 'button', href: '#' };
+      secondaryCta = { text: args.cards_secondaryCtaText, viewType: 'button', href: '#', disabled: secondaryDisabled };
     }
 
     const basicCard: NSLimits.TierCards.Card.ActionCard = {

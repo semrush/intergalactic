@@ -17,12 +17,12 @@ class NoticeRoot extends Component<NSLimitsNotice.Props, [], never, {}, {}, NSLi
     const SNotice = Root;
     const SNoticeClose = SemcoreNotice.Close;
 
-    const { closable = false, onClose, usage, locale, theme } = this.asProps;
+    const { closable = false, onClose, usage, theme } = this.asProps;
 
     return (
       <SNotice
         render={NoticeBase}
-        header={usage && <UsageMeter locale={locale} {...usage} hideMeterIndicator={theme === 'accent'} />}
+        header={usage && <UsageMeter {...usage} hideMeterIndicator={theme === 'accent'} />}
         aside={closable && <SNoticeClose m={0} onClick={onClose} />}
       />
     );

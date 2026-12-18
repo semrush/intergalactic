@@ -21,6 +21,7 @@
     "@semcore/illustration": "workspace:*",
     "@semcore/icon": "workspace:*",
     "@semcore/flags": "workspace:*",
-    "@semcore/limits": "workspace:*"
+    "@semcore/limits": "workspace:*",
+    "@semcore/limits-mf-provider": "workspace:*"
   }
 }

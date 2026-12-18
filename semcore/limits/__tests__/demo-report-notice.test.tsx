@@ -1,9 +1,9 @@
-import { extractUIName } from '@semcore/testing-utils/shared/extractUINameTree.ts';
-import { cleanup, fireEvent, render } from '@semcore/testing-utils/testing-library';
+import { extractUIName } from '@semcore/testing-utils/shared/extractUINameTree';
+import { cleanup, fireEvent } from '@semcore/testing-utils/testing-library';
 import { afterEach, beforeEach, describe, expect, test, vi } from '@semcore/testing-utils/vitest';
 import React from 'react';
 
-import { expectOnlyDisabledCtaIsBlocked, getRegion, ignoreMissingTranslations, noticeProps } from './helpers';
+import { expectPrimaryCtaWaitsForPurchaseTexts, getRegion, ignoreMissingTranslations, noticeProps, limitsRender } from './helpers';
 import { LimitsDemoReportNotice } from '../src';
 
 describe('LimitsDemoReportNotice', () => {
@@ -13,19 +13,19 @@ describe('LimitsDemoReportNotice', () => {
     vi.restoreAllMocks();
   });
 
-  test('Verify only the CTA with disabled is disabled and does not call its action', () => {
-    expectOnlyDisabledCtaIsBlocked((primaryCta, secondaryCta) => render(<LimitsDemoReportNotice {...noticeProps} primaryCta={primaryCta} secondaryCta={secondaryCta} />));
+  test('Verify the primary CTA waits for the seamless purchase texts', () => {
+    expectPrimaryCtaWaitsForPurchaseTexts((primaryCta, purchase) => <LimitsDemoReportNotice {...noticeProps} primaryCta={primaryCta} seamlessPurchase={purchase} />);
   });
 
   test('Verify data-ui-name', () => {
-    const { container } = render(<LimitsDemoReportNotice {...noticeProps} trustLine />);
+    const { container } = limitsRender(<LimitsDemoReportNotice {...noticeProps} trustLine />);
 
     expect(extractUIName(container)).toMatchSnapshot();
   });
 
   test('Verify ref, className, style, id and data-testid reach the root element', () => {
     const ref = React.createRef<HTMLDivElement>();
-    const { container } = render(
+    const { container } = limitsRender(
       <LimitsDemoReportNotice
         {...noticeProps}
         ref={ref}
@@ -47,8 +47,8 @@ describe('LimitsDemoReportNotice', () => {
 
   test('Verify back button name, backLabel and onBack', () => {
     const onBack = vi.fn();
-    const { getByRole } = render(<LimitsDemoReportNotice {...noticeProps} onBack={onBack} />);
-    const { getByRole: getCustom } = render(<LimitsDemoReportNotice {...noticeProps} backLabel='Back to projects' />);
+    const { getByRole } = limitsRender(<LimitsDemoReportNotice {...noticeProps} onBack={onBack} />);
+    const { getByRole: getCustom } = limitsRender(<LimitsDemoReportNotice {...noticeProps} backLabel='Back to projects' />);
 
     fireEvent.click(getByRole('button', { name: 'Back' }));
     expect(onBack).toHaveBeenCalledTimes(1);
@@ -56,7 +56,7 @@ describe('LimitsDemoReportNotice', () => {
   });
 
   test('Verify beforeActions is rendered', () => {
-    const { getByRole } = render(
+    const { getByRole } = limitsRender(
       <LimitsDemoReportNotice {...noticeProps} beforeActions={<input aria-label='Domain' />} />,
     );
 

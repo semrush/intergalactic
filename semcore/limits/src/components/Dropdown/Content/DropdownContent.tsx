@@ -34,7 +34,6 @@ class DropdownContentRoot extends Component<
       secondaryCta,
       trustLine,
       usage,
-      locale,
       styles,
       seamlessPurchase,
     } = this.asProps;
@@ -46,7 +45,7 @@ class DropdownContentRoot extends Component<
         <SDropdownContentBody>
           {usageHeader && (
             <SDropdownContentHeader>
-              <UsageMeter locale={locale} {...usageHeader} />
+              <UsageMeter {...usageHeader} />
             </SDropdownContentHeader>
           )}
           <SDropdownContentContent>
@@ -59,15 +58,15 @@ class DropdownContentRoot extends Component<
             {usageList && usageList.length > 0 && (
               <SDropdownContentUsageList>
                 {usageList.map((usageProps, index) => (
-                  <UsageMeter key={index} locale={locale} {...usageProps} />
+                  <UsageMeter key={index} {...usageProps} />
                 ))}
               </SDropdownContentUsageList>
             )}
           </SDropdownContentContent>
         </SDropdownContentBody>
         <SDropdownContentFooter>
-          <Actions primaryCta={primaryCta} secondaryCta={secondaryCta} size='m' />
-          {trustLine && <TrustLine locale={locale} {...(typeof trustLine === 'object' ? trustLine : {})} />}
+          <Actions primaryCta={primaryCta} secondaryCta={secondaryCta} size='m' withSeamlessPurchase={Boolean(seamlessPurchase)} />
+          {trustLine && <TrustLine {...(typeof trustLine === 'object' ? trustLine : {})} />}
 
           {seamlessPurchase && (
             <>

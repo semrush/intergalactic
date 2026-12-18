@@ -37,6 +37,7 @@ function Item(props: NSLimitsSteps.Item.Props) {
 
 function Steps(
   props: Intergalactic.InternalTypings.InferComponentProps<NSLimitsSteps.Component>,
+  ref: React.Ref<HTMLElement>,
 ) {
   const { title, normal, current, selected, headingLevel } = props;
   const SWrap = Flex;
@@ -49,6 +50,7 @@ function Steps(
       gap={6}
       data-ui-name='Limits.Steps'
       aria-labelledby={stepsId}
+      ref={ref}
     >
       <Text size={400} semibold={true} id={stepsId} tag={`h${headingLevel}`}>
         {title}

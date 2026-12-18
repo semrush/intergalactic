@@ -15,6 +15,7 @@ import renderModalWidthAdvancedImage, { defaultAdvancedImageProps } from './exam
 import renderModalWidthAdvancedSteps, { defaultAdvancedStepsProps } from './examples/modal/AdvancedSteps';
 import renderCardsModal, { defaultInfoCardsProps } from './examples/modal/InfoCards';
 import renderListModal, { defaultListProps } from './examples/modal/List';
+import { LimitsProviderDecorator } from './limitsProviderDecorator';
 
 const meta: Meta = {
   title: 'Components/Limits/Tests/Modal',
@@ -26,34 +27,40 @@ export const List: StoryObj<Parameters<typeof renderListModal>[0]> = {
   render: renderListModal,
   argTypes: ArgsHelper.typesFor([defaults, additionalLink, actions, features, usage, trustLine, seamlessPurchase]),
   args: defaultListProps,
+  decorators: [LimitsProviderDecorator],
 };
 
 export const InfoCards: StoryObj<Parameters<typeof renderCardsModal>[0]> = {
   render: renderCardsModal,
   argTypes: ArgsHelper.typesFor([defaults, additionalLink, actions, infoCards, trustLine, seamlessPurchase]),
   args: defaultInfoCardsProps,
+  decorators: [LimitsProviderDecorator],
 };
 
 export const ActionCards: StoryObj<Parameters<typeof renderActionCardsModal>[0]> = {
   render: renderActionCardsModal,
   argTypes: ArgsHelper.typesFor([defaults, actionCards, seamlessPurchase]),
   args: defaultActionCardsProps,
+  decorators: [LimitsProviderDecorator],
 };
 
 export const AdvancedSteps: StoryObj<Parameters<typeof renderModalWidthAdvancedSteps>[0]> = {
   render: renderModalWidthAdvancedSteps,
   argTypes: ArgsHelper.typesFor([defaults, additionalLink, actions, features, usage, trustLine, seamlessPurchase]),
   args: defaultAdvancedStepsProps,
+  decorators: [LimitsProviderDecorator],
 };
 
 export const AdvancedImage: StoryObj<Parameters<typeof renderModalWidthAdvancedImage>[0]> = {
   render: renderModalWidthAdvancedImage,
   argTypes: ArgsHelper.typesFor([defaults, additionalLink, actions, features, usage, trustLine, seamlessPurchase]),
   args: defaultAdvancedImageProps,
+  decorators: [LimitsProviderDecorator],
 };
 
 export const AdvancedCustom: StoryObj<Parameters<typeof renderModalWidthAdvancedCustom>[0]> = {
   render: renderModalWidthAdvancedCustom,
   argTypes: ArgsHelper.typesFor([defaults, additionalLink, actions, features, usage, trustLine, seamlessPurchase]),
   args: defaultAdvancedCustomProps,
+  decorators: [LimitsProviderDecorator],
 };

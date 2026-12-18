@@ -1,9 +1,9 @@
-import { extractUIName } from '@semcore/testing-utils/shared/extractUINameTree.ts';
-import { cleanup, fireEvent, render } from '@semcore/testing-utils/testing-library';
+import { extractUIName } from '@semcore/testing-utils/shared/extractUINameTree';
+import { cleanup, fireEvent } from '@semcore/testing-utils/testing-library';
 import { afterEach, beforeEach, describe, expect, test, vi } from '@semcore/testing-utils/vitest';
 import React from 'react';
 
-import { expectOnlyDisabledCtaIsBlocked, getCounter, getMeter, getRegion, ignoreMissingTranslations, noticeProps } from './helpers';
+import { expectOnlyDisabledCtaIsBlocked, expectPrimaryCtaWaitsForPurchaseTexts, getCounter, getMeter, getRegion, ignoreMissingTranslations, noticeProps, limitsRender } from './helpers';
 import { LimitsNotice } from '../src';
 
 describe('LimitsNotice', () => {
@@ -14,7 +14,7 @@ describe('LimitsNotice', () => {
   });
 
   test('Verify data-ui-name', () => {
-    const { container } = render(
+    const { container } = limitsRender(
       <LimitsNotice {...noticeProps} theme='default' usage={{ value: 10, feature: 'Audit' }} trustLine={{ description: 'Details' }} closable />,
     );
 
@@ -23,7 +23,7 @@ describe('LimitsNotice', () => {
 
   test('Verify ref, className, style, id and data-testid reach the root element', () => {
     const ref = React.createRef<HTMLDivElement>();
-    const { container } = render(
+    const { container } = limitsRender(
       <LimitsNotice
         {...noticeProps}
         ref={ref}
@@ -43,7 +43,7 @@ describe('LimitsNotice', () => {
   });
 
   test('Verify notice is a region labelled by the title, with unique ids', () => {
-    const { container } = render(
+    const { container } = limitsRender(
       <>
         <LimitsNotice {...noticeProps} title='First' />
         <LimitsNotice {...noticeProps} title='Second' />
@@ -57,8 +57,8 @@ describe('LimitsNotice', () => {
   });
 
   test('Verify usage meter is rendered only with the usage prop', () => {
-    const { container: without } = render(<LimitsNotice {...noticeProps} />);
-    const { container: withUsage } = render(
+    const { container: without } = limitsRender(<LimitsNotice {...noticeProps} />);
+    const { container: withUsage } = limitsRender(
       <LimitsNotice {...noticeProps} theme='default' usage={{ value: 732, max: 1000, feature: 'Audit', state: 'warning' }} />,
     );
 
@@ -69,43 +69,23 @@ describe('LimitsNotice', () => {
   });
 
   test('Verify usage meter is shown when the theme is not set', () => {
-    const { container } = render(<LimitsNotice {...noticeProps} usage={{ value: 732, max: 1000, feature: 'Audit' }} />);
+    const { container } = limitsRender(<LimitsNotice {...noticeProps} usage={{ value: 732, max: 1000, feature: 'Audit' }} />);
 
     expect(container.querySelector('[role="meter"]')).not.toBeNull();
   });
 
-  test.each([
-    { locale: 'de', usageLocale: undefined, counter: '1.000' },
-    { locale: 'de', usageLocale: 'en', counter: '1,000' },
-  ])('Verify usage meter locale for notice locale=$locale and usage locale=$usageLocale', ({ locale, usageLocale, counter }) => {
-    const { container } = render(
-      <LimitsNotice
-        {...noticeProps}
-        theme='default'
-        locale={locale}
-        usage={{ value: 732, max: 1000, feature: 'Audit', ...(usageLocale && { locale: usageLocale }) }}
-      />,
-    );
-
-    expect(getCounter(container).textContent).toContain(counter);
-  });
-
-  test.fails('Verify usage locale=undefined does not override the notice locale', () => {
-    const { container } = render(
-      <LimitsNotice {...noticeProps} theme='default' locale='de' usage={{ value: 732, max: 1000, feature: 'Audit', locale: undefined }} />,
-    );
-
-    expect(getCounter(container).textContent).toContain('1.000');
-  });
-
   test('Verify only the CTA with disabled is disabled and does not call its action', () => {
-    expectOnlyDisabledCtaIsBlocked((primaryCta, secondaryCta) => render(<LimitsNotice {...noticeProps} primaryCta={primaryCta} secondaryCta={secondaryCta} />));
+    expectOnlyDisabledCtaIsBlocked((primaryCta, secondaryCta) => limitsRender(<LimitsNotice {...noticeProps} primaryCta={primaryCta} secondaryCta={secondaryCta} />));
+  });
+
+  test('Verify the primary CTA waits for the seamless purchase texts', () => {
+    expectPrimaryCtaWaitsForPurchaseTexts((primaryCta, purchase) => <LimitsNotice {...noticeProps} primaryCta={primaryCta} seamlessPurchase={purchase} />);
   });
 
   test('Verify close button is rendered only when closable and calls onClose', () => {
     const onClose = vi.fn();
-    const { container: notClosable } = render(<LimitsNotice {...noticeProps} onClose={onClose} />);
-    const { getByRole } = render(<LimitsNotice {...noticeProps} closable onClose={onClose} />);
+    const { container: notClosable } = limitsRender(<LimitsNotice {...noticeProps} onClose={onClose} />);
+    const { getByRole } = limitsRender(<LimitsNotice {...noticeProps} closable onClose={onClose} />);
 
     expect(notClosable.querySelectorAll('button')).toHaveLength(1);
     fireEvent.click(getByRole('button', { name: 'Close notification' }));
@@ -126,7 +106,7 @@ describe('LimitsNotice', () => {
     { secondaryCta: 'link', trustLine: { description: 'Details' }, text: true, info: true, divider: true },
     { secondaryCta: 'button', trustLine: undefined, text: false, info: false, divider: false },
   ] as const)('Verify trust line with secondaryCta=$secondaryCta and trustLine=$trustLine', ({ secondaryCta, trustLine, text, info, divider }) => {
-    const { container, queryByText, queryByRole } = render(
+    const { container, queryByText, queryByRole } = limitsRender(
       <LimitsNotice {...noticeProps} secondaryCta={secondaryCtas[secondaryCta]} trustLine={trustLine} />,
     );
 

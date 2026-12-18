@@ -1,23 +1,30 @@
 import { Flex } from '@semcore/base-components';
 import { createComponent, Root, sstyled, Component } from '@semcore/core';
 import uniqueIDEnhancement from '@semcore/core/lib/utils/uniqueID';
+import type { ILimitsMFProvider } from '@semcore/limits-mf-provider';
 import { Text } from '@semcore/typography';
 import React from 'react';
 
 import styles from './card.shadow.css';
 import type { NSLimitsTierCards } from './Cards.type';
 import List from './List';
+import { Context } from '../../components/Context/Context';
 import SeamlessPurchaseNotice from '../../components/SeamlessPurchaseNotice/SeamlessPurchaseNotice';
 import Action from '../Actions/Action';
 
 class CardRoot extends Component<
   NSLimitsTierCards.Card.Props,
-  typeof CardRoot.enhance
-
+  typeof CardRoot.enhance,
+  {},
+  {},
+  {},
+  {},
+  ILimitsMFProvider | undefined
 > {
   static style = styles;
   static displayName = 'Limits.TierCard';
   static enhance = [uniqueIDEnhancement('limits-tier-card')] as const;
+  static contextType = Context;
 
   render() {
     const { theme, title, price, cta, items, seamlessPurchase, promoLabel, uid, headingLevel = 4 } = this.asProps;
@@ -29,6 +36,8 @@ class CardRoot extends Component<
 
     const priceValue = typeof price === 'string' ? price : price.value;
     const period = typeof price !== 'string' ? price.period : undefined;
+    const limitsProvider = this.context;
+    const disabled = cta?.disabled || Boolean(seamlessPurchase) && limitsProvider === undefined;
 
     return sstyled(styles)(
       <SCard
@@ -50,7 +59,7 @@ class CardRoot extends Component<
         </Flex>
         <Card.List items={items} />
 
-        {cta && (<Action {...cta} use={use} size='l' mt='auto' />)}
+        {cta && (<Action {...cta} use={use} size='l' mt='auto' disabled={disabled} />)}
 
         {seamlessPurchase && (<SeamlessPurchaseNotice {...seamlessPurchase} />)}
       </SCard>,

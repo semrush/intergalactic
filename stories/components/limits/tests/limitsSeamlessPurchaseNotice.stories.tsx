@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import SeamlessPurchaseNoticeExample, { defaultProps as defaultSeamlessPurchaseNoticeExampleProps } from './examples/seamless-purchase-notice/seamless-purchase-notice';
 import SeamlessPurchaseResultModalExample, { defaultProps as defaultSeamlessPurchaseResultModalExampleProps } from './examples/seamless-purchase-notice/seamless-purchase-result-modal';
+import { LimitsProviderDecorator } from './limitsProviderDecorator';
 
 const meta: Meta = {
   title: 'Components/Limits/Tests/Seamless Purchase Notice',
@@ -39,6 +40,7 @@ export const SeamlessPurchaseNotice: StoryObj<typeof defaultSeamlessPurchaseNoti
     },
   },
   args: defaultSeamlessPurchaseNoticeExampleProps,
+  decorators: [LimitsProviderDecorator],
 };
 
 export const SeamlessPurchaseResultModal: StoryObj<typeof defaultSeamlessPurchaseResultModalExampleProps> = {
@@ -67,4 +69,5 @@ export const SeamlessPurchaseResultModal: StoryObj<typeof defaultSeamlessPurchas
     },
   },
   args: defaultSeamlessPurchaseResultModalExampleProps,
+  decorators: [LimitsProviderDecorator],
 };

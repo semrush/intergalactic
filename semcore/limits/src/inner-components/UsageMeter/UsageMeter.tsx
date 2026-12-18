@@ -25,10 +25,10 @@ function UsageMeter(
   const SUsageMeterIndicator = Flex;
   const SUsageMeterIndicatorFilled = Flex;
 
-  const { min = MIN, max = MAX, value = MIN, state = 'normal', theme = 'default', feature, locale, hideMeterIndicator = false } = props;
+  const { min = MIN, max = MAX, value = MIN, state = 'normal', theme = 'default', feature, hideMeterIndicator = false } = props;
 
-  const getI18nText = useI18n(localizedMessages, locale);
-  const resolvedLocale = React.useContext(I18nContext) ?? locale ?? 'en';
+  const getI18nText = useI18n(localizedMessages);
+  const resolvedLocale = React.useContext(I18nContext) ?? 'en';
   const numberFormatter = React.useMemo(() => new Intl.NumberFormat(resolvedLocale), [resolvedLocale]);
 
   const validatedValue = value < min ? min : value > max ? max : value;
@@ -53,7 +53,6 @@ function UsageMeter(
     );
   }
 
-  // TODO: translate "used"
   return sstyled(style)(
     <SUsageMeter render={Flex} ref={ref} gap={1} direction='column' theme-value={theme}>
       <SUsageMeterHeader aria-hidden='true'>
@@ -63,7 +62,7 @@ function UsageMeter(
         <SUsageMeterUsage size={200}>
           <Text fontWeight='bold'>{usageAmountText}</Text>
           {' '}
-          {getI18nText('used')}
+          {usedText}
         </SUsageMeterUsage>
       </SUsageMeterHeader>
       <SUsageMeterIndicator

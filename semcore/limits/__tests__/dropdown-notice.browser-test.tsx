@@ -9,12 +9,12 @@ const TAGS = ['@limits', '@base-components', '@flex-box', '@button', '@dropdown-
 
 const PRIMARY_CTA = 'Start free 7-day trial';
 const SECONDARY_CTA = 'View demo';
-const SPN_TITLE = 'Today’s charge: 100$ (incl. tax)';
 
 const noticeProps = {
   _title: 'Title',
   _description: 'Description, refer to the UX Copy page for the guidelines',
   _locale: 'en',
+  _withLimitsProvider: true,
   container: 'dropdown-menu',
   itemsCount: 4,
   actions_secondaryViewType: 'none',
@@ -67,8 +67,6 @@ const locators = {
   primaryCta: (page: Page) => page.getByRole('button', { name: PRIMARY_CTA }),
   priceDetailsButton: (page: Page) => page.getByRole('button', { name: 'How today’s charge is calculated' }),
   priceDetails: (page: Page) => page.getByRole('dialog', { name: 'How today’s charge is calculated' }),
-  divider: (page: Page) => locators.notice(page).locator('[data-ui-name="Divider"]'),
-  seamlessPurchase: (page: Page) => page.locator('[data-ui-name="Limits.SeamlessPurchaseNotice"]'),
   trustLine: (page: Page) => locators.notice(page).locator('[data-ui-name="Limits.TrustLine"]'),
 };
 
@@ -232,23 +230,6 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
       await expect(locators.popper(page).getByRole('button', { name: PRIMARY_CTA })).toBeVisible();
       await expect(locators.popper(page).getByRole('link', { name: SECONDARY_CTA })).toBeVisible();
       await expect(locators.popper(page).getByRole('button', { name: 'Cancellation details' })).toBeVisible();
-    });
-  });
-
-  test('Verify seamless purchase message is shown only with seamlessPurchase', {
-    tag: [TAG.PRIORITY_HIGH, ...TAGS],
-  }, async ({ page }) => {
-    await test.step('Verify there is no message without seamlessPurchase', async () => {
-      await open(page, trustLineProps('true'));
-      await expect(locators.trustLine(page)).toBeVisible();
-      await expect(locators.seamlessPurchase(page)).toHaveCount(0);
-      await expect(locators.divider(page)).toHaveCount(0);
-    });
-
-    await test.step('Verify the message texts with the price and the product name', async () => {
-      await open(page, { ...withSeamlessPurchase, ...trustLineProps('true') });
-      await expect(locators.seamlessPurchase(page)).toContainText(SPN_TITLE);
-      await expect(locators.seamlessPurchase(page)).toContainText('By clicking the button, you agree to add The BEST product to your subscription for 100$.');
     });
   });
 

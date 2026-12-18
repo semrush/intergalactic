@@ -183,12 +183,15 @@ SModal {
       padding-right: var(--intergalactic-spacing-6x, 24px);
     }
 
+    SModalActions {
+      padding: var(--intergalactic-spacing-6x, 24px);
+    }
+
     SModalActions, SModalActions > [data-ui-name="Limits.Actions"] {
       align-items: center;
       flex-direction: column;
       flex-wrap: nowrap;
       gap: var(--intergalactic-spacing-3x, 12px);
-      padding: var(--intergalactic-spacing-6x, 24px);
 
       SModalAdditionActions {
         flex-direction: column;

@@ -6,6 +6,7 @@ import React from 'react';
 type Props = Pick<NSLimits.SeamlessPurchaseNotice.Props, 'price' | 'name' | 'processingDescription' | 'hideDescriptionTooltip'> & {
   state: NonNullable<NSLimits.SeamlessPurchaseNotice.Props['state']>;
   w?: number;
+  _withLimitsProvider: boolean;
 };
 
 const Demo = (props: Props) => {
@@ -31,6 +32,7 @@ export const defaultProps: Props = {
   name: 'SuperApp',
   state: 'default',
   w: 310,
+  _withLimitsProvider: true,
 };
 
 Demo.defaultProps = defaultProps;

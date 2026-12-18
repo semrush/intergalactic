@@ -9,20 +9,22 @@ const NOTICE_TAGS = ['@limits', '@base-components', '@flex-box'];
 const MODAL_TAGS = ['@limits', '@button', '@modal'];
 const SCREENSHOT_MARGIN = 8;
 
-const noticeProps = { price: '$100', name: 'SuperApp', state: 'default', w: 310 };
+const noticeProps = { price: '$100', name: 'SuperApp', state: 'default', w: 310, _withLimitsProvider: true };
 const modalProps = {
   state: 'success',
   title: 'SuperApp is added to your subscription',
   description: 'You can start using it right now.',
   supportLink: 'https://example.com/support',
   visible: true,
+  _withLimitsProvider: true,
 };
 
-/** Each visible variant once: the optional info button hidden, plus the processing state. */
+/** Each visible variant once: the optional info button hidden, the processing state, and the skeleton while the texts provider is not loaded. */
 const noticeVariants = [
   { name: 'default', props: {} },
   { name: 'hide-description-tooltip', props: { hideDescriptionTooltip: true } },
   { name: 'processing', props: { state: 'processing' } },
+  { name: 'skeleton', props: { _withLimitsProvider: false } },
 ] as const;
 
 const modalVariants = [
@@ -53,8 +55,11 @@ const getBox = async (locator: Locator) => {
   return box!;
 };
 
+/** The skeleton animation never ends, so it is skipped. */
 const waitForAnimations = (locator: Locator) =>
-  locator.evaluate((element) => Promise.all(element.getAnimations({ subtree: true }).map((animation) => animation.finished)));
+  locator.evaluate((element) => Promise.all(element.getAnimations({ subtree: true })
+    .filter((animation) => animation.effect?.getTiming().iterations !== Infinity)
+    .map((animation) => animation.finished)));
 
 const openModal = async (page: Page, props: Record<string, unknown>) => {
   await loadPage(page, MODAL, 'en', { ...modalProps, ...props });
@@ -92,14 +97,19 @@ test.describe(`${TAG.VISUAL}`, () => {
   });
 
   test.describe('Result modal', () => {
-    modalVariants.forEach(({ state }) => {
-      test(`Verify ${state} result modal`, {
+    [
+      { name: 'success', props: { state: 'success', description: LONG_DESCRIPTION } },
+      { name: 'error', props: { state: 'error' } },
+      { name: 'success-skeleton', props: { state: 'success', _withLimitsProvider: false } },
+      { name: 'error-skeleton', props: { state: 'error', _withLimitsProvider: false } },
+    ].forEach(({ name, props }) => {
+      test(`Verify ${name} result modal`, {
         tag: [TAG.PRIORITY_HIGH, ...MODAL_TAGS],
       }, async ({ page }) => {
-        await openModal(page, state === 'success' ? { state, description: LONG_DESCRIPTION } : { state });
+        await openModal(page, props);
         const box = await getBox(locators.modal(page));
 
-        await expect(page).toHaveScreenshot(`spn-result-modal-${state}.png`, {
+        await expect(page).toHaveScreenshot(`spn-result-modal-${name}.png`, {
           clip: {
             x: box.x - SCREENSHOT_MARGIN,
             y: box.y - SCREENSHOT_MARGIN,
@@ -213,7 +223,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     await expect(locators.modal(page)).toBeHidden();
   });
 
-  test('Verify Try again keeps the error modal open and Contact support leads to supportLink', {
+  test('Verify Try again keeps the error modal open', {
     tag: [TAG.PRIORITY_HIGH, TAG.MOUSE, ...MODAL_TAGS, '@link'],
   }, async ({ page }) => {
     await openModal(page, { state: 'error' });
@@ -225,7 +235,6 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     await locators.modalButton(page, 'Try again').click();
     await expect.poll(() => logs).toEqual(['try again']);
     await expect(locators.modal(page)).toBeVisible();
-    await expect(locators.modalButton(page, 'Contact support')).toHaveAttribute('href', modalProps.supportLink);
   });
 
   test('Verify modal is named by its level 2 heading, the illustration is hidden and Close is named', {
