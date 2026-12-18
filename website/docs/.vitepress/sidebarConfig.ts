@@ -811,6 +811,11 @@ export const sideBarConfig: SidebarConfig = [
             text: 'Links order in ProductHead',
           },
           {
+            link: '/patterns/limits-and-paywalls/limits-and-paywalls',
+            activeMatch: '/patterns/limits-and-paywalls/',
+            text: 'Limits and paywalls',
+          },
+          {
             link: '/patterns/loading-states/loading-states',
             text: 'Loading states',
           },
