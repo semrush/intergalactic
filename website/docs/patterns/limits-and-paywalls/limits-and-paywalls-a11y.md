@@ -20,7 +20,7 @@ Table: Roles and attributes
 
 | Component                                   | Attribute                                       | Usage                                                                                                         |
 | ------------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Limit usage meter                           | `role="meter"`                                  | Identifies the element as a scalar value within a known range.                                                |
+| Usage meter (`usage` property of `LimitsNotice`, `LimitsDropdownContent`, `LimitsOverlay`, and `LimitsModal`) | `role="meter"`                                  | Identifies the element as a scalar value within a known range.                                                |
 |                                             | `aria-labelledby`                               | Refers to the feature name, which serves as the accessible name of the meter.                                 |
 |                                             | `aria-valuemin`, `aria-valuemax`, `aria-valuenow` | Define the minimum, maximum, and current values of the meter.                                               |
 |                                             | `aria-valuetext`                                | Defines the human-readable value: "{value} of {max} used".                                                    |
@@ -30,9 +30,9 @@ Table: Roles and attributes
 | `LimitsDropdownContent`                     | `role="dialog"`                                 | Comes from [Dropdown](/components/dropdown/dropdown-a11y). Identifies the dropdown as a dialog.               |
 | Info button of the trust line               | `aria-label="Cancellation details"`             | Defines the accessible name for the button and the tooltip with cancellation details.                         |
 | Info button of `SeamlessPurchaseNotice`     | `aria-label="How today's charge is calculated"` | Defines the accessible name for the button and the tooltip with price details.                                |
-| Limit overlay                               | `role="region"`                                 | Defines an ARIA landmark, allowing quick navigation to the element.                                           |
+| `LimitsOverlay`                             | `role="region"`                                 | Defines an ARIA landmark, allowing quick navigation to the element.                                           |
 |                                             | `aria-labelledby`                               | Refers to the title of the overlay, which serves as the accessible name of the region.                        |
-| Limit modal window                          | `role="dialog"`                                 | Comes from [Modal](/components/modal/modal-a11y). Identifies the element as a dialog.                         |
+| `LimitsModal`                               | `role="dialog"`                                 | Comes from [Modal](/components/modal/modal-a11y). Identifies the element as a dialog.                         |
 |                                             | `aria-labelledby`                               | Refers to the title of the modal window, which serves as its accessible name.                                 |
 
 ## Considerations for designers and developers
@@ -47,8 +47,7 @@ Table: Attributes you can change or set
 | ---------------------------------------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Back button of `LimitsDemoReportNotice`        | `aria-label`                      | Defines the accessible name for the **Back** button. By default, it's `"Back"`. You can change it with the `backLabel` property, for example, to name the page the button leads to.          |
 | `Dropdown.Popper` with `LimitsDropdownContent` | `aria-label` or `aria-labelledby` | Defines an accessible name for the dropdown. It isn't set by default. We recommend using `aria-labelledby` connected to the dropdown trigger, as described in [Dropdown](/components/dropdown/dropdown-a11y). |
-| Title of Limit overlay                         | `h`                               | Make sure to set the heading level that fits into the heading hierarchy of your page.                                                                                                        |
-| Titles of the tier cards in Limit overlay      | `h`                               | Make sure to set the heading level that fits into the heading hierarchy of your page.                                                                                                        |
+| Title of `LimitsOverlay` and `LimitsModal`     | `h`                               | Make sure to set the heading level that fits into the heading hierarchy of your page with the `headingLevel` property. The titles of the tier cards automatically get the next heading level. |
 
 ### Titles
 

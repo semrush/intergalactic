@@ -39,6 +39,24 @@ import { LimitsDropdownNotice } from '@semcore/limits';
 
 <TypesView type="NSLimitsDropdownNotice.Props" :types={...types} />
 
+## LimitsOverlay
+
+```jsx
+import { LimitsOverlay } from '@semcore/limits';
+<LimitsOverlay />;
+```
+
+<TypesView type="NSLimitsOverlay.Props" :types={...types} />
+
+## LimitsModal
+
+```jsx
+import { LimitsModal } from '@semcore/limits';
+<LimitsModal />;
+```
+
+<TypesView type="NSLimitsModal.Props" :types={...types} />
+
 ## SeamlessPurchaseNotice
 
 ```jsx
@@ -57,9 +75,9 @@ import { SeamlessPurchaseNotice } from '@semcore/limits';
 
 <TypesView type="NSSeamlessPurchaseNoticeResultModal.Props" :types={...types} />
 
-## Usage meter
+## `usage` property
 
-The usage meter is set with the `usage` property of `LimitsNotice` and `LimitsDropdownContent`.
+The usage meter is set with the `usage` property of `LimitsNotice`, `LimitsDropdownContent`, `LimitsOverlay`, and `LimitsModal`.
 
 <TypesView type="NSLimitsUsageMeter.Props" :types={...types} />
 
