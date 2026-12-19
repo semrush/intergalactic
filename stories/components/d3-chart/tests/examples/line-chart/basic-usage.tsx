@@ -1,6 +1,7 @@
 import { Box } from '@semcore/ui/base-components';
 import type { LineChartProps } from '@semcore/ui/d3-chart';
-import { Chart } from '@semcore/ui/d3-chart';
+import { Chart, minMax } from '@semcore/ui/d3-chart';
+import { scaleLinear } from 'd3-scale';
 import React from 'react';
 
 import dataPipeline, {
@@ -8,7 +9,7 @@ import dataPipeline, {
   type DataTypeMode,
   type HighlightDotsMode,
 } from './__mocks__';
-import { getChartProps, getPropsToChart } from '../stories_props_helper';
+import { type FixedContainerProps, getChartProps, getPropsToChart } from '../stories_props_helper';
 
 export type { DataTypeMode, HighlightDotsMode };
 
@@ -32,6 +33,11 @@ type LineChartStoryProps = LineChartProps & {
    */
   deltaOverride?: 'off' | keyof typeof deltaOverrides;
   withInterpolatedGaps?: boolean;
+  /**
+   * Widens the X domain by this many units on each side, so the first and last points no longer
+   * sit on the axis edges. Applied once the plot width is known.
+   */
+  xDomainPadding?: number;
 
   withReferenceLine?: boolean;
   withReferenceArea?: boolean;
@@ -110,7 +116,7 @@ const deltaOverrides = {
   },
 };
 
-const Demo = (props: LineChartStoryProps) => {
+const Demo = (props: LineChartStoryProps & FixedContainerProps) => {
   const [measuredSize, setMeasuredSize] = React.useState<[number, number] | null>(null);
   const onClickHandler = () => {
     console.log('Clicked line chart');
@@ -122,12 +128,14 @@ const Demo = (props: LineChartStoryProps) => {
     onResize,
     plotWidth,
     plotHeight,
+    withFixedContainer,
     useExplicitPlotWidth,
     highlightDots,
     dataType,
     titleFormat,
     deltaOverride,
     withInterpolatedGaps,
+    xDomainPadding,
     withReferenceLine,
     withReferenceArea,
     referenceLineValue,
@@ -171,6 +179,17 @@ const Demo = (props: LineChartStoryProps) => {
       ? deltaOverrides[deltaOverride as keyof typeof deltaOverrides]
       : undefined;
 
+  const xRangeWidth = useExplicitPlotWidth ? plotWidth : measuredSize?.[0];
+  const xScale = React.useMemo(() => {
+    if (!xDomainPadding || !xRangeWidth) return undefined;
+
+    const [xMin, xMax] = minMax(chartData, groupKey);
+
+    return scaleLinear()
+      .range([0, xRangeWidth])
+      .domain([xMin - xDomainPadding, xMax + xDomainPadding]);
+  }, [xDomainPadding, xRangeWidth, chartData, groupKey]);
+
   const responsiveChartProps: LineChartProps = {
     ...(chartProps as LineChartProps),
     groupKey,
@@ -182,6 +201,7 @@ const Demo = (props: LineChartStoryProps) => {
     ...(useExplicitPlotWidth ? { plotWidth } : {}),
     ...(tooltipTitleFormatter ? { tooltipTitleFormatter } : {}),
     ...(getPercentDelta ? { getPercentDelta } : {}),
+    ...(xScale ? { xScale } : {}),
   };
 
   if (withReferenceLine) {
@@ -214,7 +234,8 @@ const Demo = (props: LineChartStoryProps) => {
         resize='both'
         w={plotWidth}
         h={plotHeight}
-        overflow='auto'
+        overflow={withFixedContainer ? undefined : 'auto'}
+        pr={5}
       >
         <Chart.Line
           {...responsiveChartProps}
@@ -240,6 +261,7 @@ export const defaultProps = getChartProps<LineChartStoryProps>({
   highlightDots: 'none',
   dataType: 'none',
   withInterpolatedGaps: false,
+  xDomainPadding: 0,
   titleFormat: 'off',
   deltaOverride: 'off',
   withReferenceLine: false,

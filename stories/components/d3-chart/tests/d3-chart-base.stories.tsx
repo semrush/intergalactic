@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
+import CustomPatternsExample from './examples/d3-chart/custom-patterns';
 import GridAxisPropsExample, { defaultProps as BasicUsageProps } from './examples/d3-chart/grid-axis-props';
 import HoveredTickExample, { defaultProps as HoveredTickProps } from './examples/d3-chart/hovered-tick';
 import PlotAndA11yPropsExample from './examples/d3-chart/plot-props';
@@ -7,7 +8,7 @@ import ReferenceLinePropsExample from './examples/d3-chart/reference-line-props'
 import TooltipDefaultFormatExample, { defaultProps as TooltipDefaultFormatProps } from './examples/d3-chart/tooltip-default-format';
 import TooltipDeltaEdgeCasesExample, { defaultProps as TooltipDeltaEdgeCasesProps } from './examples/d3-chart/tooltip-delta-edge-cases';
 import XAsisiRenderDelayedExample from './examples/d3-chart/xAxis-ticks-render-delayed';
-import { getChartArgTypes } from './examples/stories_props_helper';
+import { fixedContainerControl, getChartArgTypes } from './examples/stories_props_helper';
 
 const meta: Meta = {
   title: 'Components/d3Charts/Tests/D3-Chart',
@@ -78,13 +79,19 @@ export const HoveredTick: StoryObj<typeof HoveredTickProps> = {
     hideHoverLine: { control: 'boolean' },
     width: { control: { type: 'number' } },
     height: { control: { type: 'number' } },
+    xDomainPadding: { control: { type: 'number', min: 0, step: 1 }, if: { arg: 'hoverType', eq: 'Line' } },
   },
   args: HoveredTickProps,
+};
+
+export const CustomPatterns: StoryObj = {
+  render: CustomPatternsExample,
 };
 
 export const TooltipDeltaEdgeCases = {
   render: TooltipDeltaEdgeCasesExample,
   argTypes: getChartArgTypes({
+    ...fixedContainerControl,
     deltaOverride: {
       control: 'select',
       options: ['off', 'custom', 'divideByZero', 'includesFirstPoint'],
@@ -96,6 +103,7 @@ export const TooltipDeltaEdgeCases = {
 export const TooltipDefaultFormat = {
   render: TooltipDefaultFormatExample,
   argTypes: getChartArgTypes({
+    ...fixedContainerControl,
     titleFormat: {
       control: 'select',
       options: ['off', 'withoutWeekday', 'short', 'monthAndYear'],

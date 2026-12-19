@@ -1,7 +1,7 @@
 {
   "name": "@semcore/data-table",
   "description": "Semrush DataTable Component",
-  "version": "18.0.1",
+  "version": "18.0.3",
   "main": "lib/cjs/index.js",
   "module": "lib/es6/index.js",
   "typings": "lib/types/index.d.ts",
@@ -17,11 +17,11 @@
     "require": "./lib/cjs/index.js"
   },
   "dependencies": {
-    "@semcore/button": "^18.0.0",
+    "@semcore/button": "^18.0.1",
     "@semcore/checkbox": "^18.0.1",
     "@semcore/spin": "^18.0.0",
-    "@semcore/tooltip": "^18.0.0",
-    "@semcore/link": "^18.0.0",
+    "@semcore/tooltip": "^18.0.1",
+    "@semcore/link": "^18.0.2",
     "@semcore/divider": "^18.0.0",
     "@semcore/widget-empty": "^18.0.0"
   },
@@ -40,6 +40,7 @@
     "@semcore/base-components": "workspace:*",
     "@semcore/link": "workspace:*",
     "@semcore/icon": "workspace:*",
+    "@semcore/limits": "workspace:*",
     "@types/node": "18.16.15",
     "csstype": "3.1.3"
   },

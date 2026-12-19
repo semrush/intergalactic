@@ -2,6 +2,17 @@
 
 CHANGELOG.md standards are inspired by [keepachangelog.com](https://keepachangelog.com/en/1.0.0/).
 
+## [18.1.2] - 2026-12-17
+
+### Changed
+
+- Theme for `SubmitButton`: from `brand` to the default `info`.
+
+### Fixed
+
+- Illustration for the success state was changed to our `MailSent`
+component.
+
 ## [18.1.0] - 2026-11-02
 
 ### Fixed

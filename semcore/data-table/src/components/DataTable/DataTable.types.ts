@@ -1,5 +1,6 @@
 import type { NSBox } from '@semcore/base-components';
 import type { Intergalactic } from '@semcore/core';
+import type { NSLimits } from '@semcore/limits';
 import type Tooltip from '@semcore/tooltip';
 import type * as React from 'react';
 
@@ -43,6 +44,8 @@ export type DataTableData = DataRowItem[];
 export type DTUse = 'primary' | 'secondary';
 
 export type Sizes = Partial<Pick<NSBox.Props, 'w' | 'wMax' | 'wMin' | 'h' | 'hMax' | 'hMin'>>;
+
+export type DataTableFixedColumnsSizes = Map<string, { width: number; height: number }>;
 
 export type DataTableProps<
   Data extends DataTableData,
@@ -163,7 +166,7 @@ export type DataTableProps<
        */
       fromColumn?: number;
       /** Limit overlay */
-      renderOverlay: () => React.ReactNode;
+      renderOverlay: () => React.ReactNode | ReturnType<NSLimits.Overlay.Component>;
     };
 
     /**
@@ -242,6 +245,11 @@ export type ColumnGroupConfig = {
 };
 
 export type ColumnsConfig = Array<ColumnItemConfig | ColumnGroupConfig>;
+
+export type FixedColumnsConfig = {
+  left: { name: string; gridColumnStart: string };
+  right: { name: string; gridColumnStart: string };
+};
 
 export type VirtualScroll =
   | boolean

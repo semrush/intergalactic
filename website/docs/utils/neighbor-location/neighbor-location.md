@@ -20,8 +20,8 @@ You may also need `flex-box` to align the components. For more information, read
 
 Grouped buttons are divided with a 1px line, color of which depends on the button's `use`:
 
-* for primary buttons: `border-primary-invert`
-* for secondary buttons: `border-primary`
+* for primary buttons: `--border-primary-invert`
+* for secondary buttons: `--border-primary`
 
 ::: tip
 Don’t group tertiary buttons this way.

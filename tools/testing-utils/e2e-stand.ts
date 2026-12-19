@@ -35,12 +35,17 @@ export const e2eStandToHtml = async (
               import ReactDOM from 'react-dom';
               import App from './${standFilePath}';
               import { I18nProvider } from '@semcore/core/lib/utils/enhances/WithI18n';
-
+              import { LimitsProvider } from '@semcore/limits';
+              import { LimitsMFProvider } from '@semcore/limits-mf-provider';
+              
+              const withLimitsProvider = ${props?._withLimitsProvider};
               const props = { ${propsCode} };
               // legacy synchronous rendering for more stable visual tests
               ReactDOM.render(
                 <I18nProvider value='${locale}'>
-                  <App {...props} />
+                  <LimitsProvider value={withLimitsProvider ? LimitsMFProvider : undefined}>
+                    <App {...props} />
+                  </LimitsProvider>
                 </I18nProvider>,
                 document.querySelector('#root')
               );

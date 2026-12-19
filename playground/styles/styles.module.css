@@ -16,7 +16,7 @@
   border-right: 1px solid var(--vp-c-divider, #E0E1E9);
   border-top-left-radius: var(--intergalactic-surface-rounded);
   overflow: auto;
-  
+
   > :first-child {
     width: fit-content
   }
@@ -38,7 +38,7 @@
   > label {
     font-size: var(--intergalactic-fs-200);
     line-height: var(--intergalactic-lh-200);
-    word-break: break-word;
+    overflow-wrap: break-word;
     margin-top: var(--intergalactic-spacing-1x);
   }
 

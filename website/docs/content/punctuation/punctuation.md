@@ -175,13 +175,13 @@ Use the curly style, just like for the quotation ‘a‘ ’marks
         <p>5. If the error persists, contact us</p>
         <p>Click the edit button next to “Billing information”.</p>
         <p>Position → Pos</p>
-        <p><u style="color: var(--intergalactic-text-link)">Cookie Policy.</u></p>
+        <p><u style="text-decoration: var(--intergalactic-text-link-primary-underline) solid underline 1px">Cookie Policy.</u></p>
     </template>
     <template #do>
         <p>5. If the error persists, contact us.</p>
         <p>Click the edit button next to “Billing information.”</p>
         <p>Position → Pos.</p>
-        <p><u style="color: var(--intergalactic-text-link)">Cookie Policy</u></p>
+        <p><u style="text-decoration: var(--intergalactic-text-link-primary-underline) solid underline 1px">Cookie Policy</u></p>
     </template>
 </DosDontsCopy>
 
@@ -197,12 +197,12 @@ Use the curly style, just like for the quotation ‘a‘ ’marks
     <template #dont>
         <img src="./static/period-dont.png" style="margin: auto; width: 160px;" alt="A hovered button with tooltip saying 'Share report' with period in the end" />
         <p style="line-height: 20px;"><img src="./static/checkbox.png" alt="Checkbox" style="display: inline; border-radius: 0; vertical-align: top;"> Remind later.</p>
-        <p>Your competitor <span style="color: var(--intergalactic-text-link)">https://rival.com</span>.</p>
+        <p>Your competitor <span style="text-decoration: var(--intergalactic-text-link-primary-underline) solid underline 1px">https://rival.com</span>.</p>
     </template>
     <template #do>
         <img src="./static/period-do.png" style="margin: auto; width: 160px;" alt="A hovered button with tooltip saying 'Share report' without period in the end" />
         <p style="line-height: 20px;"><img src="./static/checkbox.png" alt="Checkbox" style="display: inline; border-radius: 0; vertical-align: top;"> Remind later</p>
-        <p>Your competitor <span style="color: var(--intergalactic-text-link)">https://rival.com</span></p>
+        <p>Your competitor <span style="text-decoration: var(--intergalactic-text-link-primary-underline) solid underline 1px">https://rival.com</span></p>
     </template>
 </DosDontsCopy>
 

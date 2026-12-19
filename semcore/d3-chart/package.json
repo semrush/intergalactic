@@ -1,7 +1,7 @@
 {
   "name": "@semcore/d3-chart",
   "description": "Semrush D3 Chart Component",
-  "version": "18.1.0",
+  "version": "18.3.0",
   "main": "lib/cjs/index.js",
   "module": "lib/esm/index.mjs",
   "typings": "lib/types/index.d.ts",
@@ -21,7 +21,7 @@
     "@semcore/checkbox": "^18.0.1",
     "@semcore/divider": "^18.0.0",
     "@semcore/typography": "^18.0.0",
-    "@semcore/link": "^18.0.0",
+    "@semcore/link": "^18.0.2",
     "@types/d3-shape": "3.1.7",
     "@upsetjs/venn.js": "2.0.0",
     "d3-array": "3.1.6",

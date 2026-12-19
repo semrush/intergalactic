@@ -2,7 +2,7 @@ import type { Flex } from '@semcore/base-components';
 import type { Intergalactic } from '@semcore/core';
 import type { ScaleLinear } from 'd3-scale';
 
-import type { BaseChartProps } from './AbstractChart.type';
+import type { BaseChartProps } from './AbstractChart/AbstractChart.type';
 
 export type DataKey = string;
 
@@ -20,6 +20,21 @@ export type VennChartProps = Intergalactic.InternalTypings.EfficientOmit<
   yScale?: ScaleLinear<any, any>;
   /** Callback triggered when a user clicks on a circle */
   onClickVennItem?: (key: DataKey, e: React.SyntheticEvent) => void;
+  /**
+   * Rotate sets in the chart
+   * @default Math.PI / 2
+   */
+  orientation?: number;
+  /**
+   * The function for sorting sets inside the chart
+   * @default (circle1, circle2) => circle2.radius - circle1.radius
+   */
+  orientationOrder?: (c1: { radius: number }, c2: { radius: number }) => number;
+  /**
+   * Fallback for minimum value radius
+   * @default 6
+   * */
+  minRadius?: number;
 };
 
 export type VennChartDefaultProps = {
@@ -28,6 +43,9 @@ export type VennChartDefaultProps = {
   marginY: 0;
   marginX: 0;
   locale: 'en';
+  orientation: number;
+  orientationOrder: (c1: { radius: number }, c2: { radius: number }) => number;
+  minRadius: number;
 };
 
 export type VennChartType = Intergalactic.Component<typeof Flex, VennChartProps>;

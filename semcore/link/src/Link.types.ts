@@ -17,7 +17,7 @@ declare namespace NSLink {
      * Theme of Link.
      * @default 'default'.
      */
-    theme?: Theme;
+    theme?: NSLink.Theme;
     /**
    * Sets the link to the disabled state
    */

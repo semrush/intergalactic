@@ -3,7 +3,7 @@ import type { VennChartProps } from '@semcore/ui/d3-chart';
 import { Chart } from '@semcore/ui/d3-chart';
 import React from 'react';
 
-import { getChartProps, getPropsToChart } from '../stories_props_helper';
+import { type FixedContainerProps, getNoAxisChartProps, getPropsToChart } from '../stories_props_helper';
 
 type VennChartStoryProps = VennChartProps & {
   /**
@@ -15,10 +15,32 @@ type VennChartStoryProps = VennChartProps & {
    * not. The default dataset holds whole numbers only, which hides the defect entirely.
    */
   fractionalValues?: boolean;
+  /**
+   * Selects `orientationOrder` by name: the prop is a function, which neither a Storybook
+   * control nor `loadPage` props can carry.
+   *
+   * `radiusDesc` is the component default. `radiusAsc` reverses the order in which
+   * `normalizeSolution` places the sets, so with the same `orientation` the largest circle
+   * moves to the other side.
+   */
+  orientationOrderName?: OrientationOrderName;
 };
 
-const Demo = (props: VennChartStoryProps) => {
-  const { plotWidth, plotHeight, fractionalValues, ...chartProps } = getPropsToChart(props);
+export type OrientationOrderName = 'radiusDesc' | 'radiusAsc';
+
+/** The circle shape `orientationOrder` compares, as declared in `VennChartProps`. */
+type VennCircle = { radius: number };
+
+const orientationOrders: Record<OrientationOrderName, NonNullable<VennChartProps['orientationOrder']>> = {
+  radiusDesc: (c1: VennCircle, c2: VennCircle) => c2.radius - c1.radius,
+  radiusAsc: (c1: VennCircle, c2: VennCircle) => c1.radius - c2.radius,
+};
+
+const getOrientationOrder = (name: OrientationOrderName) => orientationOrders[name];
+
+const Demo = (props: VennChartStoryProps & FixedContainerProps) => {
+  const { plotWidth, plotHeight, withFixedContainer, fractionalValues, orientationOrderName, ...chartProps } =
+    getPropsToChart<VennChartStoryProps & FixedContainerProps>(props);
 
   return (
     <Box
@@ -27,11 +49,12 @@ const Demo = (props: VennChartStoryProps) => {
       resize='both'
       w={plotWidth}
       h={plotHeight}
-      overflow='auto'
+      overflow={withFixedContainer ? undefined : 'auto'}
     >
       <Chart.Venn
         {...(chartProps as VennChartProps)}
         aria-label='Venn chart'
+        {...(orientationOrderName ? { orientationOrder: getOrientationOrder(orientationOrderName) } : {})}
         {...(fractionalValues ? { data: fractionalData } : {})}
       />
     </Box>
@@ -92,10 +115,13 @@ const legendProps = {
   },
 };
 
-export const defaultProps = getChartProps<VennChartProps>({
+export const defaultProps = getNoAxisChartProps<VennChartStoryProps>({
   data,
   showLegend: true,
   legendProps,
+  orientation: Math.PI / 2,
+  orientationOrderName: 'radiusDesc',
+  minRadius: 6,
 });
 
 export default Demo;

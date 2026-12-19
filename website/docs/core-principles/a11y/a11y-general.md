@@ -52,7 +52,7 @@ In the case when you need to create a visually hidden element that should be rea
 position: absolute;
 top: auto;
 overflow: hidden;
-clip: rect(1px, 1px, 1px, 1px);
+clip-path: inset(1px);
 width: 1px;
 height: 1px;
 white-space: nowrap;

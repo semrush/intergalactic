@@ -37,12 +37,24 @@ export const locators = {
     const base = page.locator('[data-ui-name="Checkbox"]');
     return typeof index === 'number' ? base.nth(index) : base;
   },
-  tooltip: (page: Page) => page.locator('[data-ui-name="Line.Tooltip"], [data-ui-name="HoverLine.Tooltip"]'),
+  /** `Chart.*` render `Tooltip`; the legacy stories render `HoverLine.Tooltip` / `HoverRect.Tooltip`. */
+  tooltip: (page: Page) => page.locator('[data-ui-name="Tooltip"], [data-ui-name="HoverLine.Tooltip"], [data-ui-name="HoverRect.Tooltip"]'),
   linePath: (page: Page) => page.locator('path[data-ui-name="Line"]'),
   plotPath: (page: Page) => page.locator('svg[data-ui-name="Plot"] path'),
 };
 
 const BASIC_USAGE_STORY = 'stories/components/d3-chart/tests/examples/line-chart/basic-usage.tsx';
+const PATTERN_DASHARRAY_STORY = 'stories/components/d3-chart/tests/examples/line-chart/pattern-dasharray.tsx';
+
+/** Series count covering every default pattern, and the number of distinct default dasharrays. */
+const PATTERN_SERIES_COUNT = 24;
+const DASHARRAYS_COUNT = 12;
+/** CUSTOM_DASHARRAYS of PATTERN_DASHARRAY_STORY ('3 3', '10 2', '1 5') as computed style. */
+const CUSTOM_DASHES = ['3px, 3px', '10px, 2px', '1px, 5px'];
+
+/** The dash each line is drawn with: '4.0 4' and '4 4' read the same, an invalid value reads 'none'. */
+const readDashes = (lines: Locator) =>
+  lines.evaluateAll((paths) => paths.map((path) => getComputedStyle(path).strokeDasharray));
 
 /* =====================================================
 @visual
@@ -101,11 +113,8 @@ test.describe(`${TAG.VISUAL}`, () => {
       name: 'All features enabled, standard size',
       plotWidth: 500,
       plotHeight: 300,
-      marginX: 40,
-      marginY: 40,
       showXAxis: true,
       showYAxis: true,
-      invertAxis: false,
       showTooltip: true,
       showTotalInTooltip: true,
       showLegend: true,
@@ -117,11 +126,8 @@ test.describe(`${TAG.VISUAL}`, () => {
       name: 'Large size, minimal margins, no axes',
       plotWidth: 700,
       plotHeight: 400,
-      marginX: 20,
-      marginY: 20,
       showXAxis: false,
       showYAxis: false,
-      invertAxis: false,
       showTooltip: true,
       showTotalInTooltip: false,
       showLegend: true,
@@ -130,46 +136,11 @@ test.describe(`${TAG.VISUAL}`, () => {
       duration: 0,
     },
     {
-      name: 'Inverted axis, small size, no tooltip',
-      plotWidth: 400,
-      plotHeight: 250,
-      marginX: 60,
-      marginY: 60,
-      showXAxis: true,
-      showYAxis: false,
-      invertAxis: true,
-      showTooltip: false,
-      showTotalInTooltip: false,
-      showLegend: false,
-      showDots: true,
-      patterns: false,
-      duration: 0,
-    },
-    {
-      name: 'Inverted, large margins, patterns',
-      plotWidth: 600,
-      plotHeight: 350,
-      marginX: 80,
-      marginY: 50,
-      showXAxis: false,
-      showYAxis: true,
-      invertAxis: true,
-      showTooltip: true,
-      showTotalInTooltip: true,
-      showLegend: false,
-      showDots: false,
-      patterns: true,
-      duration: 0,
-    },
-    {
       name: 'Minimal features, medium size',
       plotWidth: 450,
       plotHeight: 280,
-      marginX: 30,
-      marginY: 70,
       showXAxis: true,
       showYAxis: true,
-      invertAxis: false,
       showTooltip: false,
       showTotalInTooltip: true,
       showLegend: true,
@@ -181,11 +152,8 @@ test.describe(`${TAG.VISUAL}`, () => {
       name: 'No legend, mixed features',
       plotWidth: 550,
       plotHeight: 320,
-      marginX: 45,
-      marginY: 35,
       showXAxis: true,
       showYAxis: false,
-      invertAxis: false,
       showTooltip: true,
       showTotalInTooltip: false,
       showLegend: false,
@@ -382,7 +350,7 @@ test.describe(`${TAG.VISUAL}`, () => {
 
   test('Verify patterns and symbols for dots mouse interactions', {
     tag: [TAG.PRIORITY_HIGH, TAG.MOUSE, '@line-chart', '@d3-chart', '@base-components', '@flex-box', '@chart-legend', '@checkbox'],
-  }, async ({ page }) => {
+  }, async ({ page, browserName }) => {
     await loadPage(
       page,
       'stories/components/d3-chart/docs/examples/line-chart/legend-and-symbols-for-dots.tsx',
@@ -395,14 +363,17 @@ test.describe(`${TAG.VISUAL}`, () => {
 
     await test.step('Verify highlights when hover the checkbox', async () => {
       await locators.checkbox(page, 1).hover();
-      await expect(page).toHaveScreenshot();
+      // WebKit issue: dimmed lines with the reveal clip-path have their tail cut at a random point
+      if (browserName !== 'webkit') {
+        await expect(page).toHaveScreenshot('line-chart-patterns-legend-hover.png');
+      }
     });
 
     await test.step('Verify not highlights when hover unchecked checkbox', async () => {
       await locators.checkbox(page, 1).click();
       await locators.checkbox(page, 1).hover();
       await page.waitForTimeout(200);
-      await expect(page).toHaveScreenshot();
+      await expect(page).toHaveScreenshot('line-chart-patterns-legend-unchecked-hover.png');
     });
   });
 
@@ -445,7 +416,7 @@ test.describe(`${TAG.VISUAL}`, () => {
   });
 
   test('Verify forecast, potential and highlighted dots render', {
-    tag: [TAG.PRIORITY_MEDIUM, '@line-chart', '@d3-chart', '@checkbox'],
+    tag: [TAG.PRIORITY_MEDIUM, '@d3-chart', '@base-components', '@flex-box', '@checkbox', '@line-chart'],
   }, async ({ page }) => {
     await loadPage(page, BASIC_USAGE_STORY, 'en', { dataType: 'both', highlightDots: 'mixed', duration: 0 });
     await locators.plot(page).first().waitFor({ state: 'visible' });
@@ -472,15 +443,15 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
       'en',
     );
 
-    await test.step('Verify duration attribute on groups', async () => {
+    await test.step('Verify dots animate with the default 500ms duration', async () => {
       await locators.plot(page).first().waitFor({ state: 'visible' });
 
-      await expect(locators.group(page, 0)).toHaveAttribute('duration', '500ms');
+      await expect(locators.plot(page).locator('circle').first()).toHaveCSS('transition-duration', '0.5s');
     });
   });
 
   test('Verify data line stroke width is 2px', {
-    tag: [TAG.PRIORITY_MEDIUM, '@line-chart', '@d3-chart', '@checkbox'],
+    tag: [TAG.PRIORITY_MEDIUM, '@d3-chart', '@base-components', '@flex-box', '@checkbox', '@line-chart'],
   }, async ({ page }) => {
     await loadPage(page, BASIC_USAGE_STORY, 'en', { dataType: 'both' });
     await locators.plot(page).first().waitFor({ state: 'visible' });
@@ -495,8 +466,75 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     });
   });
 
+  test('Verify hovering a legend item keeps a chart with dots rendered', {
+    tag: [TAG.PRIORITY_HIGH, TAG.MOUSE, '@line-chart', '@d3-chart', '@chart-legend', '@checkbox'],
+  }, async ({ page }) => {
+    const pageErrors: string[] = [];
+    page.on('pageerror', (error) => pageErrors.push(error.message));
+
+    await loadPage(page, BASIC_USAGE_STORY, 'en', { showDots: true, duration: 0 });
+    await locators.plot(page).waitFor({ state: 'visible' });
+    await expect(locators.dots(page)).not.toHaveCount(0);
+
+    await test.step('Hover the first legend item: the chart and its dots stay rendered', async () => {
+      await locators.legendItem(page).first().hover();
+
+      await expect(locators.plot(page)).toBeVisible();
+      await expect(locators.dots(page)).not.toHaveCount(0);
+      expect(pageErrors).toEqual([]);
+    });
+  });
+
+  test.describe('Pattern dashes', () => {
+    test('Verify any 12 neighbouring pattern lines get distinct dashes', {
+      tag: [TAG.PRIORITY_HIGH, '@d3-chart', '@line-chart', '@base-components', '@flex-box', '@typography', '@checkbox'],
+    }, async ({ page }) => {
+      await loadPage(page, PATTERN_DASHARRAY_STORY, 'en', { seriesCount: PATTERN_SERIES_COUNT, patterns: true });
+
+      const lines = locators.linePath(page);
+      await expect(lines).toHaveCount(PATTERN_SERIES_COUNT);
+
+      const dashes = await readDashes(lines);
+
+      await test.step('Verify every line is dashed', async () => {
+        expect(dashes.filter((dash) => dash === 'none')).toEqual([]);
+      });
+
+      await test.step('Verify a dash repeats only after a full cycle of 12 series', async () => {
+        for (let start = 0; start <= PATTERN_SERIES_COUNT - DASHARRAYS_COUNT; start++) {
+          const neighbours = dashes.slice(start, start + DASHARRAYS_COUNT);
+          const uniqDashes = new Set(neighbours);
+
+          expect(uniqDashes.size, `series ${start + 1}–${start + DASHARRAYS_COUNT}`).toBe(DASHARRAYS_COUNT);
+        }
+      });
+    });
+
+    test('Verify lines are solid without patterns', {
+      tag: [TAG.PRIORITY_HIGH, '@d3-chart', '@line-chart', '@base-components', '@flex-box', '@typography', '@checkbox'],
+    }, async ({ page }) => {
+      await loadPage(page, PATTERN_DASHARRAY_STORY, 'en', { seriesCount: 3, patterns: false });
+
+      const lines = locators.linePath(page);
+      await expect(lines).toHaveCount(3);
+
+      expect(await readDashes(lines)).toEqual(['none', 'none', 'none']);
+    });
+
+    test('Verify custom patterns apply their own dasharrays', {
+      tag: [TAG.PRIORITY_MEDIUM, '@d3-chart', '@line-chart', '@base-components', '@flex-box', '@typography', '@checkbox'],
+    }, async ({ page }) => {
+      await loadPage(page, PATTERN_DASHARRAY_STORY, 'en', { seriesCount: 4, customPatterns: true });
+
+      const lines = locators.linePath(page);
+      await expect(lines).toHaveCount(4);
+
+      expect(await readDashes(lines)).toEqual([...CUSTOM_DASHES, CUSTOM_DASHES[0]]);
+    });
+  });
+
   test('Verify forecast and potential render as separate dashed segments', {
-    tag: [TAG.PRIORITY_MEDIUM, '@line-chart', '@d3-chart', '@checkbox'],
+    tag: [TAG.PRIORITY_MEDIUM, '@d3-chart', '@base-components', '@flex-box', '@checkbox', '@line-chart'],
   }, async ({ page }) => {
     await loadPage(page, BASIC_USAGE_STORY, 'en', { dataType: 'both', duration: 0 });
     await locators.plot(page).first().waitFor({ state: 'visible' });
@@ -531,7 +569,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
   });
 
   test('Verify the potential segment is painted by a gradient that exists', {
-    tag: [TAG.PRIORITY_MEDIUM, '@line-chart', '@d3-chart', '@checkbox'],
+    tag: [TAG.PRIORITY_MEDIUM, '@d3-chart', '@base-components', '@flex-box', '@checkbox', '@line-chart'],
   }, async ({ page }) => {
     await loadPage(page, BASIC_USAGE_STORY, 'en', { dataType: 'potential', duration: 0 });
     await locators.plot(page).first().waitFor({ state: 'visible' });
@@ -583,7 +621,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
   });
 
   test('Verify interpolated points are dropped from the series without breaking it', {
-    tag: [TAG.PRIORITY_MEDIUM, '@line-chart', '@d3-chart', '@checkbox'],
+    tag: [TAG.PRIORITY_MEDIUM, '@d3-chart', '@base-components', '@flex-box', '@checkbox', '@line-chart'],
   }, async ({ page }) => {
     await loadPage(page, BASIC_USAGE_STORY, 'en', { withInterpolatedGaps: true, duration: 0 });
     await locators.plot(page).first().waitFor({ state: 'visible' });
@@ -623,7 +661,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     };
 
     test('Verify chart auto-sizes to its container and aspect derives the height', {
-      tag: [TAG.PRIORITY_HIGH, '@line-chart', '@d3-chart', '@responsive', '@base-components', '@flex-box', '@checkbox'],
+      tag: [TAG.PRIORITY_HIGH, '@line-chart', '@d3-chart', '@base-components', '@flex-box', '@checkbox'],
     }, async ({ page }) => {
       await test.step('Verify Plot renders with a measured non-zero size without plotWidth/plotHeight', async () => {
         await loadPage(page, BASIC_USAGE_STORY, 'en');
@@ -649,7 +687,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     });
 
     test('Verify hMin clamps the aspect-derived height to the minimum', {
-      tag: [TAG.PRIORITY_MEDIUM, '@line-chart', '@d3-chart', '@responsive', '@base-components', '@flex-box', '@checkbox'],
+      tag: [TAG.PRIORITY_MEDIUM, '@line-chart', '@d3-chart', '@base-components', '@flex-box', '@checkbox'],
     }, async ({ page }) => {
       await loadPage(page, BASIC_USAGE_STORY, 'en', { aspect: 10, hMin: 120 });
       await page.waitForTimeout(500);
@@ -661,7 +699,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     });
 
     test('Verify hMax clamps the aspect-derived height to the maximum', {
-      tag: [TAG.PRIORITY_MEDIUM, '@line-chart', '@d3-chart', '@responsive', '@base-components', '@flex-box', '@checkbox'],
+      tag: [TAG.PRIORITY_MEDIUM, '@line-chart', '@d3-chart', '@base-components', '@flex-box', '@checkbox'],
     }, async ({ page }) => {
       await loadPage(page, BASIC_USAGE_STORY, 'en', { aspect: 0.5, hMax: 180 });
       await page.waitForTimeout(500);
@@ -673,7 +711,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
     });
 
     test('Verify explicit plotWidth takes priority over container measurement', {
-      tag: [TAG.PRIORITY_HIGH, '@line-chart', '@d3-chart', '@responsive', '@base-components', '@flex-box', '@checkbox'],
+      tag: [TAG.PRIORITY_HIGH, '@line-chart', '@d3-chart', '@base-components', '@flex-box', '@checkbox'],
     }, async ({ page }) => {
       await loadPage(page, BASIC_USAGE_STORY, 'en', { useExplicitPlotWidth: true, plotWidth: 250 });
       await page.waitForTimeout(500);

@@ -1,13 +1,13 @@
 import type { Property } from 'csstype';
 import type * as React from 'react';
 
-import type { BodyPropsInner } from '../Body/Body.types';
 import type { DataTableCellProps } from '../Body/Cell.types';
 import type { ROW_GROUP } from '../DataTable/DataTable';
 import type {
   ColumnGroupConfig,
   ColumnItemConfig,
   DataTableData,
+  DataTableFixedColumnsSizes,
   DataTableProps,
   DTUse,
   SortDirection,
@@ -65,8 +65,6 @@ export type DTColumn = ColumnItemConfig &
     children?: React.ReactNode | React.FC;
 
     gridArea?: string;
-
-    showShadowVertical?: boolean;
   };
 
 export type DataTableColumnProps = CommonColumnType & {
@@ -99,7 +97,6 @@ export type ColumnPropsInner<
   gridTemplateAreas: string[];
   sticky: boolean;
   onClick: DataTableCellProps<Data, UniqKeyType>['onClick'];
-  shadowVertical?: BodyPropsInner<Data, UniqKeyType>['shadowVertical'];
   scrollDirection?: 'horizontal' | 'vertical' | 'both';
-  headerNodesMap: Map<string, React.RefObject<HTMLDivElement>>;
+  headerNodesMap: DataTableFixedColumnsSizes;
 };

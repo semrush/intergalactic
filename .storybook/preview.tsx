@@ -1,4 +1,5 @@
 import { PortalProvider } from '@semcore/base-components';
+import { I18nProvider } from '@semcore/core/lib/utils/enhances/WithI18n';
 import type { Preview } from '@storybook/react-vite';
 import React from 'react';
 
@@ -94,6 +95,19 @@ const withPortalProvider = (
   );
 };
 
+const withLocaleProvider = (
+  Story: StorybookStory,
+  params: StorybookDecoratorParams,
+) => {
+  const locale = params.globals.locale ?? 'en';
+
+  return (
+    <I18nProvider value={locale}>
+      <Story />
+    </I18nProvider>
+  );
+};
+
 const preview: Preview = {
   parameters: {
     options: {
@@ -159,6 +173,30 @@ const preview: Preview = {
         dynamicTitle: true,
       },
     },
+    locale: {
+      name: 'Locale',
+      defaultValue: 'en',
+      toolbar: {
+        icon: 'globe',
+        dynamicTitle: true,
+        items: [
+          { value: 'en', title: 'English' },
+          { value: 'de', title: 'Deutsch' },
+          { value: 'es', title: 'Español' },
+          { value: 'fr', title: 'Français' },
+          { value: 'it', title: 'Italiano' },
+          { value: 'ja', title: '日本語' },
+          { value: 'ko', title: '한국어' },
+          { value: 'nl', title: 'Nederlands' },
+          { value: 'pt', title: 'Português' },
+          { value: 'tr', title: 'Türkçe' },
+          { value: 'vi', title: 'Tiếng Việt' },
+          { value: 'zh', title: '中文' },
+          { value: 'pl', title: 'Polski' },
+          { value: 'sv', title: 'Svenska' },
+        ],
+      },
+    },
   },
 
   initialGlobals: {
@@ -168,6 +206,7 @@ const preview: Preview = {
   decorators: [
     withStrictMode,
     withTheme,
+    withLocaleProvider,
     withPortalProvider,
     withLayout,
   ],

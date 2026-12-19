@@ -3,13 +3,13 @@ import type { ScatterPlotChartProps } from '@semcore/ui/d3-chart';
 import { Chart } from '@semcore/ui/d3-chart';
 import React from 'react';
 
-import { getChartProps, getPropsToChart } from '../stories_props_helper';
+import { type FixedContainerProps, getChartProps, getPropsToChart } from '../stories_props_helper';
 
-const Demo = (props: ScatterPlotChartProps) => {
+const Demo = (props: ScatterPlotChartProps & FixedContainerProps) => {
   const onClickHandler = () => {
     console.log('Clicked scatterplot item');
   };
-  const { plotWidth, plotHeight, ...chartProps } = getPropsToChart(props);
+  const { plotWidth, plotHeight, withFixedContainer, ...chartProps } = getPropsToChart(props);
 
   return (
     <Box
@@ -18,7 +18,8 @@ const Demo = (props: ScatterPlotChartProps) => {
       resize='both'
       w={plotWidth}
       h={plotHeight}
-      overflow='auto'
+      overflow={withFixedContainer ? undefined : 'auto'}
+      pr={5}
     >
       <Chart.ScatterPlot
         {...chartProps}

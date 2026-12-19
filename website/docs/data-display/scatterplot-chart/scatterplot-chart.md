@@ -49,7 +49,7 @@ Table: Scatterplot chart styles
 
 | Case              | Appearance example                     | Styles                                                                                                                                                                                                                                 |
 | ----------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| One data set      | ![](static/no-correlation.png)         | The default color for the category is `--chart-palette-order-blue` (or `--blue-300`) with 50% transparency. However, if necessary, you can select any other color from the [chart palette](/data-display/color-palette/color-palette). |
+| One data set      | ![](static/no-correlation.png)         | The default color for the category is `--chart-palette-order-1`. However, if necessary, you can select any other color from the [chart palette](/data-display/color-palette/color-palette). |
 | Several data sets | ![](static/positive-correlation-2.png) | Use colors from the [chart palette](/data-display/color-palette/color-palette).                                                                                                                                                        |
 
 ## Value label

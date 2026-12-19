@@ -2,11 +2,10 @@ import type * as React from 'react';
 
 import type { ColumnPropsInner, DTColumn } from './Column.types';
 import type { ISelectedRows } from '../../store/SelectableRows';
-import type { BodyPropsInner } from '../Body/Body.types';
 import type { DataTableCellProps } from '../Body/Cell.types';
 import type { DTRow } from '../Body/Row.types';
 import type { ROW_GROUP } from '../DataTable/DataTable';
-import type { DataTableData, DataTableProps, DTUse } from '../DataTable/DataTable.types';
+import type { DataTableData, DataTableProps, DTUse, DataTableFixedColumnsSizes } from '../DataTable/DataTable.types';
 
 export type DataTableHeadProps = {
   /**
@@ -62,15 +61,11 @@ export type HeadPropsInner<
   onChangeSelectAll?: (selectedRows: UniqKeyType[], event?: React.SyntheticEvent<HTMLElement>) => void;
   flatRows: DTRow<UniqKeyType>[];
 
-  getFixedStyle: (
-    cell: Pick<DTColumn, 'name' | 'fixed'>,
-  ) => [side: 'left' | 'right', style: string | number] | [side: undefined, style: undefined];
   onCellClick: DataTableCellProps<Data, UniqKeyType>['onClick'];
-  shadowVertical?: BodyPropsInner<Data, UniqKeyType>['shadowVertical'];
   scrollDirection?: ColumnPropsInner<Data, UniqKey, UniqKeyType>['scrollDirection'];
   isDataEmpty: boolean;
 
   withAnimation: boolean;
 
-  headerNodesMap: Map<string, React.RefObject<HTMLDivElement>>;
+  headerNodesMap: DataTableFixedColumnsSizes;
 };

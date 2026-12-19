@@ -919,6 +919,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
         await page.keyboard.type('http://', { delay: 10 });
         await page.keyboard.press('Enter');
         await expect(locators.rows(page)).toHaveCount(2);
+        await expect(locators.row(page, 0)).not.toContainText('http://');
         await expect(locators.counter(page)).toHaveText('0/15of 15 lines');
         await page.keyboard.press('Backspace');
         await expect(locators.rows(page)).toHaveCount(0);

@@ -1,6 +1,6 @@
 import { Flex } from '@semcore/ui/base-components';
 import Button from '@semcore/ui/button';
-import { Plot, Venn } from '@semcore/ui/d3-chart';
+import { Chart } from '@semcore/ui/d3-chart';
 import React from 'react';
 
 import VennMockData from '../../../__mocks__/venn';
@@ -18,13 +18,14 @@ const Demo = () => {
 
   return (
     <Flex alignItems='flex-start' direction='column'>
-      <Plot height={300} width={400} data={data}>
-        <Venn orientation={orientations[orientation]} orientationOrder={orders[order]}>
-          <Venn.Circle dataKey='F' name='F' />
-          <Venn.Circle dataKey='S' name='S' />
-          <Venn.Intersection dataKey='F/S' name='F/S' />
-        </Venn>
-      </Plot>
+      <Chart.Venn
+        w={300}
+        h={300}
+        showLegend={false}
+        data={data}
+        orientation={orientations[orientation]}
+        orientationOrder={orders[order]}
+      />
       <Flex direction='row'>
         <Button onClick={() => setOrientation(Number(!orientation))} mr={2}>
           Switch orientation

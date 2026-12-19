@@ -30,8 +30,75 @@ exports[`FeedbackForm > Verify data-ui-name 1`] = `
                 {
                   "children": [
                     {
-                      "children": [],
-                      "uiName": null,
+                      "children": [
+                        {
+                          "children": [],
+                          "uiName": null,
+                        },
+                        {
+                          "children": [],
+                          "uiName": null,
+                        },
+                        {
+                          "children": [],
+                          "uiName": null,
+                        },
+                        {
+                          "children": [],
+                          "uiName": null,
+                        },
+                        {
+                          "children": [],
+                          "uiName": null,
+                        },
+                        {
+                          "children": [],
+                          "uiName": null,
+                        },
+                        {
+                          "children": [],
+                          "uiName": null,
+                        },
+                        {
+                          "children": [],
+                          "uiName": null,
+                        },
+                        {
+                          "children": [],
+                          "uiName": null,
+                        },
+                        {
+                          "children": [],
+                          "uiName": null,
+                        },
+                        {
+                          "children": [],
+                          "uiName": null,
+                        },
+                        {
+                          "children": [
+                            {
+                              "children": [],
+                              "uiName": null,
+                            },
+                          ],
+                          "uiName": null,
+                        },
+                        {
+                          "children": [
+                            {
+                              "children": [],
+                              "uiName": null,
+                            },
+                            {
+                              "children": [],
+                              "uiName": null,
+                            },
+                          ],
+                          "uiName": null,
+                        },
+                      ],
+                      "uiName": "MailSent",
                     },
                     {
                       "children": [],

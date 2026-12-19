@@ -28,13 +28,6 @@ package-lock.json
 # Test snapshots
 __diff_output__
 
-# My test directory
-test2/
-
-# Mac index file
-Icon[
-]
-
 # Env variable
 .env
 
@@ -81,3 +74,6 @@ storybook-static
 
 # TS
 **/*.tsbuildinfo
+
+#MF
+**/.mf

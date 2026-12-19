@@ -12,13 +12,16 @@ tabs: Design('link'), A11y('link-a11y'), API('link-api'), Examples('link-code'),
 
 ## Appearance
 
-**Default link:** An accent control that links to another web page.
+Link has 4 standard themes: `default`, `light`, `accent`, and `invert`.
 
-![](static/default-link.png)
+Table: Link themes
 
-**Custom link:** A link with customized functionality and visual appearance. When creating custom links, follow the basic rules of default links. Avoid excessive use of custom links in your interface. Color for hover and active states, and color for icon is calculated with CSS filter, so you don't need to set them by yourself.
-
-![](static/custom-link.png)
+| Theme   | Appearance example            | Usage                                                                                                                                                                                                                         |
+| ------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Default | ![](static/default-theme.png) | Default link style for most cases.                                                                                                                                                                                            |
+| Light   | ![](static/light-theme.png)   | Secondary style for links that have less priority within the content block or page.                                                                                                                                           |
+| Accent  | ![](static/accent-theme.png)  | Links that help the user accomplish important tasks. Use sparingly, make sure there's no more than one or two accent links within the same content block. Avoid using this theme for repeating links, for example, in tables. |
+| Invert  | ![](static/invert-theme.png)  | Use on dark or colored backgrounds.                                                                                                                                                                                           |
 
 ### Sizes and margins
 
@@ -34,12 +37,6 @@ Table: Link text and addon sizes and margins
 | 12-16px (`--fs-100`-`--fs-300` tokens)  | ![](static/link-m.png) | M         |
 | 20px and bigger (from `--fs-400` token) | ![](static/link-l.png) | L         |
 
-### Links on dark and colored background
-
-Default links can be used on a colored background within a [Notice](/components/notice/notice) component.
-
-![](static/default-yes.png)
-
 ## Grouped links
 
 For links placed in one line, maintain a margin between them that's a multiple of 4px:
@@ -53,13 +50,13 @@ For links placed in one line, maintain a margin between them that's a multiple o
 
 Table: Default link states
 
-| State           | Appearance                           | Description                                                                                                                                                                                                     | Cursor    |
-| --------------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
-| Normal          | ![](static/default.png)              | The link uses the `--text-link` token for color without underline.                                                                                                                                              | `pointer` |
-| Active/hover    | ![](static/hover-active.png)         | The link changes its color to `--text-link-hover-active` and displays a solid underline on hover. If the link includes an icon, the icon's color changes alongside the text as they share the same active zone. | `pointer` |
-| Disabled        | ![](static/disabled.png)             | The component's transparency decreases from 100% to 30% to indicate the disabled state. Use this state sparingly and provide a tooltip with a message for the disabled link.                                    | `default` |
-| Visited         | ![](static/default-visited.png)      | The link uses the `--text-link-visited` token for color. This state is optional.                                                                                                                                | `pointer` |
-| Visited (hover) | ![](static/hover-active-visited.png) | The link uses the `--text-link-visited` token for color and displays a solid underline on hover. This state is optional.                                                                                        | `pointer` |
+| State           | Appearance                           | Description                                                                                                                          |
+| --------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Normal          | ![](static/default.png)              | `Default` and `Invert` links are underlined, while `Light` and `Accent` aren't.                                                      |
+| Hover/Active    | ![](static/hover-active.png)         | All links become underlined on hover, regardless of theme.                                                                           |
+| Disabled        | ![](static/disabled.png)             | The component's opacity changes to `--disabled-opacity`. Use this state sparingly and make sure it's clear why the link is disabled. |
+| Visited         | ![](static/default-visited.png)      | The link uses the `--text-link-visited` token for color. This state is optional.                                                     |
+| Visited (hover) | ![](static/hover-active-visited.png) | The link uses the `--text-link-visited` token for color and displays a solid underline on hover. This state is optional.             |
 
 <!--
 Hided this section because it's for the dark theme.
@@ -84,7 +81,7 @@ _Links shouldn't be too large on mobile. Very large links that take up much of t
 [Yale University article about the accessible links](https://usability.yale.edu/web-accessibility/articles/links#other-design-considerations)
 :::
 
-For a link that leads to another page or opens a modal dialog, the link text should clearly indicate the type of page or modal window it will be. Use an infinitive form ("What should be done?") for the link text.
+Link text should clearly indicate where the link leads to. Use an infinitive form ("What should be done?") for the link text.
 
 ![](static/name-example-1.png)
 
@@ -94,7 +91,7 @@ Avoid using very short link names as they can be difficult to click. If the link
 
 ![](static/name-example-3.png)
 
-Always put quotation marks inside the link.
+Always include quotation marks within the link.
 
 ![](static/name-example-4.png)
 
@@ -146,24 +143,18 @@ Table: How to choose what type of link you should use
 
 ## External links
 
-::: tip
-External links always open in a new tab.
-:::
+Links that lead to external domains automatically display the external indicator and open in a new tab. You don't need to set this manually in most cases, but if necessary it can be done with the `isExternal` property.
 
-Table: Cases for appearance of external links
+There's an exception to that — links that look like URLs don't have the external indicator (but still open in a new tab).
 
-| Case description                                                                                                                                                                                                                                                      | Transition inside product | Transition to external resource | Appearance example             |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- | ------------------------------- | ------------------------------ |
-| Link leads to a page within the product. In this case, you don't need to add the `LinkExternal` icon to the link. Add URL only to the link text.                                                                                                                      | ✅                        | ❌                              | ![](static/link-example-1.png) |
-| If the link leads to an external website or product, then only the `LinkExternal` icon next to the link should have a URL. The icon is always gray.                                                                                                                   | ❌                        | ✅                              | ![](static/link-example-2.png) |
-| If the link leads to both a page within the product and an external resource, the text and `LinkExternal` icon must have a different URL and color. The text always leads to a page within the product, and `LinkExternal` icon always leads to an external resource. | ✅                        | ✅                              | ![](static/link-example-3.png) |
+Table: external and internal links
 
-### Styles
-
-- Use the `LinkExternal` icon with M size and `--icon-secondary-neutral` color to indicate the transition to an external resource.
-- The icon should always have a `margin-left: var(--spacing-1x)`.
-- When hovering over the icon, it changes color to the darker one with CSS filter.
-- If necessary, you can use link styles to highlight the external resource icon.
+| Case                                                   | Appearance example                 | Description                                                                                                               |
+| ------------------------------------------------------ | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Link leads to an external website                      | ![](static/external.png)           | Link text doesn't start with `https`. Link has an arrow indicator on the right.                                           |
+| Link leads to an external website and looks like a URL | ![](static/external-url.png)       | Link text starts with `https`. There's no arrow indicator. Link **should** lead to the displayed URL and not to a report. |
+| Link leads to another page within the same website     | ![](static/internal.png)           | Link looks like text and doesn't have an indicator                                                                        |
+| Link leads to a place within the same page             | ![](static/internal-same-page.png) | Link looks like text and doesn't have an indicator                                                                        |
 
 ## Usage in UX/UI
 

@@ -1,0 +1,14 @@
+SContainer {
+  flex-direction: column;
+  gap: var(--intergalactic-spacing-6x, 24px);
+  align-items: center;
+  width: 360px;
+
+  STextBlock {
+    STitle {
+      margin-right: 0;
+      font-size: var(--intergalactic-fs-400, 20px);
+      line-height: var(--intergalactic-lh-400, 1.2);
+    }
+  }
+}

@@ -1,0 +1,257 @@
+import { expect, test } from '@semcore/testing-utils/playwright';
+import type { Locator, Page } from '@semcore/testing-utils/playwright';
+import { loadPage } from '@semcore/testing-utils/shared/helpers';
+import { TAG } from '@semcore/testing-utils/shared/tags';
+
+const NOTICE = 'stories/components/limits/tests/examples/seamless-purchase-notice/seamless-purchase-notice.tsx';
+const MODAL = 'stories/components/limits/tests/examples/seamless-purchase-notice/seamless-purchase-result-modal.tsx';
+const NOTICE_TAGS = ['@limits', '@base-components', '@flex-box'];
+const MODAL_TAGS = ['@limits', '@button', '@modal'];
+const SCREENSHOT_MARGIN = 8;
+
+const noticeProps = { price: '$100', name: 'SuperApp', state: 'default', w: 310, _withLimitsProvider: true };
+const modalProps = {
+  state: 'success',
+  title: 'SuperApp is added to your subscription',
+  description: 'You can start using it right now.',
+  supportLink: 'https://example.com/support',
+  visible: true,
+  _withLimitsProvider: true,
+};
+
+/** Each visible variant once: the optional info button hidden, the processing state, and the skeleton while the texts provider is not loaded. */
+const noticeVariants = [
+  { name: 'default', props: {} },
+  { name: 'hide-description-tooltip', props: { hideDescriptionTooltip: true } },
+  { name: 'processing', props: { state: 'processing' } },
+  { name: 'skeleton', props: { _withLimitsProvider: false } },
+] as const;
+
+const modalVariants = [
+  { state: 'success', buttons: ['Close', 'Got it'] },
+  { state: 'error', buttons: ['Close', 'Try again', 'Contact support'] },
+] as const;
+
+/** The success snapshot uses a description that wraps, so the snapshot also shows it centered. */
+const LONG_DESCRIPTION = 'You can start using it right now. '.repeat(3).trim();
+
+const locators = {
+  stand: (page: Page) => page.locator('#root'),
+  root: (page: Page) => page.locator('[data-ui-name="Limits.SeamlessPurchaseNotice"]'),
+  infoButton: (page: Page) => page.getByRole('button', { name: 'How today’s charge is calculated' }),
+  tooltip: (page: Page) => page.getByRole('dialog', { name: 'How today’s charge is calculated' }),
+  openButton: (page: Page) => page.getByRole('button', { name: 'Open modal' }),
+  modal: (page: Page) => page.locator('[data-ui-name="Limits.SeamlessPurchaseNoticeResultModal"]'),
+  modalButton: (page: Page, name: string) =>
+    name === 'Contact support'
+      ? locators.modal(page).getByRole('link', { name })
+      : locators.modal(page).getByRole('button', { name, exact: true }),
+};
+
+const getBox = async (locator: Locator) => {
+  const box = await locator.boundingBox();
+  expect(box).not.toBeNull();
+
+  return box!;
+};
+
+/** The skeleton animation never ends, so it is skipped. */
+const waitForAnimations = (locator: Locator) =>
+  locator.evaluate((element) => Promise.all(element.getAnimations({ subtree: true })
+    .filter((animation) => animation.effect?.getTiming().iterations !== Infinity)
+    .map((animation) => animation.finished)));
+
+const openModal = async (page: Page, props: Record<string, unknown>) => {
+  await loadPage(page, MODAL, 'en', { ...modalProps, ...props });
+  await expect(locators.modal(page)).toBeVisible();
+  await waitForAnimations(locators.modal(page));
+};
+
+/** Stops the Spin animation at a fixed frame so processing snapshots are stable, as in spin.browser-test. */
+const pauseSpinner = (page: Page) =>
+  page.addStyleTag({
+    content: `
+      [data-ui-name="Spin"],
+      [data-ui-name="Spin"] circle {
+        animation-delay: -1s !important;
+        animation-play-state: paused !important;
+      }
+    `,
+  });
+
+/* =====================================================
+@visual
+Visual states, hover and focus styles, paddings, margins, and snapshots.
+===================================================== */
+test.describe(`${TAG.VISUAL}`, () => {
+  test.describe('Seamless purchase notice', () => {
+    noticeVariants.forEach(({ name, props }) => {
+      test(`Verify seamless purchase notice: ${name}`, {
+        tag: [TAG.PRIORITY_HIGH, ...NOTICE_TAGS],
+      }, async ({ page }) => {
+        await loadPage(page, NOTICE, 'en', { ...noticeProps, ...props });
+        await pauseSpinner(page);
+        await expect(locators.stand(page)).toHaveScreenshot(`spn-${name}.png`);
+      });
+    });
+  });
+
+  test.describe('Result modal', () => {
+    [
+      { name: 'success', props: { state: 'success', description: LONG_DESCRIPTION } },
+      { name: 'error', props: { state: 'error' } },
+      { name: 'success-skeleton', props: { state: 'success', _withLimitsProvider: false } },
+      { name: 'error-skeleton', props: { state: 'error', _withLimitsProvider: false } },
+    ].forEach(({ name, props }) => {
+      test(`Verify ${name} result modal`, {
+        tag: [TAG.PRIORITY_HIGH, ...MODAL_TAGS],
+      }, async ({ page }) => {
+        await openModal(page, props);
+        const box = await getBox(locators.modal(page));
+
+        await expect(page).toHaveScreenshot(`spn-result-modal-${name}.png`, {
+          clip: {
+            x: box.x - SCREENSHOT_MARGIN,
+            y: box.y - SCREENSHOT_MARGIN,
+            width: box.width + SCREENSHOT_MARGIN * 2,
+            height: box.height + SCREENSHOT_MARGIN * 2,
+          },
+        });
+      });
+    });
+  });
+});
+
+/* =====================================================
+@functional
+Keyboard and mouse interactions - no snapshots here.
+We verify states, visibility, and attributes.
+===================================================== */
+test.describe(`${TAG.FUNCTIONAL}`, () => {
+  test('Verify price details open with Enter and close with Escape', {
+    tag: [TAG.PRIORITY_HIGH, TAG.KEYBOARD, ...NOTICE_TAGS, '@tooltip', '@description-tooltip'],
+  }, async ({ page }) => {
+    await loadPage(page, NOTICE, 'en', noticeProps);
+
+    await test.step('Verify accessibility tree of the notice', async () => {
+      await expect(locators.root(page)).toMatchAriaSnapshot(`
+        - paragraph:
+          - text: "Today’s charge: $100 (incl. tax)"
+          - button "How today’s charge is calculated"
+        - paragraph: By clicking the button, you agree to add SuperApp to your subscription for $100.
+      `);
+    });
+
+    await test.step('Verify info button is the only tab stop', async () => {
+      await page.keyboard.press('Tab');
+      await expect(locators.infoButton(page)).toBeFocused();
+    });
+
+    await test.step('Verify Enter opens the details', async () => {
+      await page.keyboard.press('Enter');
+      await expect(locators.tooltip(page)).toBeVisible();
+      await waitForAnimations(locators.tooltip(page));
+    });
+
+    await test.step('Verify the details open to the right of the info button', async () => {
+      const trigger = await getBox(locators.infoButton(page));
+      expect((await getBox(locators.tooltip(page))).x).toBeGreaterThanOrEqual(trigger.x + trigger.width);
+    });
+
+    await test.step('Verify only the second paragraph is italic', async () => {
+      await expect(locators.tooltip(page).getByText(/^All prices are in US dollars/)).toHaveCSS('font-style', 'italic');
+      await expect(locators.tooltip(page).getByText(/^The cost is based on/)).toHaveCSS('font-style', 'normal');
+    });
+
+    await test.step('Verify Tab reaches the tax link that leads to the knowledge base', async () => {
+      const taxLink = locators.tooltip(page).getByRole('link', { name: 'tax' });
+      await expect(taxLink).toHaveAttribute('href', 'https://www.semrush.com/kb/251-taxes-collected');
+      await page.keyboard.press('Tab');
+      await expect(taxLink).toBeFocused();
+    });
+
+    await test.step('Verify Escape closes the details and keeps focus on the button', async () => {
+      await page.keyboard.press('Escape');
+      await expect(locators.tooltip(page)).toBeHidden();
+      await expect(locators.infoButton(page)).toBeFocused();
+    });
+  });
+
+  test('Verify processing state has no tab stops', {
+    tag: [TAG.PRIORITY_MEDIUM, TAG.KEYBOARD, ...NOTICE_TAGS],
+  }, async ({ page }) => {
+    await loadPage(page, NOTICE, 'en', { ...noticeProps, state: 'processing' });
+
+    await page.keyboard.press('Tab');
+    await expect(locators.root(page).locator(':focus')).toHaveCount(0);
+  });
+
+  modalVariants.forEach(({ state, buttons }) => {
+    test(`Verify ${state} modal focus: Close first, Tab cycles inside, Escape returns focus to the trigger`, {
+      tag: [TAG.PRIORITY_HIGH, TAG.KEYBOARD, ...MODAL_TAGS],
+    }, async ({ page }) => {
+      await loadPage(page, MODAL, 'en', { ...modalProps, state, visible: false });
+
+      await test.step('Verify Enter on the trigger opens the modal with focus on Close', async () => {
+        await locators.openButton(page).focus();
+        await page.keyboard.press('Enter');
+        await expect(locators.modal(page)).toBeVisible();
+        await expect(locators.modalButton(page, 'Close')).toBeFocused();
+      });
+
+      await test.step('Verify Tab goes through the modal controls and wraps', async () => {
+        for (const name of [...buttons.slice(1), buttons[0]]) {
+          await page.keyboard.press('Tab');
+          await expect(locators.modalButton(page, name)).toBeFocused();
+        }
+      });
+
+      await test.step('Verify Escape closes the modal and returns focus to the trigger', async () => {
+        await page.keyboard.press('Escape');
+        await expect(locators.modal(page)).toBeHidden();
+        await expect(locators.openButton(page)).toBeFocused();
+      });
+    });
+  });
+
+  test('Verify Got it closes the success modal', {
+    tag: [TAG.PRIORITY_HIGH, TAG.MOUSE, ...MODAL_TAGS],
+  }, async ({ page }) => {
+    await openModal(page, { state: 'success' });
+
+    await locators.modalButton(page, 'Got it').click();
+    await expect(locators.modal(page)).toBeHidden();
+  });
+
+  test('Verify Try again keeps the error modal open', {
+    tag: [TAG.PRIORITY_HIGH, TAG.MOUSE, ...MODAL_TAGS, '@link'],
+  }, async ({ page }) => {
+    await openModal(page, { state: 'error' });
+    const logs: string[] = [];
+    page.on('console', (message) => {
+      if (message.type() === 'log') logs.push(message.text());
+    });
+
+    await locators.modalButton(page, 'Try again').click();
+    await expect.poll(() => logs).toEqual(['try again']);
+    await expect(locators.modal(page)).toBeVisible();
+  });
+
+  test('Verify modal is named by its level 2 heading, the illustration is hidden and Close is named', {
+    tag: [TAG.PRIORITY_HIGH, TAG.ACCESSIBILITY, ...MODAL_TAGS],
+  }, async ({ page }) => {
+    for (const { state, title, illustration } of [
+      { state: 'success', title: modalProps.title, illustration: 'Congrats' },
+      { state: 'error', title: 'Something went wrong', illustration: 'PageError' },
+    ]) {
+      await test.step(`Verify ${state} modal`, async () => {
+        await openModal(page, { state });
+        await expect(locators.modal(page)).toHaveAttribute('aria-modal', 'true');
+        await expect(locators.modal(page).getByRole('heading', { level: 2, name: title })).toBeVisible();
+        await expect(page.getByRole('dialog', { name: title })).toBeVisible();
+        await expect(locators.modal(page).locator(`svg[data-ui-name="${illustration}"]`)).toHaveAttribute('aria-hidden', 'true');
+        await expect(locators.modalButton(page, 'Close')).toBeVisible();
+      });
+    }
+  });
+});

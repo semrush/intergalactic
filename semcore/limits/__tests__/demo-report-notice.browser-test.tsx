@@ -1,0 +1,174 @@
+import { expect, test } from '@semcore/testing-utils/playwright';
+import type { Page } from '@semcore/testing-utils/playwright';
+import { loadPage } from '@semcore/testing-utils/shared/helpers';
+import { TAG } from '@semcore/testing-utils/shared/tags';
+
+const DEMO_REPORT_NOTICE = 'stories/components/limits/tests/examples/notice/demo-report-notice.tsx';
+const LONG_TITLE = 'Upgrade your plan to keep crawling pages after you reach the monthly limit of your subscription';
+const NOTICE_TAGS = ['@limits', '@notice', '@button', '@tooltip', '@divider', '@link', '@typography'];
+const DEMO_REPORT_TAGS = [...NOTICE_TAGS, '@input'];
+
+const TITLE = 'You are viewing a live demo';
+const DESCRIPTION = 'Description, refer to the UX Copy page for the guidelines';
+
+const demoReportProps = {
+  _title: TITLE,
+  _description: DESCRIPTION,
+  _locale: 'en',
+  _withLimitsProvider: true,
+  actions_secondaryViewType: 'none',
+  trustLine__show: false,
+  showBeforeActions: false,
+};
+
+const locators = {
+  stand: (page: Page) => page.locator('#root'),
+  region: (page: Page) => page.getByRole('region'),
+  closeButton: (page: Page) => page.getByRole('button', { name: 'Close notification' }),
+};
+
+const getOverflow = (locator: ReturnType<Page['locator']>) =>
+  locator.evaluate((element) => element.scrollWidth - element.clientWidth);
+
+/** The story has no width control: `w` is set on the notice after the page loads. */
+const loadDemoReport = async (page: Page, { w, ...props }: Record<string, unknown>) => {
+  await loadPage(page, DEMO_REPORT_NOTICE, 'en', props);
+  if (typeof w === 'number') {
+    await locators.region(page).evaluate((element, value) => {
+      (element as HTMLElement).style.width = `${value}px`;
+    }, w);
+  }
+};
+
+/** Counts console.log calls: the stories log onClose and onBack events. */
+const countHandlerCalls = (page: Page) => {
+  const calls = { count: 0 };
+  page.on('console', (message) => {
+    if (message.type() === 'log') calls.count += 1;
+  });
+
+  return calls;
+};
+
+/** The look of the message, including the processing state, is covered by the SeamlessPurchaseNotice tests; here only where it goes. */
+const SPN_TAGS = ['@tooltip', '@description-tooltip'];
+
+const purchaseInDemoReport = {
+  ...demoReportProps,
+  spn__show: true,
+  spn_price: '$100',
+  spn_name: 'SuperApp',
+  spn_state: 'default',
+  spn_hideDescriptionTooltip: false,
+};
+
+/* =====================================================
+@visual
+Visual states, hover and focus styles, paddings, margins, and snapshots.
+===================================================== */
+test.describe(`${TAG.VISUAL}`, () => {
+  test.describe('Demo report notice', () => {
+    [
+      { name: 'demo-report-default', props: {} },
+      { name: 'demo-report-all-actions', props: { actions_secondaryViewType: 'button', trustLine__show: true, showBeforeActions: true } },
+      { name: 'demo-report-long-title-narrow', props: { _title: LONG_TITLE, actions_secondaryViewType: 'link', trustLine__show: true, w: 480 } },
+    ].forEach(({ name, props }) => {
+      test(`Verify ${name.replaceAll('-', ' ')}`, {
+        tag: [TAG.PRIORITY_HIGH, ...DEMO_REPORT_TAGS],
+      }, async ({ page }) => {
+        await loadDemoReport(page, { ...demoReportProps, ...props });
+        await expect(locators.stand(page)).toHaveScreenshot(`${name}.png`);
+      });
+    });
+  });
+
+  test.describe('Seamless purchase in the demo report notice', () => {
+    test('Verify demo report notice with seamless purchase', {
+      tag: [TAG.PRIORITY_HIGH, ...DEMO_REPORT_TAGS, ...SPN_TAGS],
+    }, async ({ page }) => {
+      await loadDemoReport(page, purchaseInDemoReport);
+      await expect(locators.stand(page)).toHaveScreenshot('demo-report-spn-default.png');
+    });
+  });
+});
+
+/* =====================================================
+@functional
+Keyboard and mouse interactions - no snapshots here.
+We verify states, visibility, and attributes.
+===================================================== */
+test.describe(`${TAG.FUNCTIONAL}`, () => {
+  test.describe('Demo report notice', () => {
+    test('Verify actions stay inside a narrow demo report notice', {
+      tag: [TAG.PRIORITY_MEDIUM, ...DEMO_REPORT_TAGS],
+    }, async ({ page }) => {
+      await loadDemoReport(page, {
+        ...demoReportProps,
+        actions_secondaryViewType: 'link',
+        trustLine__show: true,
+        showBeforeActions: true,
+        w: 480,
+      });
+
+      expect(await getOverflow(locators.region(page))).toBe(0);
+    });
+  });
+
+  test('Verify back button shows its label as a hint on hover and focus', {
+    tag: [TAG.PRIORITY_MEDIUM, TAG.KEYBOARD, TAG.MOUSE, ...DEMO_REPORT_TAGS],
+  }, async ({ page }) => {
+    await loadDemoReport(page, { ...demoReportProps, backLabel: 'Go back to Projects' });
+    const back = page.getByRole('button', { name: 'Go back to Projects' });
+    // The hint repeats aria-label for sighted users, so it is aria-hidden and has no tooltip role.
+    const hint = page.locator('[data-ui-name="Hint"]');
+
+    await test.step('Verify hint on keyboard focus', async () => {
+      await page.keyboard.press('Tab');
+      await expect(back).toBeFocused();
+      await expect(hint).toHaveText('Go back to Projects');
+    });
+
+    await test.step('Verify hint on hover', async () => {
+      await page.keyboard.press('Tab');
+      await expect(hint).toBeHidden();
+      await back.hover();
+      await expect(hint).toHaveText('Go back to Projects');
+    });
+  });
+
+  test('Verify back button is first in tab order and works with Enter', {
+    tag: [TAG.PRIORITY_HIGH, TAG.KEYBOARD, ...DEMO_REPORT_TAGS],
+  }, async ({ page }) => {
+    await loadDemoReport(page, { ...demoReportProps, showBeforeActions: true });
+    const calls = countHandlerCalls(page);
+    const back = page.getByRole('button', { name: 'Back' });
+
+    await page.keyboard.press('Tab');
+    await expect(back).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('textbox', { name: 'Domain' })).toBeFocused();
+
+    await back.focus();
+    await page.keyboard.press('Enter');
+    await expect.poll(() => calls.count).toBe(1);
+  });
+
+  test('Verify demo report notice region, its name and back button, no live region and no close button', {
+    tag: [TAG.PRIORITY_HIGH, TAG.ACCESSIBILITY, ...DEMO_REPORT_TAGS],
+  }, async ({ page }) => {
+    await loadDemoReport(page, demoReportProps);
+
+    await test.step('Verify region, its name and back button', async () => {
+      await expect(locators.region(page)).toMatchAriaSnapshot(`
+        - region "You are viewing a live demo":
+          - button "Back"
+          - button "Start free 7-day trial"
+      `);
+    });
+
+    await test.step('Verify there is no live region and no close button', async () => {
+      await expect(page.locator('[aria-live]')).toHaveCount(0);
+      await expect(locators.closeButton(page)).toHaveCount(0);
+    });
+  });
+});

@@ -26,15 +26,15 @@ SAnimation[visible][transition-based] {
     animation-iteration-count: 1;
   }
   SAnimation[transition-based] {
-    transition-timing-function: none;
-    transition-duration: none;
+    transition-timing-function: unset;
+    transition-duration: unset;
   }
   SAnimation[visible] {
     animation-timing-function: step-end;
     animation-iteration-count: 1;
   }
   SAnimation[visible][transition-based] {
-    transition-timing-function: none;
-    transition-duration: none;
+    transition-timing-function: unset;
+    transition-duration: unset;
   }
 }

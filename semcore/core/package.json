@@ -1,7 +1,7 @@
 {
   "name": "@semcore/core",
   "description": "Semrush Core Component",
-  "version": "18.0.1",
+  "version": "18.1.0",
   "main": "lib/index.js",
   "module": "lib/index.mjs",
   "typings": "lib/index.d.ts",
@@ -290,6 +290,11 @@
       "types": "./lib/decorators/propsObserver.d.ts",
       "import": "./lib/decorators/propsObserver.mjs",
       "require": "./lib/decorators/propsObserver.js"
+    },
+    "./lib/utils/layoutScheduler": {
+      "types": "./lib/utils/layoutScheduler.d.ts",
+      "import": "./lib/utils/layoutScheduler.mjs",
+      "require": "./lib/utils/layoutScheduler.js"
     }
   },
   "dependencies": {
@@ -302,7 +307,7 @@
   "peerDependencies": {
     "react": "16.8 - 19",
     "react-dom": "16.8 - 19",
-    "@semcore/theme": "^2.4.1"
+    "@semcore/theme": "^2.4.2"
   },
   "repository": {
     "type": "git",

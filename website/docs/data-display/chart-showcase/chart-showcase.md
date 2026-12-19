@@ -42,8 +42,8 @@ const group = {
     type: 'charts',
   },
   horizontalBarCompact: {
-    title: 'Compact horizontal bar chart',
-    route: '../bar-horizontal-compact/bar-horizontal-compact',
+    title: 'Score bar chart',
+    route: '../score-bar-chart/score-bar-chart',
     disabled: false,
     type: 'charts',
   },
@@ -143,8 +143,8 @@ const group = {
     type: 'charts',
   },
   horizontalBarCompact: {
-    title: 'Compact horizontal bar chart',
-    route: '../bar-horizontal-compact/bar-horizontal-compact',
+    title: 'Score bar chart',
+    route: '../score-bar-chart/score-bar-chart',
     disabled: false,
     type: 'charts',
   },
@@ -353,8 +353,8 @@ const group = {
     type: 'charts',
   },
   horizontalBarCompact: {
-    title: 'Compact horizontal bar chart',
-    route: '../bar-horizontal-compact/bar-horizontal-compact',
+    title: 'Score bar chart',
+    route: '../score-bar-chart/score-bar-chart',
     disabled: false,
     type: 'charts',
   },
@@ -467,8 +467,8 @@ const group = {
   //   type: 'charts',
   // },
   horizontalBarCompact: {
-    title: 'Compact horizontal bar chart',
-    route: '../bar-horizontal-compact/bar-horizontal-compact',
+    title: 'Score bar chart',
+    route: '../score-bar-chart/score-bar-chart',
     disabled: false,
     type: 'charts',
   },

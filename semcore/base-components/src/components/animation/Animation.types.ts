@@ -55,7 +55,6 @@ declare namespace NSAnimation {
     animationsDisabled: false;
   };
   type State = {
-    animationRunning: boolean;
     render: NSAnimation.Props['visible'] | NSAnimation.Props['preserveNode'];
     wasInvisible: NSAnimation.Props['visible'];
   };

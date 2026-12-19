@@ -6,7 +6,7 @@ import Divider from '@semcore/ui/divider';
 import { Text } from '@semcore/ui/typography';
 import React from 'react';
 
-import { getChartProps, getPropsToChart } from '../stories_props_helper';
+import { type FixedContainerProps, getNoAxisChartProps, getPropsToChart } from '../stories_props_helper';
 
 /**
  * `tooltipValueFormatter` receives `data.value` for both slices, so it formats the score
@@ -54,21 +54,22 @@ type ScoreDonutChartStoryArgs = ScoreDonutChartStoryProps & {
   'legendProps.shape'?: 'Checkbox' | 'Circle' | 'Pattern';
 };
 
-type DemoComponent = ((props: ScoreDonutChartStoryArgs) => React.ReactElement) & {
+type DemoComponent = ((props: ScoreDonutChartStoryArgs & FixedContainerProps) => React.ReactElement) & {
   defaultProps: ScoreDonutChartStoryArgs;
 };
 
-const Demo: DemoComponent = (props: ScoreDonutChartStoryArgs) => {
+const Demo: DemoComponent = (props: ScoreDonutChartStoryArgs & FixedContainerProps) => {
   const {
     plotWidth,
     plotHeight,
+    withFixedContainer,
     withInnerLabel,
     useCustomValueFormatter,
     legendLabel,
     tooltipTitle,
     withSideMetric,
     ...chartProps
-  } = getPropsToChart<ScoreDonutChartStoryProps>(props);
+  } = getPropsToChart<ScoreDonutChartStoryProps & FixedContainerProps>(props);
 
   const typedChartProps = chartProps as ScoreDonutChartProps;
   const { legendProps: _legendProps, ...chartPropsWithoutLegend } = typedChartProps;
@@ -114,7 +115,7 @@ const Demo: DemoComponent = (props: ScoreDonutChartStoryArgs) => {
       resize='both'
       w={plotWidth}
       h={plotHeight}
-      overflow='auto'
+      overflow={withFixedContainer ? undefined : 'auto'}
     >
       {withSideMetric
         ? (
@@ -135,12 +136,10 @@ const Demo: DemoComponent = (props: ScoreDonutChartStoryArgs) => {
 };
 
 export const defaultProps: ScoreDonutChartStoryArgs = {
-  ...getChartProps<ScoreDonutChartStoryProps>({
+  ...getNoAxisChartProps<ScoreDonutChartStoryProps>({
     data: { value: 40 },
     // Mirrors the component defaults. `innerRadius` is left out: Donut derives it from the
     // ring thickness when it is absent, and any fixed number here would change the look.
-    marginX: 0,
-    marginY: 0,
     halfsize: false,
     patterns: false,
     withInnerLabel: false,

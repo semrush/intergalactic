@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import BasicUsageExample, { defaultProps as basicUsageProps } from './examples/donut-chart/basic-usage';
 import OnClickPieExample, { defaultProps as onClickPieProps } from './examples/donut-chart/on-click-pie';
-import { getChartArgTypes, legendTypeControl } from './examples/stories_props_helper';
+import { fixedContainerControl, getNoAxisChartArgTypes, legendTypeControl } from './examples/stories_props_helper';
 
 const meta: Meta = {
   title: 'Components/d3Charts/Tests/Donut-Chart',
@@ -12,7 +12,8 @@ export default meta;
 
 export const BasicUsage = {
   render: BasicUsageExample,
-  argTypes: getChartArgTypes({
+  argTypes: getNoAxisChartArgTypes({
+    ...fixedContainerControl,
     ...legendTypeControl,
     innerRadius: { control: { type: 'number', min: 0 } },
     halfsize: { control: { type: 'boolean' } },
