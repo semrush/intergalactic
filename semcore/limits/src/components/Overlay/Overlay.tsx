@@ -48,6 +48,7 @@ class OverlayRoot extends Component<
     } = this.asProps;
 
     const titleId = `igc-${uid}-title`;
+    const trustLineId = `${uid}-trustline`;
 
     const SOverlay = Box;
     const SContent = Root;
@@ -77,9 +78,9 @@ class OverlayRoot extends Component<
           {cards && (<Cards cards={cards} headingLevel={cardHeadingLevel} />)}
           {!hasActionCards && (
             <>
-              {primaryCta && (<Actions primaryCta={primaryCta} secondaryCta={secondaryCta} size='l' withSeamlessPurchase={Boolean(seamlessPurchase)} />)}
+              {primaryCta && (<Actions primaryCta={primaryCta} secondaryCta={secondaryCta} size='l' withSeamlessPurchase={Boolean(seamlessPurchase)} trustLineId={trustLineId} />)}
 
-              {trustLine && <TrustLine {...(typeof trustLine === 'object' ? trustLine : {})} />}
+              {trustLine && <TrustLine id={trustLineId} {...(typeof trustLine === 'object' ? trustLine : {})} />}
 
               {seamlessPurchase && (
                 <>

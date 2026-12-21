@@ -61,6 +61,7 @@ class NoticeBaseRoot extends Component<
     const hasAside = Boolean(aside);
     const limitsProvider = this.context;
     const disabled = primaryCta.disabled || Boolean(seamlessPurchase) && limitsProvider === undefined;
+    const trustLineId = `${uid}-trustline`;
 
     return sstyled(styles)(
       <SNotice
@@ -80,11 +81,11 @@ class NoticeBaseRoot extends Component<
           <SNoticeActions>
             <SNoticeCtas>
               {beforeActions}
-              <Action {...primaryCta} use='primary' size='m' disabled={disabled} />
+              <Action {...primaryCta} use='primary' size='m' disabled={disabled} aria-describedBy={trustLineId} />
               {secondaryCta && (<Action {...secondaryCta} use='secondary' size='m' />)}
             </SNoticeCtas>
             {secondaryCta && trustLine && <SNoticeDivider orientation='vertical' />}
-            {trustLine && <TrustLine {...(typeof trustLine === 'object' ? trustLine : {})} />}
+            {trustLine && <TrustLine id={trustLineId} {...(typeof trustLine === 'object' ? trustLine : {})} />}
           </SNoticeActions>
           {seamlessPurchase && (
             <SSeamlessPurchaseNotice {...seamlessPurchase} />

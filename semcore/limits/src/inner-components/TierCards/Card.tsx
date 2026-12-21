@@ -50,10 +50,10 @@ class CardRoot extends Component<
         {promoLabel && (<SPromoLabel size={100} medium>{promoLabel}</SPromoLabel>)}
         <Flex alignItems='baseline' gap={2} flexWrap>
           <Text size={350} semibold use='primary' tag={`h${headingLevel}`} id={nameId}>{title}</Text>
-          <Text size={350} use='secondary' tag='div'>
+          <Text size={350} tag='div'>
             <STierPrice>
-              {priceValue}
-              {period && <Text size={100}>/{period}</Text>}
+              <Text semibold use='primary'>{priceValue}</Text>
+              {period && <Text size={100} use='secondary'>/{period}</Text>}
             </STierPrice>
           </Text>
         </Flex>

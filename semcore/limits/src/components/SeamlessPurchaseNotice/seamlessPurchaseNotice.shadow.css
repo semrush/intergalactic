@@ -1,3 +1,7 @@
+SContainer {
+  flex-basis: 100%;
+}
+
 STitle {
   text-wrap-style: balance;
   font-variant-numeric: lining-nums tabular-nums;
