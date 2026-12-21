@@ -65,20 +65,9 @@ class InputTagsRoot extends Component<
     }
   };
 
-  private handleAddTag = (tag: string, event: React.KeyboardEvent | React.FocusEvent) => {
+  private fireTagAddEvent = (tag: string, event: React.KeyboardEvent | React.FocusEvent) => {
     fire(this, 'onAdd', tag, event);
     fire(this, 'onAppend', [tag], event);
-    if (typeof this.inputRef.current?.scrollIntoView === 'function') {
-      setTimeout(() => {
-        if (typeof this.inputRef.current?.scrollIntoView === 'function') {
-          this.inputRef.current.scrollIntoView({
-            block: 'nearest',
-            inline: 'nearest',
-            behavior: 'smooth',
-          });
-        }
-      }, 0);
-    }
   };
 
   handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
@@ -90,7 +79,20 @@ class InputTagsRoot extends Component<
 
     if ((delimiters?.includes(key) || (lastSymbol === ' ' && key === ' ')) && trimmedValue) {
       event.preventDefault();
-      this.handleAddTag(trimmedValue, event);
+
+      this.fireTagAddEvent(trimmedValue, event);
+
+      if (typeof this.inputRef.current?.scrollIntoView === 'function') {
+        setTimeout(() => {
+          if (typeof this.inputRef.current?.scrollIntoView === 'function') {
+            this.inputRef.current.scrollIntoView({
+              block: 'nearest',
+              inline: 'nearest',
+              behavior: 'smooth',
+            });
+          }
+        }, 0);
+      }
     }
 
     if (key === 'Backspace' && !value) {
@@ -107,7 +109,7 @@ class InputTagsRoot extends Component<
 
     if (!trimmedValue) return;
 
-    this.handleAddTag(trimmedValue, event);
+    this.fireTagAddEvent(trimmedValue, event);
   };
 
   handlePaste = (event: React.ClipboardEvent) => {
