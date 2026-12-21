@@ -150,7 +150,7 @@ class DataTableRoot<
   private gridAreaGroupMap = new Map<number, string>();
 
   private columnsSplitter = '/';
-  private tmpData: Data;
+  private tmpData: Data | null = null;
   private calculatedRows: Array<DTRow<UniqKeyType> | DTRow<UniqKeyType>[]>;
   private flatRows: DTRow<UniqKeyType>[];
   private gridSettings: {
@@ -250,7 +250,8 @@ class DataTableRoot<
       this.treeColumns = cols[1];
     }
 
-    if ('data' in changedProps) {
+    if ('data' in changedProps || 'columns' in changedProps) {
+      this.tmpData = null;
       this.calculatedRows = this.getRows();
       this.flatRows = this.calculatedRows.flat();
     }
