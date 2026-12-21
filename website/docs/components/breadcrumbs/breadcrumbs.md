@@ -35,12 +35,6 @@ Table: Breadcrumbs styles
 | Link                | `font-size: var(--fs-200)`, `line-height: var(--lh-200)`, `color: var(--text-secondary)`, `cursor: pointer` |
 | `ChevronRight` icon | `color: var(--icon-secondary-neutral)`                                                                      |
 
-### Margins
-
-Margins between the links inside the breadcrumbs is 8px.
-
-![](static/margins.png)
-
 ## Truncating long items
 
 If there isn’t enough space for the breadcrumbs (viewport is too small or the text is too long), items are truncated with an `ellipsis`.

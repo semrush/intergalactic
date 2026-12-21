@@ -50,13 +50,6 @@ The width of the input shouldn't exceed the maximum number that can be entered. 
 
 Stepper buttons are enabled when the InputNumber field receives focus. The target area for the steppers is larger than their visual size.
 
-Table: InputNumber's stepper button sizes
-
-| Input size (height in px) | Appearance example      |
-| ------------------------- | ----------------------- |
-| M (28px)                  | ![](static/m-sizes.png) |
-| L (40px)                  | ![](static/l-sizes.png) |
-
 ::: tip
 **Interesting fact**
 
@@ -78,7 +71,7 @@ Table: InputNumbers states
 | Default       | ![](static/l-placeholder.png) | ![](static/m-placeholder.png) |                                                                    |
 | Hover         | ![](static/l-hover.png)       | ![](static/m-hover.png)       |                                                                    |
 | Focus         | ![](static/l-focus.png)       | ![](static/m-focus.png)       | Icon use `--icon-secondary-neutral` token for color.               |
-| Stepper hover | ![](static/l-icon-hover.png)  | ![](static/m-icon-hover.png)  | Icon changes its color to the darker one with CSS filters. |
+| Stepper hover | ![](static/l-icon-hover.png)  | ![](static/m-icon-hover.png)  | Icon changes its color to the darker one. |
 
 ## Validation
 
