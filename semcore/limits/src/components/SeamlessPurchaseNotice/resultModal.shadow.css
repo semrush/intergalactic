@@ -2,7 +2,7 @@ SContainer {
   flex-direction: column;
   gap: var(--intergalactic-spacing-6x, 24px);
   align-items: center;
-  width: 360px;
+  max-width: 360px;
 
   STextBlock {
     STitle {
