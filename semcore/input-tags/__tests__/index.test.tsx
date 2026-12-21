@@ -94,6 +94,67 @@ describe('InputTags', () => {
     expect(onAppend).toHaveBeenCalledTimes(1);
   });
 
+  test('Verify onAppend is called with keyboard event on delimiter', async () => {
+    const onAppend = vi.fn();
+
+    const { getByRole } = render(
+      <InputTags onAppend={onAppend}>
+        <InputTags.Value aria-label='input with tags' />
+      </InputTags>,
+    );
+
+    await userEvent.type(getByRole('textbox'), 'foo,');
+
+    expect(onAppend).toHaveBeenCalledTimes(1);
+    expect(onAppend).toHaveBeenCalledWith(['foo'], expect.objectContaining({ type: 'keydown', key: ',' }));
+  });
+
+  test('Verify tag is added on blur', async () => {
+    const onAppend = vi.fn();
+
+    const { getByRole, getByTestId } = render(
+      <>
+        <InputTags onAppend={onAppend}>
+          <InputTags.Value aria-label='input with tags' />
+        </InputTags>
+        <button type='button' data-testid='outside'>
+          outside
+        </button>
+      </>,
+    );
+
+    await userEvent.type(getByRole('textbox'), 'foo');
+    await userEvent.click(getByTestId('outside'));
+
+    expect(onAppend).toHaveBeenCalledTimes(1);
+    expect(onAppend).toHaveBeenCalledWith(['foo'], expect.objectContaining({ type: 'blur' }));
+  });
+
+  test('Verify tag is not added on blur when input is empty or whitespace only', async () => {
+    const onAppend = vi.fn();
+
+    const { getByRole, getByTestId } = render(
+      <>
+        <InputTags onAppend={onAppend}>
+          <InputTags.Value aria-label='input with tags' />
+        </InputTags>
+        <button type='button' data-testid='outside'>
+          outside
+        </button>
+      </>,
+    );
+
+    const input = getByRole('textbox');
+
+    await userEvent.click(input);
+    await userEvent.click(getByTestId('outside'));
+
+    await userEvent.type(input, '   ');
+    await userEvent.click(getByTestId('outside'));
+
+    expect(onAppend).not.toHaveBeenCalled();
+  });
+
   test('Verify onRemove calls when tag is removed by Backspace', async () => {
     const onRemove = vi.fn();
 
