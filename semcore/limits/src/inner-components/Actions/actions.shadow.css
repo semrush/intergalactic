@@ -1,7 +1,13 @@
 SContainer {
-  gap: var(--intergalactic-spacing-4x, 16px);
   align-items: center;
   flex-wrap: wrap;
+
+  &[size='m'] {
+    gap: var(--intergalactic-spacing-2x, 8px);
+  }
+  &[size='l'] {
+    gap: var(--intergalactic-spacing-3x, 12px);
+  }
 }
 
 SLink, SButton {

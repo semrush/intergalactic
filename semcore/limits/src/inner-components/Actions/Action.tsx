@@ -36,6 +36,7 @@ function ActionRoot(
               href={href}
               size={size === 'l' ? 300 : 200}
               mt={mt}
+              mx={size === 'l' ? '6px' : '4px'}
               w='fit-content'
               target='_blank'
               disabled={disabled}
