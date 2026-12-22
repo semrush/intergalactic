@@ -1,3 +1,4 @@
+import { SeamlessPurchaseNotice } from '@semcore/limits';
 import { Box, Flex } from '@semcore/ui/base-components';
 import Button from '@semcore/ui/button';
 import Card from '@semcore/ui/card';
@@ -114,7 +115,9 @@ export function RequestForm({ mt = 4, contentReady = true }: RequestFormProps) {
               <Switch />
             </Flex>
 
-            <Flex flexWrap gap={3} pt={4}>
+            <SeamlessPurchaseNotice price='200$' product='Custom product' />
+
+            <Flex flexWrap gap={3}>
               <Button size='l' use='primary' theme='success'>
                 Send request
               </Button>

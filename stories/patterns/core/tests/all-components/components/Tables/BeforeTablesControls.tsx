@@ -1,4 +1,5 @@
 import Settings from '@semcore/icon/Settings/m';
+import { LimitsDropdownNotice } from '@semcore/limits';
 import { Flex } from '@semcore/ui/base-components';
 import Button, { ButtonLink } from '@semcore/ui/button';
 import type { DataTableProps } from '@semcore/ui/data-table';
@@ -119,6 +120,12 @@ export function BeforeTablesControls(props: Props) {
                   ))}
                 </DnD>
               </DropdownMenu.List>
+              <LimitsDropdownNotice
+                title='More columns on Guru'
+                description='Add traffic cost and paid keywords to your table.'
+                primaryCta={{ text: 'Upgrade to Guru', action: () => {} }}
+                secondaryCta={{ text: 'Compare plans', href: '#', viewType: 'link' }}
+              />
             </DropdownMenu.Popper>
           </DropdownMenu>
           {fpVisible && <FeaturePopover.Spot />}

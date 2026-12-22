@@ -6,9 +6,9 @@ import { defaults } from '../__mocks__/defaults';
 import { seamlessPurchase } from '../__mocks__/seamlessPurchase';
 import { trustLine } from '../__mocks__/trustLine';
 import { usage } from '../__mocks__/usage';
+import { LimitsProviderDecorator } from '../limitsProviderDecorator';
 import LimitsDropdownContentExample, { defaultProps as defaultLimitsDropdownContentExampleProps } from './examples/dropdown/dropdown-content';
 import LimitsDropdownNoticeExample, { defaultProps as defaultLimitsDropdownNoticeExampleProps } from './examples/dropdown/dropdown-notice';
-import { LimitsProviderDecorator } from './limitsProviderDecorator';
 
 const meta: Meta = {
   title: 'Components/Limits/Tests/Dropdown',

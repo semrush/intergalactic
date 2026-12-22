@@ -4,6 +4,7 @@ import React from 'react';
 
 import PrimaryTable from './PrimaryTable';
 import { SecondaryTable } from './SecondaryTable';
+import LimitNotice from '../../../../../../components/limits/docs/examples/notice';
 
 export type TablesProps = {
   showPrimaryAndSecondary?: boolean;
@@ -14,6 +15,9 @@ export function Tables({ showPrimaryAndSecondary = true }: TablesProps) {
 
   return (
     <Box w='100%'>
+      <Box mt={4}>
+        <LimitNotice />
+      </Box>
       {showPrimaryAndSecondary && (
         <>
           <PrimaryTable onPageErrorChange={setPageErrorActive} />
