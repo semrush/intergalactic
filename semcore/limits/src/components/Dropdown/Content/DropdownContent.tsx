@@ -13,7 +13,8 @@ import UsageMeter from '../../../inner-components/UsageMeter/UsageMeter';
 import SeamlessPurchaseNotice from '../../SeamlessPurchaseNotice/SeamlessPurchaseNotice';
 
 class DropdownContentRoot extends Component<
-  Intergalactic.InternalTypings.InferComponentProps<NSLimitsDropdownContent.Component>
+  Intergalactic.InternalTypings.InferComponentProps<NSLimitsDropdownContent.Component>,
+  typeof DropdownContentRoot.enhance
 > {
   static style = style;
   static displayName = 'Limits.DropdownContent';
