@@ -1669,11 +1669,11 @@ export const theme: Theme = {
         description: 'Sidebar navigation label color.',
       },
       skeleton_bg_DEFAULT: {
-        value: neutral.at(L_BG_SKELETON),
+        value: neutral.opaqueAt(L_BG_SKELETON),
         description: 'Default color for the Skeleton.',
       },
       skeleton_bg_invert: {
-        value: neutral.at(L_INV_BG_SKELETON),
+        value: neutral.opaqueInvAt(L_INV_BG_SKELETON),
         description: 'Inverted version of the default color for the Skeleton.',
       },
       spin_bg_DEFAULT: {

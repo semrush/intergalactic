@@ -2540,7 +2540,7 @@
   },
   {
     "name": "--intergalactic-skeleton-bg",
-    "value": "oklch(0.94 0.006 233)",
+    "value": "oklch(0.279 0.066 241.9 / 0.151)",
     "description": "Default color for the Skeleton.",
     "components": [
       "skeleton"
@@ -2548,7 +2548,7 @@
   },
   {
     "name": "--intergalactic-skeleton-bg-invert",
-    "value": "oklch(0.5 0.019 245)",
+    "value": "oklch(0.926 0.038 245 / 0.43)",
     "description": "Inverted version of the default color for the Skeleton.",
     "components": [
       "skeleton"
