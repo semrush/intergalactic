@@ -65,6 +65,11 @@ class InputTagsRoot extends Component<
     }
   };
 
+  private fireTagAddEvent = (tag: string, event: React.KeyboardEvent | React.FocusEvent) => {
+    fire(this, 'onAdd', tag, event);
+    fire(this, 'onAppend', [tag], event);
+  };
+
   handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
     const { key, currentTarget } = event;
     const { delimiters } = this.asProps;
@@ -74,8 +79,9 @@ class InputTagsRoot extends Component<
 
     if ((delimiters?.includes(key) || (lastSymbol === ' ' && key === ' ')) && trimmedValue) {
       event.preventDefault();
-      fire(this, 'onAdd', trimmedValue, event);
-      fire(this, 'onAppend', [trimmedValue], event);
+
+      this.fireTagAddEvent(trimmedValue, event);
+
       if (typeof this.inputRef.current?.scrollIntoView === 'function') {
         setTimeout(() => {
           if (typeof this.inputRef.current?.scrollIntoView === 'function') {
@@ -93,6 +99,17 @@ class InputTagsRoot extends Component<
       event.preventDefault();
       fire(this, 'onRemove', event);
     }
+  };
+
+  handleOnBlur = (event: React.FocusEvent<HTMLInputElement>) => {
+    event.preventDefault();
+
+    const { value } = event.target;
+    const trimmedValue = value.trim();
+
+    if (!trimmedValue) return;
+
+    this.fireTagAddEvent(trimmedValue, event);
   };
 
   handlePaste = (event: React.ClipboardEvent) => {
@@ -197,6 +214,7 @@ class InputTagsRoot extends Component<
           onMouseDown={this.moveFocusToInput}
           container={this.scrollContainerRef}
           tabIndex={null}
+          onBlur={this.handleOnBlur}
         >
           <Children />
         </SInputTags>,
@@ -212,6 +230,7 @@ class InputTagsRoot extends Component<
         onMouseDown={this.moveFocusToInput}
         container={this.scrollContainerRef}
         tabIndex={null}
+        onBlur={this.handleOnBlur}
       >
         <SListAriaWrapper aria-label={this.state.tagsContainerAriaLabel}>
           {RestComponents}
