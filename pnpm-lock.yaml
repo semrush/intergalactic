@@ -2609,6 +2609,12 @@ importers:
       '@guidepup/guidepup':
         specifier: 0.24.1
         version: 0.24.1
+      '@semcore/limits':
+        specifier: workspace:*
+        version: link:../../semcore/limits
+      '@semcore/limits-mf-provider':
+        specifier: workspace:*
+        version: link:../../semcore/limits-mf-provider
       '@semcore/theme':
         specifier: workspace:*
         version: link:../theme

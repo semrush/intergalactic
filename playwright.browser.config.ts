@@ -1,8 +1,16 @@
 import type { PlaywrightTestConfig } from '@playwright/test';
 import { devices } from '@playwright/test';
 import { testPlanFilter } from 'allure-playwright/testplan';
+
+import { standUrl } from './tools/testing-utils/browser-stand/config';
+
 const TAG = process.env.TEST_TAG;
 const config: PlaywrightTestConfig = {
+  webServer: {
+    command: 'pnpm browser-test:stand',
+    url: standUrl,
+    reuseExistingServer: !process.env.CI,
+  },
   testMatch: /\.browser-test.ts(x){0,1}$/,
 
   /* Run tests in files in parallel */
