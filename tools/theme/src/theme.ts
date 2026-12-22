@@ -1503,6 +1503,10 @@ export const theme: Theme = {
         value: '{semanticTokens.colors.control_text_primary_invert}',
         description: 'Inverted fill of the Limits usage indicator in the normal state.',
       },
+      limits_skeleton_accent: {
+        value: colors.mint['200'].value,
+        description: 'Color of skeleton on accent places.',
+      },
       neighbor_location_invert: {
         value: 'oklch(0 0 0 / 0.5)',
         description: 'Inverted border of the components that are combined with neighbor-location property.',
@@ -3311,6 +3315,9 @@ type SemanticColors = {
       value_critical: Value;
       value_normal: Value;
       value_normal_invert: Value;
+    };
+    skeleton: {
+      accent: Value;
     };
   };
   overlay: {

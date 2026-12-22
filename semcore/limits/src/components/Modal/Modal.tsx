@@ -124,7 +124,7 @@ class ModalRoot extends Component<
             {seamlessPurchase && Boolean(advanced) && (
               <Divider orientation='horizontal' />
             )}
-            {seamlessPurchase && <SeamlessPurchaseNotice {...seamlessPurchase} />}
+            {seamlessPurchase && <SeamlessPurchaseNotice {...seamlessPurchase} theme={advanced ? 'default' : 'mint'} />}
           </SModalActions>
         )}
 

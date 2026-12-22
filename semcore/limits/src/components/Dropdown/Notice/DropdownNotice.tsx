@@ -49,7 +49,7 @@ class DropdownNoticeRoot extends Component<
           {seamlessPurchase && (
             <>
               <Divider orientation='horizontal' />
-              <SeamlessPurchaseNotice {...seamlessPurchase} />
+              <SeamlessPurchaseNotice {...seamlessPurchase} theme='mint' />
             </>
           )}
         </SDropdownNoticeFooter>

@@ -77,7 +77,7 @@ class DropdownContentRoot extends Component<
           {seamlessPurchase && (
             <>
               <Divider orientation='horizontal' />
-              <SeamlessPurchaseNotice {...seamlessPurchase} />
+              <SeamlessPurchaseNotice {...seamlessPurchase} theme='mint' />
             </>
           )}
         </SDropdownContentFooter>

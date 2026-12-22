@@ -88,7 +88,7 @@ class NoticeBaseRoot extends Component<
             {trustLine && <TrustLine id={trustLineId} {...(typeof trustLine === 'object' ? trustLine : {})} />}
           </SNoticeActions>
           {seamlessPurchase && (
-            <SSeamlessPurchaseNotice {...seamlessPurchase} />
+            <SSeamlessPurchaseNotice {...seamlessPurchase} theme='mint' />
           )}
         </SNoticeContent>
         {hasAside && <SNoticeAside>{aside}</SNoticeAside>}

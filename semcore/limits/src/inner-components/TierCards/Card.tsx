@@ -61,7 +61,7 @@ class CardRoot extends Component<
 
         {cta && (<Action {...cta} use={use} size='l' mt='auto' disabled={disabled} />)}
 
-        {seamlessPurchase && (<SeamlessPurchaseNotice {...seamlessPurchase} />)}
+        {seamlessPurchase && (<SeamlessPurchaseNotice {...seamlessPurchase} theme={theme === 'accent' ? 'mint' : 'default'} />)}
       </SCard>,
     );
   }
