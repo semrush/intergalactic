@@ -5,8 +5,14 @@ SOverlay {
   align-items: center;
   justify-content: center;
   text-align: center;
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(14px);
   padding: var(--intergalactic-spacing-5x, 20px);
+}
+
+SContentWrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
 }
 
 SContent {
@@ -15,6 +21,9 @@ SContent {
   gap: var(--intergalactic-spacing-4x, 16px);
   padding: var(--intergalactic-spacing-5x, 20px);
   align-items: center;
+  margin: auto;
+  position: sticky;
+  top: 40px;
 }
 
 SContentHeader {

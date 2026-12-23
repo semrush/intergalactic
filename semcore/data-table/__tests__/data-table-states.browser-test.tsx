@@ -2272,7 +2272,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
             window.getComputedStyle(el).getPropertyValue('backdrop-filter'),
           );
 
-          expect(cssValue).toContain('blur(6px)');
+          expect(cssValue).toContain('blur(14px)');
         });
       });
 
@@ -2409,7 +2409,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
             window.getComputedStyle(el).getPropertyValue('backdrop-filter'),
           );
 
-          expect(cssValue).toContain('blur(6px)');
+          expect(cssValue).toContain('blur(14px)');
         });
 
         await test.step('Verify overlay shown and aria attributes on the last page', async () => {
@@ -2554,7 +2554,7 @@ test.describe(`${TAG.FUNCTIONAL}`, () => {
             window.getComputedStyle(el).getPropertyValue('backdrop-filter'),
           );
 
-          expect(cssValue).toContain('blur(6px)');
+          expect(cssValue).toContain('blur(14px)');
         });
       });
     });
