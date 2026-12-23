@@ -10,7 +10,7 @@ export default function Demo() {
   const [closed, setClosed] = React.useState(false);
   const close = () => setVisible(false);
 
-  if (closed) return <></>;
+  if (closed) return null;
 
   return (
     <>
