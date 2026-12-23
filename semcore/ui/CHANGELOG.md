@@ -1,3 +1,16 @@
+## [18.3.1] - 2026-12-23
+
+### @semcore/data-table
+
+- **Added** Support for passing a `LimitsOverlay` component directly to
+`renderOverlay` limit setting.
+- **Changed** Increased the backdrop blur of restricted content from 6px to 14px.
+
+### @semcore/core
+
+- **Added** Support for sh: prefixed style modifiers.
+- **Added** Support for typed React context in class components.
+
 ## [18.3.0] - 2026-12-17
 
 ### @semcore/textarea

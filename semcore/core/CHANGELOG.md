@@ -2,6 +2,13 @@
 
 CHANGELOG.md standards are inspired by [keepachangelog.com](https://keepachangelog.com/en/1.0.0/).
 
+## [18.2.0] - 2026-12-23
+
+### Added
+
+- Support for sh: prefixed style modifiers.
+- Support for typed React context in class components.
+
 ## [18.1.0] - 2026-12-17
 
 ### Added

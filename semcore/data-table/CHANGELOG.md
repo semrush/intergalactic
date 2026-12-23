@@ -2,6 +2,17 @@
 
 CHANGELOG.md standards are inspired by [keepachangelog.com](https://keepachangelog.com/en/1.0.0/).
 
+## [18.0.4] - 2026-12-23
+
+### Added
+
+- Support for passing a `LimitsOverlay` component directly to
+`renderOverlay` limit setting.
+
+### Changed
+
+- Increased the backdrop blur of restricted content from 6px to 14px.
+
 ## [18.0.3] - 2026-12-17
 
 ### Fixed
