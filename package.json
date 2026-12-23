@@ -12,6 +12,7 @@
     "test": "vitest",
     "test:setup": "docker build -t intergalactic-playwright:17.0.1 -f playwright.dockerfile .",
     "test:docker": "pnpm run-in-docker pnpm install-n-test",
+    "browser-test:stand": "vite --config tools/testing-utils/browser-stand/vite.config.ts --host 127.0.0.1 --port 4173 --strictPort",
     "browser-test": "pnpm playwright test --config playwright.browser.config.ts",
     "browser-test:docker": "pnpm run-in-docker pnpm install-n-browser-test",
     "axe-test": "pnpm playwright test --config playwright.axe.config.ts",
