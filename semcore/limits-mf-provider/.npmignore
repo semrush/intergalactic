@@ -4,4 +4,5 @@ src
 tsconfig.json
 tsconfig.tsbuildinfo
 vite.config.ts
+vitest.config.mts
 .mf
