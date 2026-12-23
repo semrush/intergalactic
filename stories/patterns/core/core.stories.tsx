@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import AllComponentsExample from './tests/all-components';
 import LinkButtonLinkTextCombinationExample, { defaultProps as combinationDefaultProps } from './tests/combination-link-button-link-text';
+import { LimitsProviderDecorator } from '../../components/limits/limitsProviderDecorator';
 
 const meta: Meta = {
   title: 'Patterns/Core/Tests',
@@ -46,6 +47,10 @@ export const LinkButtonLinkTextCombination: StoryObj<typeof combinationDefaultPr
 };
 export const AllComponents: Story = {
   render: AllComponentsExample,
+  decorators: [LimitsProviderDecorator],
+  args: {
+    _withLimitsProvider: true,
+  },
   parameters: {
     layout: 'fullscreen',
   },

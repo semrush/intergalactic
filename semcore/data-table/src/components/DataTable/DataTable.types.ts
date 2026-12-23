@@ -166,7 +166,7 @@ export type DataTableProps<
        */
       fromColumn?: number;
       /** Limit overlay */
-      renderOverlay: () => React.ReactNode | ReturnType<NSLimits.Overlay.Component>;
+      renderOverlay: (() => React.ReactNode | ReturnType<NSLimits.Overlay.Component>) | ReturnType<NSLimits.Overlay.Component>;
     };
 
     /**

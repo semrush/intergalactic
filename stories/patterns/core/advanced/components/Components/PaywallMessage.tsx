@@ -1,13 +1,14 @@
 import { Box, Flex } from '@semcore/ui/base-components';
-import Button from '@semcore/ui/button';
 import Card from '@semcore/ui/card';
-import { List, Text } from '@semcore/ui/typography';
+import { Text } from '@semcore/ui/typography';
 import React from 'react';
+
+import LimitsOverlay from '../../../../../components/limits/docs/examples/overlay';
 
 export function PaywallMessage() {
   return (
     <Box position='relative' w='100%'>
-      <Card w='100%' h={240}>
+      <Card w='100%' h={440}>
         <Card.Header>
           <Card.Title tag='h3'>Something interesting</Card.Title>
         </Card.Header>
@@ -18,43 +19,7 @@ export function PaywallMessage() {
         </Card.Body>
       </Card>
 
-      <Flex
-        position='absolute'
-        top={0}
-        right={0}
-        bottom={0}
-        left={0}
-        m='-16px'
-        direction='column'
-        alignItems='center'
-        py={10}
-        aria-label='Paywall message'
-        style={{
-          backgroundColor: 'var(--intergalactic-overlay-limitation-primary)',
-        }}
-      >
-        <Box
-          p={6}
-          wMax={400}
-          bg='bg-primary-neutral'
-          borderRadius='popper-rounded'
-          style={{
-            boxShadow: 'var(--intergalactic-box-shadow-popper)',
-          }}
-        >
-          <Text size={300} bold mb={2}>
-            Unlock competitor and audience insights with Traffic & Market Pro!
-          </Text>
-          <Flex gap={2} mt={4}>
-            <Button size='l' use='primary' theme='success'>
-              Get free trial
-            </Button>
-            <Button size='l' use='secondary'>
-              View sample
-            </Button>
-          </Flex>
-        </Box>
-      </Flex>
+      <LimitsOverlay />
     </Box>
   );
 }
