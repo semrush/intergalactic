@@ -1979,7 +1979,7 @@ importers:
         specifier: ^18.0.0
         version: link:../badge
       '@semcore/base-components':
-        specifier: ^18.0.3
+        specifier: ^18.0.4
         version: link:../base-components
       '@semcore/base-trigger':
         specifier: ^18.0.2
@@ -2006,7 +2006,7 @@ importers:
         specifier: ^18.0.3
         version: link:../color-picker
       '@semcore/core':
-        specifier: ^18.1.0
+        specifier: ^18.2.0
         version: link:../core
       '@semcore/counter':
         specifier: ^18.0.0
@@ -2015,7 +2015,7 @@ importers:
         specifier: ^18.3.0
         version: link:../d3-chart
       '@semcore/data-table':
-        specifier: ^18.0.3
+        specifier: ^18.0.4
         version: link:../data-table
       '@semcore/date-picker':
         specifier: ^18.0.3
@@ -18511,6 +18511,24 @@ snapshots:
     dependencies:
       spacetrim: 0.11.59
 
+  '@puppeteer/browsers@1.4.6(bare-buffer@3.7.4)(typescript@5.9.3)':
+    dependencies:
+      debug: 4.3.4
+      extract-zip: 2.0.1
+      progress: 2.0.3
+      proxy-agent: 6.3.0
+      tar-fs: 3.0.4(bare-buffer@3.7.4)
+      unbzip2-stream: 1.4.3
+      yargs: 17.7.1
+    optionalDependencies:
+      typescript: 5.9.3
+    transitivePeerDependencies:
+      - bare-abort-controller
+      - bare-buffer
+      - react-native-b4a
+      - supports-color
+    optional: true
+
   '@puppeteer/browsers@1.4.6(bare-buffer@3.7.4)(typescript@6.0.2)':
     dependencies:
       debug: 4.3.4
@@ -19684,6 +19702,27 @@ snapshots:
     dependencies:
       vite: 5.4.21(@types/node@25.5.2)(lightningcss@1.31.1)(sass@1.109.0)(sugarss@5.0.2(postcss@8.4.33))(terser@5.51.4)
       vue: 3.5.47(typescript@6.0.2)
+
+  '@vitest/browser@3.2.4(playwright@1.58.2)(vite@7.3.2(@types/node@25.5.2)(lightningcss@1.31.1)(sass@1.109.0)(sugarss@5.0.2(postcss@8.5.35))(terser@5.51.4)(yaml@2.8.3))(vitest@3.2.4)(webdriverio@8.24.3(bare-buffer@3.7.4)(typescript@5.9.3))':
+    dependencies:
+      '@testing-library/dom': 10.4.2
+      '@testing-library/user-event': 14.6.1(@testing-library/dom@10.4.2)
+      '@vitest/mocker': 3.2.4(vite@7.3.2(@types/node@25.5.2)(lightningcss@1.31.1)(sass@1.109.0)(sugarss@5.0.2(postcss@8.5.35))(terser@5.51.4)(yaml@2.8.3))
+      '@vitest/utils': 3.2.4
+      magic-string: 0.30.21
+      sirv: 3.0.2
+      tinyrainbow: 2.0.0
+      vitest: 3.2.4(@types/debug@4.1.13)(@types/node@25.5.2)(@vitest/browser@3.2.4)(@vitest/ui@3.2.4)(happy-dom@9.20.3)(jsdom@22.1.0)(lightningcss@1.31.1)(sass@1.109.0)(sugarss@5.0.2(postcss@8.5.35))(terser@5.51.4)(yaml@2.8.3)
+      ws: 8.23.3
+    optionalDependencies:
+      playwright: 1.58.2
+      webdriverio: 8.24.3(bare-buffer@3.7.4)(typescript@5.9.3)
+    transitivePeerDependencies:
+      - bufferutil
+      - msw
+      - utf-8-validate
+      - vite
+    optional: true
 
   '@vitest/browser@3.2.4(playwright@1.58.2)(vite@7.3.2(@types/node@25.5.2)(lightningcss@1.31.1)(sass@1.109.0)(sugarss@5.0.2(postcss@8.5.35))(terser@5.51.4)(yaml@2.8.3))(vitest@3.2.4)(webdriverio@8.24.3(bare-buffer@3.7.4)(typescript@6.0.2))':
     dependencies:
@@ -27180,6 +27219,26 @@ snapshots:
 
   punycode@2.3.1: {}
 
+  puppeteer-core@20.9.0(bare-buffer@3.7.4)(typescript@5.9.3):
+    dependencies:
+      '@puppeteer/browsers': 1.4.6(bare-buffer@3.7.4)(typescript@5.9.3)
+      chromium-bidi: 0.4.16(devtools-protocol@0.0.1147663)
+      cross-fetch: 4.0.0
+      debug: 4.3.4
+      devtools-protocol: 0.0.1147663
+      ws: 8.13.0
+    optionalDependencies:
+      typescript: 5.9.3
+    transitivePeerDependencies:
+      - bare-abort-controller
+      - bare-buffer
+      - bufferutil
+      - encoding
+      - react-native-b4a
+      - supports-color
+      - utf-8-validate
+    optional: true
+
   puppeteer-core@20.9.0(bare-buffer@3.7.4)(typescript@6.0.2):
     dependencies:
       '@puppeteer/browsers': 1.4.6(bare-buffer@3.7.4)(typescript@6.0.2)
@@ -29595,7 +29654,7 @@ snapshots:
     optionalDependencies:
       '@types/debug': 4.1.13
       '@types/node': 25.5.2
-      '@vitest/browser': 3.2.4(playwright@1.58.2)(vite@7.3.2(@types/node@25.5.2)(lightningcss@1.31.1)(sass@1.109.0)(sugarss@5.0.2(postcss@8.5.35))(terser@5.51.4)(yaml@2.8.3))(vitest@3.2.4)(webdriverio@8.24.3(bare-buffer@3.7.4)(typescript@6.0.2))
+      '@vitest/browser': 3.2.4(playwright@1.58.2)(vite@7.3.2(@types/node@25.5.2)(lightningcss@1.31.1)(sass@1.109.0)(sugarss@5.0.2(postcss@8.5.35))(terser@5.51.4)(yaml@2.8.3))(vitest@3.2.4)(webdriverio@8.24.3(bare-buffer@3.7.4)(typescript@5.9.3))
       '@vitest/ui': 3.2.4(vitest@3.2.4)
       happy-dom: 9.20.3
       jsdom: 22.1.0
@@ -29673,6 +29732,43 @@ snapshots:
       - react-native-b4a
       - supports-color
       - utf-8-validate
+
+  webdriverio@8.24.3(bare-buffer@3.7.4)(typescript@5.9.3):
+    dependencies:
+      '@types/node': 20.19.43
+      '@wdio/config': 8.24.3(bare-buffer@3.7.4)
+      '@wdio/logger': 8.16.17
+      '@wdio/protocols': 8.23.0
+      '@wdio/repl': 8.23.1
+      '@wdio/types': 8.24.2
+      '@wdio/utils': 8.24.3(bare-buffer@3.7.4)
+      archiver: 6.0.2(bare-buffer@3.7.4)
+      aria-query: 5.3.2
+      css-shorthand-properties: 1.1.2
+      css-value: 0.0.1
+      devtools-protocol: 0.0.1213968
+      grapheme-splitter: 1.0.4
+      import-meta-resolve: 3.1.1
+      is-plain-obj: 4.1.0
+      lodash.clonedeep: 4.5.0
+      lodash.zip: 4.2.0
+      minimatch: 9.0.9
+      puppeteer-core: 20.9.0(bare-buffer@3.7.4)(typescript@5.9.3)
+      query-selector-shadow-dom: 1.0.1
+      resq: 1.11.0
+      rgb2hex: 0.2.5
+      serialize-error: 11.0.3
+      webdriver: 8.24.3(bare-buffer@3.7.4)
+    transitivePeerDependencies:
+      - bare-abort-controller
+      - bare-buffer
+      - bufferutil
+      - encoding
+      - react-native-b4a
+      - supports-color
+      - typescript
+      - utf-8-validate
+    optional: true
 
   webdriverio@8.24.3(bare-buffer@3.7.4)(typescript@6.0.2):
     dependencies:
