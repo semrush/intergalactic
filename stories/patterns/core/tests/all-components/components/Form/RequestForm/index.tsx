@@ -115,7 +115,7 @@ export function RequestForm({ mt = 4, contentReady = true }: RequestFormProps) {
               <Switch />
             </Flex>
 
-            <SeamlessPurchaseNotice price='200$' product='Custom product' />
+            <SeamlessPurchaseNotice price='200$' name='Custom product' />
 
             <Flex flexWrap gap={3}>
               <Button size='l' use='primary' theme='success'>
