@@ -52,29 +52,6 @@ If the trigger width is limited, truncate long values with an [ellipsis](../../u
 
 ![](static/ellipsis.png)
 
-## Trigger states
-
-Table: Trigger button states
-
-| State       | [ButtonTrigger](/components/base-trigger/base-trigger#buttontrigger) | [LinkTrigger](/components/base-trigger/base-trigger#linktrigger) | LinkTrigger with the color of text          |
-| ----------- | -------------------------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------- |
-| Default     | ![](static/primary-default.png)                                      | ![](static/inline-select-placeholder.png)                        | ![](static/tertiary-select-placeholder.png) |
-| Hover       | ![](static/primary-hover.png)                                        | ![](static/inline-select-hover.png)                              | ![](static/tertiary-select-hover.png)       |
-| Active      | ![](static/primary-active.png)                                       | ![](static/inline-select-hover.png)                              | ![](static/tertiary-select-hover.png)       |
-| Placeholder | ![](static/primary-placeholder.png)                                  | ![](static/inline-select-placeholder.png)                        | ![](static/tertiary-select-placeholder.png) |
-| Loading     | ![](static/primary-loading.png)                                      | ![](static/inline-select-loading.png)                            | ![](static/tertiary-select-loading.png)     |
-| Valid       | ![](static/primary-valid.png)                                        | ![](static/inline-select-valid.png)                              | ![](static/inline-select-valid.png)         |
-| Invalid     | ![](static/primary-invalid.png)                                      | ![](static/inline-select-invalid.png)                            | ![](static/inline-select-invalid.png)       |
-| Disabled    | ![](static/primary-disabled.png)                                     | ![](static/inline-select-disabled.png)                           | ![](static/tertiary-select-disabled.png)    |
-
-When the value of the trigger isn't known while the select is loading, center the Spin within it.
-
-Table: Trigger button loading state for the unknown value in the trigger
-
-| State   | [ButtonTrigger](/components/base-trigger/base-trigger#buttontrigger) | [LinkTrigger](/components/base-trigger/base-trigger#linktrigger) | LinkTrigger with the color of text             |
-| ------- | -------------------------------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------- |
-| Loading | ![](static/primary-loading-center.png)                               | ![](static/inline-select-loading-center.png)                     | ![](static/tertiary-select-loading-center.png) |
-
 ## Trigger content
 
 The select trigger can contain an icon, flag, or other addon before the text. The [Badge](/components/badge/badge) should be placed to the right of the text. For all sizes, the margin between the badge and the text is 8px. The [Dot](/components/dot/dot) should be placed in the upper right corner of the trigger.
@@ -132,7 +109,7 @@ Table: Pinned item examples
 | ----------------- | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Title             | ![](static/fixed-heading.png)                                | Fixed title refers to the entire list and it should have a [Divider](/components/divider/divider).                                                                                            |
 | Input with search | ![](static/fixed-input.png)                                  | If the list has more than 10 items, add the search input. When user opens the list, the input gets the `focus` state. For a placeholder use the text: “Start typing {parameter}” or "Search". |
-| Notice            | ![](static/fixed-notice.png) ![](static/notice-paddings.png) | The notice title should have the same size as the text has and `font-weight: var(--bold)`.                                                                                                    |
+| Notice            | ![](static/fixed-notice.png) | The notice title should have the same size as the text has and `font-weight: var(--bold)`.                                                                                                    |
 | Button            | ![](static/fixed-button.png)                                 |                                                                                                                                                                                               |
 
 ## Multiselect

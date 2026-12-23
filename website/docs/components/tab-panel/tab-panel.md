@@ -31,8 +31,6 @@ Component consists of the following:
 
 TabPanel has only one size.
 
-![](static/tab-m.png)
-
 ### Addons
 
 Addons inside TabPanel.Item have the same margins as addons inside the [Button](/components/button/button) component.
