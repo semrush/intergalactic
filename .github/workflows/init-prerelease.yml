@@ -13,6 +13,8 @@ on:
           - "icon"
           - "illustration"
           - "flags"
+          - "limits"
+          - "limits-mf-provider"
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
 jobs:
