@@ -28,12 +28,12 @@ class ActionsRoot extends Component<
   render() {
     const SContainer = Root;
     const limitsProvider = this.context;
-    const { styles, primaryCta, secondaryCta, size, withSeamlessPurchase } = this.asProps;
+    const { styles, primaryCta, secondaryCta, size, withSeamlessPurchase, trustLineId } = this.asProps;
     const isDisabledPrimary = primaryCta?.disabled || withSeamlessPurchase && limitsProvider === undefined;
 
     return sstyled(styles)(
       <SContainer render={Flex}>
-        {primaryCta && (<Action {...primaryCta} use='primary' size={size} disabled={isDisabledPrimary} />)}
+        {primaryCta && (<Action {...primaryCta} use='primary' size={size} disabled={isDisabledPrimary} aria-describedby={trustLineId} />)}
         {secondaryCta && (<Action {...secondaryCta} use='secondary' size={size} />)}
       </SContainer>,
     );

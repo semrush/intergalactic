@@ -1,5 +1,6 @@
 import { Box, Flex } from '@semcore/base-components';
 import { Component, createComponent, Root, sstyled, type Intergalactic } from '@semcore/core';
+import uniqueIDEnhancement from '@semcore/core/lib/utils/uniqueID';
 import Divider from '@semcore/divider';
 import { Text } from '@semcore/typography';
 import React from 'react';
@@ -12,10 +13,12 @@ import UsageMeter from '../../../inner-components/UsageMeter/UsageMeter';
 import SeamlessPurchaseNotice from '../../SeamlessPurchaseNotice/SeamlessPurchaseNotice';
 
 class DropdownContentRoot extends Component<
-  Intergalactic.InternalTypings.InferComponentProps<NSLimitsDropdownContent.Component>
+  Intergalactic.InternalTypings.InferComponentProps<NSLimitsDropdownContent.Component>,
+  typeof DropdownContentRoot.enhance
 > {
   static style = style;
   static displayName = 'Limits.DropdownContent';
+  static enhance = [uniqueIDEnhancement()] as const;
 
   render() {
     const SDropdownContent = Root;
@@ -36,7 +39,11 @@ class DropdownContentRoot extends Component<
       usage,
       styles,
       seamlessPurchase,
+      uid,
     } = this.asProps;
+
+    const trustLineId = `${uid}-trustline`;
+
     const usageList = Array.isArray(usage) ? usage : undefined;
     const usageHeader = usage && !Array.isArray(usage) ? usage : undefined;
 
@@ -65,13 +72,13 @@ class DropdownContentRoot extends Component<
           </SDropdownContentContent>
         </SDropdownContentBody>
         <SDropdownContentFooter>
-          <Actions primaryCta={primaryCta} secondaryCta={secondaryCta} size='m' withSeamlessPurchase={Boolean(seamlessPurchase)} />
-          {trustLine && <TrustLine {...(typeof trustLine === 'object' ? trustLine : {})} />}
+          <Actions primaryCta={primaryCta} secondaryCta={secondaryCta} size='m' withSeamlessPurchase={Boolean(seamlessPurchase)} trustLineId={trustLineId} />
+          {trustLine && <TrustLine id={trustLineId} {...(typeof trustLine === 'object' ? trustLine : {})} />}
 
           {seamlessPurchase && (
             <>
               <Divider orientation='horizontal' />
-              <SeamlessPurchaseNotice {...seamlessPurchase} />
+              <SeamlessPurchaseNotice {...seamlessPurchase} theme='mint' />
             </>
           )}
         </SDropdownContentFooter>

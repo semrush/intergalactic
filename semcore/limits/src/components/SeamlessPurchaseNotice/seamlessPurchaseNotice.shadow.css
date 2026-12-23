@@ -1,3 +1,11 @@
+SContainer {
+  flex-basis: 100%;
+
+  &[theme='mint'] > svg {
+    fill: var(--intergalactic-limits-skeleton-accent, oklch(0.82 0.029 187.5));
+  }
+}
+
 STitle {
   text-wrap-style: balance;
   font-variant-numeric: lining-nums tabular-nums;
