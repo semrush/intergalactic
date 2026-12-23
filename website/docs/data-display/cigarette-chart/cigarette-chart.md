@@ -21,76 +21,68 @@ Basic data visualization rules are described in the [D3 chart](/data-display/d3-
 
 ## Appearance
 
-The gap between values is 1px. Border-radius for the whole bar is 2px (`--intergalactic-chart-rounded`).
-
-![](static/cigarette-gap.png)
-
-### Layout
-
 Chart can be displayed using horizontal or vertical layout.
 
 - For the horizontal layout values are displayed from left to right.
-
-![](static/cigarette-layout-horizontal.png)
+![](static/cigarette-layout-horizontal.png){width=260px}
 
 - For the vertical layout values are displayed from bottom to top.
-
-![](static/cigarette-layout-vertical.png)
+![](static/cigarette-legend-vertical.png){width=211px}
 
 ## Legend
 
-- Keep the legend close to the chart, ideally within a 24px margin.
-- Legends have a 16px margin-right and a 12px margin between values.
-- Align the legend with the chart's top.
+Cigarette chart comes with a [table legend](../chart-legend/chart-legend) by default.
 
-![](static/cigarette-legend-horizontal.png)
-
-![](static/cigarette-legend-vertical.png)
+- in the horizontal cigarette, the legend is displayed under the chart
+![](static/cigarette-legend-horizontal.png){width=244px}
+- in the vertical cigarette, the legend is displayed to the right from the chart
+![](static/cigarette-legend-vertical.png){width=211px}
+- the legend is aligned to top left
+- the legend doesn't have to be the same length with the chart
 
 ## Total value
 
 - You can place the largest or total value next to the chart.
 - Always name the value.
-
-![](static/cigarette-legend-vertical.png)
+![](static/cigarette-legend-vertical.png){width=211px}
 
 ### Styles
 
-- Use 24px (`--fs-500`) size, `--bold` font-weight and `--text-primary` color for the value text.
-- For the description text use 12px (`--fs-100`) size and `--text-secondary` color.
+- Use `--fs-500` (24px) size, `--bold` font-weight and `--text-primary` color for the value text.
+- For the description text use `--fs-100` (12px) size and `--text-secondary` color.
 - Center them inside the chart vertically and horizontally.
 
 ## Interaction
 
-When hovering over a sector, it increases by 2px.
+Chart section thickness increases on mouse hover.
 
-![](static/cigarette-hover.png)
+![](static/cigarette-hover.png){width=320px}
 
-For a clickable sector the cursor changes to `pointer`.
+Sections can be clickable and open another page or perform an action.
 
-![](static/cigarette-clickable.png)
+![](static/cigarette-clickable.png){width=320px}
 
 ## Edge cases
 
-### Null values
+### Null values and no data
 
-Show zeros in the legend but not on the chart. Show 0 as the values in the legend, use `--text-secondary` color.
+Zero values appear in the legend, but are hidden from the chart.
 
-![](static/cigarette-null.png)
-![](static/cigarette-nulls.png)
+If all values are zero, the cigarette appears with the `--chart-data-null` fill.
+
+![](static/cigarette-null.png){width=427}
+
+N/a values are treated in the same way.
+
+Total value should also appear as `n/a` and with the `--text-secondary` color.
+
+![](static/cigarette-n-a.png){width=439}
 
 ### Value less than or equal 1%
 
 Show as 1% on the chart.
 
-![](static/cigarette-small-value.png)
-
-### No data
-
-Mark data as n/a in legend and tooltip, use `--text-secondary` color.
-
-![](static/cigarette-n-a.png)
-![](static/cigarette-n-a-all.png)
+![](static/cigarette-small-value.png){width=244px}
 
 ## Initial data loading
 
@@ -98,6 +90,6 @@ Show [Skeleton](/components/skeleton/skeleton) during initial loading. If the ch
 
 Use the `--skeleton-bg` color token for the skeleton's background.
 
-![](static/cigarette-skeleton.png)
+![](static/cigarette-skeleton.png){width=232px}
 
 Refer to [Error & n/a widget states](/components/widget-empty/widget-empty) for all other empty states.

@@ -4,7 +4,7 @@ import React from 'react';
 function Demo() {
   return (
     <Skeleton>
-      <Skeleton.Text height={24} />
+      <Skeleton.Text h={12} w={400} />
     </Skeleton>
   );
 }

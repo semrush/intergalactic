@@ -9,7 +9,6 @@ function Demo() {
     <Chart.Cigarette
       data={data}
       plotWidth={400}
-      plotHeight={28}
       showLegend={true}
       aria-label='Cigarette chart'
     />

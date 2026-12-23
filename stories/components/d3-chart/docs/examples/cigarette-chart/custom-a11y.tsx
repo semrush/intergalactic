@@ -17,7 +17,6 @@ function Demo() {
     <Chart.Cigarette
       data={data}
       plotWidth={400}
-      plotHeight={28}
       showLegend={true}
       a11yAltTextConfig={a11yAltTextConfig}
       aria-label='Cigarette chart'
