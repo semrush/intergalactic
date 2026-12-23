@@ -8,6 +8,7 @@
     "init-illustration-prerelease": "bin/init-illustration-prerelease.ts",
     "init-flags-prerelease": "bin/init-flags-prerelease.ts",
     "publish-prerelease": "bin/publish-prerelease.ts",
+    "publish-prerelease-tag": "bin/publish-prerelease-tag.ts",
     "publish-release": "bin/publish-release.ts",
     "upload-static": "bin/upload-static.ts",
     "pkg-diff": "bin/get-changed-packages.ts",
@@ -26,7 +27,8 @@
     "dayjs": "1.8.36",
     "marked-ast": "0.3.0",
     "marked-ast-markdown": "2.1.0",
-    "p-limit": "4.0.0"
+    "p-limit": "4.0.0",
+    "zod": "^4.6.7"
   },
   "scripts": {
     "start": "tsm --require=../../.ci/tsm-filter-warnings.js index.ts"

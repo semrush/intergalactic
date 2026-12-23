@@ -1,0 +1,53 @@
+name: publish-prerelease-tag
+on:
+  workflow_dispatch:
+    inputs:
+      package:
+        type: choice
+        description: "Package:"
+        required: true
+        options:
+          - "ui"
+          - "icon"
+          - "illustration"
+          - "flags"
+concurrency:
+  group: ${{ github.workflow }}-${{ inputs.package }}
+jobs:
+  publish-prerelease-tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4.1.1
+        with:
+          ref: ${{ inputs.package == 'ui' && 'prerelease' || format('prerelease-{0}', inputs.package) }}
+          token: ${{ secrets.BOT_ACCOUNT_GITHUB_TOKEN }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4.0.0
+        name: Install pnpm
+        with:
+          version: 10.32.1
+          run_install: false
+      - uses: actions/setup-node@v4.0.1
+        with:
+          node-version: 24.x
+      - name: Get pnpm store directory
+        id: pnpm-cache
+        run: |
+          echo "pnpm_cache_dir=$(pnpm store path)" >> $GITHUB_OUTPUT
+      - uses: actions/cache@v4
+        name: Restore pnpm cache
+        with:
+          path: ${{ steps.pnpm-cache.outputs.pnpm_cache_dir }}
+          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
+      - name: Install restored dependencies
+        run: |
+          pnpm install
+      - name: Publish prerelease tag
+        env:
+          GITHUB_SECRET: ${{ secrets.BOT_ACCOUNT_GITHUB_TOKEN }}
+        run: |
+          git config user.name "semrush-ci-whale"
+          git config user.email "semrush-ci-whale@users.noreply.github.com"
+          git remote set-url origin "https://${GITHUB_SECRET}@github.com/semrush/intergalactic.git"
+          pnpm publish-prerelease-tag ${{ inputs.package }}

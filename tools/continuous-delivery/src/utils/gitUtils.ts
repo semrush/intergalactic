@@ -1,18 +1,20 @@
 import { execSync } from 'child_process';
 import process from 'process';
 
-import semver from 'semver';
 import Git from 'simple-git';
 
 import type { ReleaseVersion } from './changelog';
 import { log, prerelaseSuffix } from '../utils';
 import { NpmUtils } from './npmUtils';
 import type { PackageJson } from './packages';
+import { prereleaseTargets } from '../prereleaseTargets';
+import type { PrereleaseTarget } from '../prereleaseTargets';
 import type { SeparatedPackage } from '../types/common.types';
 
 const git = Git();
 
 export const gitUtils = {
+  // TODO: cleanup old code?
   initNewPrerelease: async (version: string, packages: PackageJson[]) => {
     const semcoreUiPatch = packages.find((item) => item.name === '@semcore/ui');
     const isIcon = packages.length === 1 && packages[0].name === '@semcore/icon';
@@ -30,6 +32,7 @@ export const gitUtils = {
     }
   },
 
+  // TODO: migrate to the same flow as `ui`/`icons`/`illustration`/`flags`
   initNewToolsRelease: async (tagName: string, packages: PackageJson[]) => {
     const branch = `release/${tagName}`;
     await git.checkout(['-b', branch]);
@@ -39,6 +42,53 @@ export const gitUtils = {
 
     await git.tag([tagName]);
     await git.push(['origin', branch, tagName]);
+  },
+
+  initPrerelease: async (packages: PackageJson[], { branch, changelogsBranch }: PrereleaseTarget) => {
+    await git.branch([branch]);
+    await git.checkout(['-b', changelogsBranch]);
+
+    await gitUtils.commitChangesFor(packages);
+
+    log(`Pushing prerelease branches ${branch}, ${changelogsBranch}...`);
+    await git.push(['--atomic', 'origin', branch, changelogsBranch]);
+    log('Pushed prerelease branches.');
+  },
+
+  assertCanInitPrerelease: async ({ branch, changelogsBranch }: PrereleaseTarget) => {
+    const remoteHeads = await git.listRemote(['--heads', 'origin']);
+    const remoteBranches = remoteHeads
+      .split('\n')
+      .map((line) => line.split('\t')[1]?.replace('refs/heads/', ''))
+      .filter(Boolean);
+
+    const existing = remoteBranches.filter((remote) => remote === branch || remote === changelogsBranch);
+
+    if (existing.length > 0) {
+      throw new Error(
+        `Branch(es) ${existing.map((b) => `'${b}'`).join(', ')} already exist on origin. ` +
+        'Finish or close the current prerelease (merge/close its PRs and delete the branches) and try again.',
+      );
+    }
+  },
+
+  isTagExist: async (tag: string) => {
+    const tags = await git.tags(['-l', tag]);
+
+    return tags.all.includes(tag);
+  },
+
+  getChangedFiles: async (from: string, pathspecs: string[] = []): Promise<string[]> => {
+    const args = ['--name-only', `${from}..HEAD`];
+
+    if (pathspecs.length > 0) {
+      // :(top) means from the root folder.
+      args.push('--', ...pathspecs.map((pathspec) => `:(top)${pathspec}`));
+    }
+
+    const output = await git.diff(args);
+
+    return output.split('\n').filter(Boolean);
   },
 
   getUpdatedPackages: async () => {
@@ -59,8 +109,12 @@ export const gitUtils = {
     const branchSummary = await git.branch();
     const currentBranch = branchSummary.current;
     let match = '';
+    const target = Object.values(prereleaseTargets).find(({ branch }) => branch === currentBranch);
 
-    if (currentBranch.startsWith('prerelease/v')) {
+    // TODO: cleanup old code?
+    if (target) {
+      match = `--match "${target.tagPrefix}*"`;
+    } else if (currentBranch.startsWith('prerelease/v')) {
       match = `--match "v*"`;
     } else if (currentBranch.startsWith('prerelease/icon')) {
       match = `--match "icon*"`;

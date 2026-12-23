@@ -1,15 +1,17 @@
-import * as process from 'process';
+import * as process from 'node:process';
 
 import dotenv from 'dotenv';
 
 import { getUnlockedPrerelease } from './src/getUnlockedPrereelase';
+import { getPrereleaseTarget } from './src/prereleaseTargets';
 import { publishReleaseNotes } from './src/publishReleaseNotes';
 import { sendMessageAboutRelease } from './src/sendMessageAboutRelease';
 import type { SeparatedPackage } from './src/types/common.types';
 import { updateVersions } from './src/updateVersions';
 import { formatMarkdown, log } from './src/utils';
-import type { ChangelogChangeLabel, ChangelogItem } from './src/utils/changelog';
+import type { ChangelogChangeLabel, ChangelogItem, ReleaseVersion } from './src/utils/changelog';
 import { Changelog } from './src/utils/changelog';
+import { getAgentGeneratedChangelog } from './src/utils/changelog-agent';
 import { getChangedFiles, getChangedTools } from './src/utils/getChangedFiles';
 import { gitUtils } from './src/utils/gitUtils';
 import { NpmUtils } from './src/utils/npmUtils';
@@ -18,29 +20,69 @@ import { validateSlackIntegrationEnv } from './src/utils/slackIntegration';
 
 dotenv.config();
 
-export const initPrerelease = async (pack: unknown) => {
-  if (pack === 'icon' || pack === 'illustration' || pack === 'flags') {
-    return initPackagePrerelease(pack);
-  }
+export const initPrerelease = async (packArg: unknown) => {
+  const target = getPrereleaseTarget(packArg);
 
-  const prevReleaseTag = await gitUtils.getPrevReleaseTag();
+  await gitUtils.assertCanInitPrerelease(target);
 
   const packages = new Package();
-  await packages.collectPackages();
 
-  const changelog = new Changelog('v', prevReleaseTag, packages.list);
-  await changelog.collectFromHistory();
+  let prevVersion: ReleaseVersion;
+  let fromRef: string;
 
-  if (changelog.data.version === '') {
-    log('No updates since previous release');
+  if (target.pack === 'ui') {
+    prevVersion = await gitUtils.getPrevReleaseTag();
+    fromRef = `${target.tagPrefix}${prevVersion}`;
+
+    await packages.collectPackages();
+  } else {
+    // TODO: old package tags for illustration/icon (v.17). I supposed there were released with ui that is why they don't have release tags.
+    // flags dont't have a release tag at all.
+    await packages.collectOnePackage(target.pack);
+
+    prevVersion = await gitUtils.getPrevPackageTag(target.pack);
+    fromRef = `${target.tagPrefix}${prevVersion}`;
+  }
+
+  const { changelog, notes } = await getAgentGeneratedChangelog({
+    target,
+    fromRef,
+    prevVersion,
+    packages: packages.list,
+  });
+
+  if (Object.keys(changelog.components).length === 0) {
+    log(`No user-facing changes since ${fromRef}. Agent notes:\n${notes}`);
     return;
   }
 
-  await packages.updateVersions(changelog.data);
+  await packages.updateVersions(changelog);
+  await NpmUtils.updateLockFile();
 
-  await gitUtils.initNewPrerelease(changelog.data.version, packages.list);
+  await gitUtils.initPrerelease(packages.list, target);
 };
 
+export const publishPrereleaseTag = async (packArg: unknown) => {
+  const target = getPrereleaseTarget(packArg);
+
+  const packages = new Package();
+  await packages.collectOnePackage(target.pack);
+
+  const [pack] = packages.list;
+  const releaseTag = `${target.tagPrefix}${pack.version}`;
+
+  if (await gitUtils.isTagExist(releaseTag)) {
+    log(`${releaseTag} is already released, nothing to prerelease. Skip.`);
+    return;
+  }
+
+  const tag = await gitUtils.createPrereleaseTag(releaseTag);
+  log(`Created tag ${tag}.`);
+
+  await gitUtils.push(tag);
+};
+
+// TODO: cleanup old code?
 export const initPackagePrerelease = async (pack: SeparatedPackage) => {
   const COMPONENT_NAME = `@semcore/${pack}`;
   const prevReleaseTag = await gitUtils.getPrevPackageTag(pack);

@@ -7,7 +7,7 @@ import fs from 'fs-extra';
 import { toMarkdown } from 'marked-ast-markdown';
 import semver from 'semver';
 
-import type { SeparatedPackage } from '../types/common.types';
+import type { PrereleasePackage, SeparatedPackage } from '../types/common.types';
 import { formatMarkdown } from '../utils';
 import type { ChangelogChange, CollectedChangelog, IncrementType } from './changelog';
 import { Changelog } from './changelog';
@@ -83,7 +83,7 @@ export class Package {
     );
   }
 
-  public async collectOnePackage(pack: SeparatedPackage) {
+  public async collectOnePackage(pack: PrereleasePackage) {
     const packagePath = resolvePath(dirname, '..', '..', '..', '..', 'semcore', pack);
     const packageFile: PackageJson = await fs.readJson(resolvePath(packagePath, 'package.json'));
 
@@ -93,6 +93,7 @@ export class Package {
     });
   }
 
+  // TODO: might be deleted when tools will be migrated to the same release pipeline as ui/icon/illustration/etc.
   public async collectPackageBy(path: string) {
     const packageFile: PackageJson = await fs.readJson(resolvePath(path, 'package.json'));
 
