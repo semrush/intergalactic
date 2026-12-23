@@ -1,7 +1,7 @@
 {
   "name": "@semcore/limits",
   "description": "Semrush Limits components",
-  "version": "18.1.0",
+  "version": "18.0.0",
   "main": "lib/cjs/index.js",
   "module": "lib/es6/index.js",
   "typings": "lib/types/index.d.ts",
@@ -44,6 +44,6 @@
   },
   "peerDependencies": {
     "@semcore/base-components": "^18.0.0",
-    "@semcore/limits-mf-provider": "^18.0.0"
+    "@semcore/limits-mf-provider": "^1.0.0"
   }
 }

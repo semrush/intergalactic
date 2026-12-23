@@ -31,6 +31,11 @@ export const initPrerelease = async (pack: unknown) => {
   const changelog = new Changelog('v', prevReleaseTag, packages.list);
   await changelog.collectFromHistory();
 
+  if (changelog.data.version === '') {
+    log('No updates since previous release');
+    return;
+  }
+
   await packages.updateVersions(changelog.data);
 
   await gitUtils.initNewPrerelease(changelog.data.version, packages.list);
