@@ -1,5 +1,6 @@
 import FileExportM from '@semcore/icon/FileExport/m';
 import MathPlusM from '@semcore/icon/MathPlus/m';
+import { LimitsDropdownNotice } from '@semcore/limits';
 import { Box, Flex } from '@semcore/ui/base-components';
 import { FilterTrigger } from '@semcore/ui/base-trigger';
 import Button from '@semcore/ui/button';
@@ -30,6 +31,8 @@ import BarHorizontalBasicExample from '../../../../../../components/d3-chart/doc
 import LegendWithMetricsExample
   from '../../../../../../components/d3-chart/docs/examples/chart-legend/legend-with-metrics';
 import ReferenceLineExample from '../../../../../../components/d3-chart/docs/examples/d3-chart/reference-line';
+import LimitDemoReportNotice from '../../../../../../components/limits/docs/examples/demo-report';
+import LimitsModal from '../../../../../../components/limits/docs/examples/modal';
 import FeedbackRatingFormExample
   from '../../../../../ux-patterns/feedback-rating/docs/examples/feedback_rating_form';
 import PrimaryTable from '../Tables/PrimaryTable';
@@ -128,6 +131,9 @@ export function Dashboard({ showPrimaryTableFooter = false }: DashboardProps) {
 
   return (
     <Box bg='page-bg'>
+      <Box mt={4}>
+        <LimitDemoReportNotice />
+      </Box>
       <Box my={4} w='100%'>
         <FeedbackRatingFormExample />
       </Box>
@@ -156,13 +162,20 @@ export function Dashboard({ showPrimaryTableFooter = false }: DashboardProps) {
                     placeholder='Add domain'
                     onClear={removeSlot}
                   />
-                  <Select.Menu aria-label='Add domain'>
-                    {DASHBOARD_DOMAIN_OPTIONS.map((opt) => (
-                      <Select.Option key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </Select.Option>
-                    ))}
-                  </Select.Menu>
+                  <Select.Popper aria-label='Add domain'>
+                    <Select.List>
+                      {DASHBOARD_DOMAIN_OPTIONS.map((opt) => (
+                        <Select.Option key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </Select.Option>
+                      ))}
+                    </Select.List>
+                    <LimitsDropdownNotice
+                      title='Compare up to 5 domains on Guru'
+                      description='Your current plan includes 2 domains.'
+                      primaryCta={{ text: 'Upgrade to Guru', action: () => {} }}
+                    />
+                  </Select.Popper>
                 </Select>
               );
             })}
@@ -285,9 +298,7 @@ export function Dashboard({ showPrimaryTableFooter = false }: DashboardProps) {
                     <Card.Title tag='h3'>Line</Card.Title>
                     <Card.Description>One line per selected domain (legend matches domain name).</Card.Description>
                   </Box>
-                  <Button addonLeft={FileExportM} aria-label='Export'>
-                    Export
-                  </Button>
+                  <LimitsModal />
                 </Flex>
               </Card.Header>
               <Card.Body>

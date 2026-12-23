@@ -9,13 +9,13 @@ import { features } from '../__mocks__/features';
 import { seamlessPurchase } from '../__mocks__/seamlessPurchase';
 import { trustLine } from '../__mocks__/trustLine';
 import { usage } from '../__mocks__/usage';
+import { LimitsProviderDecorator } from '../limitsProviderDecorator';
 import renderActionCardsModal, { defaultActionCardsProps } from './examples/modal/ActionCards';
 import renderModalWidthAdvancedCustom, { defaultAdvancedCustomProps } from './examples/modal/AdvancedCustom';
 import renderModalWidthAdvancedImage, { defaultAdvancedImageProps } from './examples/modal/AdvancedImage';
 import renderModalWidthAdvancedSteps, { defaultAdvancedStepsProps } from './examples/modal/AdvancedSteps';
 import renderCardsModal, { defaultInfoCardsProps } from './examples/modal/InfoCards';
 import renderListModal, { defaultListProps } from './examples/modal/List';
-import { LimitsProviderDecorator } from './limitsProviderDecorator';
 
 const meta: Meta = {
   title: 'Components/Limits/Tests/Modal',

@@ -1,5 +1,6 @@
 import { Box } from '@semcore/base-components';
 import { Component, createComponent, Root, sstyled } from '@semcore/core';
+import uniqueIDEnhancement from '@semcore/core/lib/utils/uniqueID';
 import Divider from '@semcore/divider';
 import Link from '@semcore/link';
 import UiKitModal from '@semcore/modal';
@@ -19,7 +20,7 @@ import SeamlessPurchaseNotice from '../SeamlessPurchaseNotice/SeamlessPurchaseNo
 
 class ModalRoot extends Component<
   NSLimitsModal.Props,
-  never,
+  typeof ModalRoot.enhance,
   {},
   {},
   {},
@@ -27,6 +28,7 @@ class ModalRoot extends Component<
 > {
   static displayName = 'Limits.Modal';
   static style = styles;
+  static enhance = [uniqueIDEnhancement()] as const;
 
   static defaultProps = {
     headingLevel: 3,
@@ -75,7 +77,10 @@ class ModalRoot extends Component<
       additionalLink,
       headingLevel,
       seamlessPurchase,
+      uid,
     } = this.asProps;
+
+    const trustLineId = `${uid}-trustline`;
 
     const hasCards = Boolean(cards?.length);
     const hasActionCards = cards?.some((card) => Boolean(card.cta));
@@ -108,10 +113,10 @@ class ModalRoot extends Component<
         {!hasActionCards && primaryCta && (
           <SModalActions>
             {primaryCta && (
-              <Actions primaryCta={primaryCta} secondaryCta={secondaryCta} size='l' withSeamlessPurchase={Boolean(seamlessPurchase)} />
+              <Actions primaryCta={primaryCta} secondaryCta={secondaryCta} size='l' withSeamlessPurchase={Boolean(seamlessPurchase)} trustLineId={trustLineId} />
             )}
             <SModalAdditionActions>
-              {trustLine && <TrustLine {...(typeof trustLine === 'object' ? trustLine : {})} />}
+              {trustLine && <TrustLine id={trustLineId} {...(typeof trustLine === 'object' ? trustLine : {})} />}
               {trustLine && additionalLink && (<SDivider orientation='vertical' h={12} m='auto' />)}
               {additionalLink && <Link href={additionalLink.href} size={200}>{additionalLink.text}</Link>}
             </SModalAdditionActions>
@@ -119,7 +124,7 @@ class ModalRoot extends Component<
             {seamlessPurchase && Boolean(advanced) && (
               <Divider orientation='horizontal' />
             )}
-            {seamlessPurchase && <SeamlessPurchaseNotice {...seamlessPurchase} />}
+            {seamlessPurchase && <SeamlessPurchaseNotice {...seamlessPurchase} theme={advanced ? 'default' : 'mint'} />}
           </SModalActions>
         )}
 

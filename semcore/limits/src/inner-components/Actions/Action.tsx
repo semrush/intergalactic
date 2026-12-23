@@ -10,14 +10,55 @@ function ActionRoot(
   props: Intergalactic.InternalTypings.InferComponentProps<NSLimitsActions.Action.Component>,
   ref: React.Ref<any>,
 ) {
-  const { href, size, text, action, viewType, use, mt, disabled } = props;
+  const { href, size, text, action, viewType, use, mt, disabled, 'aria-describedby': ariaDescribedby } = props;
 
   return href !== undefined
     ? (viewType === 'button'
-        ? <Button ref={ref} tag='a' href={href} use={use} size={size} mt={mt} w='fit-content' target='_blank' disabled={disabled}>{text}</Button>
-        : <Link ref={ref} href={href} size={size === 'l' ? 300 : 200} mt={mt} w='fit-content' target='_blank' disabled={disabled}>{text}</Link>
+        ? (
+            <Button
+              ref={ref}
+              tag='a'
+              href={href}
+              use={use}
+              size={size}
+              mt={mt}
+              w='fit-content'
+              target='_blank'
+              disabled={disabled}
+              aria-describedby={use === 'primary' ? ariaDescribedby : undefined}
+            >
+              {text}
+            </Button>
+          )
+        : (
+            <Link
+              ref={ref}
+              href={href}
+              size={size === 'l' ? 300 : 200}
+              mt={mt}
+              mx={size === 'l' ? '6px' : '4px'}
+              w='fit-content'
+              target='_blank'
+              disabled={disabled}
+              aria-describedby={use === 'primary' ? ariaDescribedby : undefined}
+            >
+              {text}
+            </Link>
+          )
       )
-    : <Button ref={ref} onClick={action} use={use} size={size} mt={mt} disabled={disabled}>{text}</Button>
+    : (
+        <Button
+          ref={ref}
+          onClick={action}
+          use={use}
+          size={size}
+          mt={mt}
+          disabled={disabled}
+          aria-describedby={use === 'primary' ? ariaDescribedby : undefined}
+        >
+          {text}
+        </Button>
+      )
   ;
 }
 

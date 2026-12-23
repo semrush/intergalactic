@@ -48,8 +48,10 @@ class OverlayRoot extends Component<
     } = this.asProps;
 
     const titleId = `igc-${uid}-title`;
+    const trustLineId = `${uid}-trustline`;
 
     const SOverlay = Box;
+    const SContentWrapper = Box;
     const SContent = Root;
     const SContentUsageMeter = UsageMeter;
     const SContentHeader = Flex;
@@ -60,36 +62,38 @@ class OverlayRoot extends Component<
 
     return sstyled(styles)(
       <SOverlay>
-        <SContent
-          render={Flex}
-          __excludeProps={['title']}
-          role='region'
-          aria-labelledby={titleId}
-        >
-          {usage && <SContentUsageMeter {...usage} />}
-          <SContentHeader>
-            <SContentTitle tag={`h${headingLevel}`} id={titleId} size={400} semibold>
-              {title}
-            </SContentTitle>
-            {React.isValidElement(description) ? description : Boolean(description) && <SContentDescription size={300}>{description}</SContentDescription>}
-          </SContentHeader>
-          {features && (<Box wMax={620}><Card.List items={features} /></Box>)}
-          {cards && (<Cards cards={cards} headingLevel={cardHeadingLevel} />)}
-          {!hasActionCards && (
-            <>
-              {primaryCta && (<Actions primaryCta={primaryCta} secondaryCta={secondaryCta} size='l' withSeamlessPurchase={Boolean(seamlessPurchase)} />)}
+        <SContentWrapper>
+          <SContent
+            render={Flex}
+            __excludeProps={['title']}
+            role='region'
+            aria-labelledby={titleId}
+          >
+            {usage && <SContentUsageMeter {...usage} />}
+            <SContentHeader>
+              <SContentTitle tag={`h${headingLevel}`} id={titleId} size={400} semibold>
+                {title}
+              </SContentTitle>
+              {React.isValidElement(description) ? description : Boolean(description) && <SContentDescription size={300}>{description}</SContentDescription>}
+            </SContentHeader>
+            {features && (<Box wMax={620}><Card.List items={features} /></Box>)}
+            {cards && (<Cards cards={cards} headingLevel={cardHeadingLevel} />)}
+            {!hasActionCards && (
+              <>
+                {primaryCta && (<Actions primaryCta={primaryCta} secondaryCta={secondaryCta} size='l' withSeamlessPurchase={Boolean(seamlessPurchase)} trustLineId={trustLineId} />)}
 
-              {trustLine && <TrustLine {...(typeof trustLine === 'object' ? trustLine : {})} />}
+                {trustLine && <TrustLine id={trustLineId} {...(typeof trustLine === 'object' ? trustLine : {})} />}
 
-              {seamlessPurchase && (
-                <>
-                  <Divider orientation='horizontal' w={120} />
-                  <SeamlessPurchaseNotice {...seamlessPurchase} />
-                </>
-              )}
-            </>
-          )}
-        </SContent>
+                {seamlessPurchase && (
+                  <>
+                    <Divider orientation='horizontal' w={120} />
+                    <SeamlessPurchaseNotice {...seamlessPurchase} />
+                  </>
+                )}
+              </>
+            )}
+          </SContent>
+        </SContentWrapper>
       </SOverlay>,
     );
   }
