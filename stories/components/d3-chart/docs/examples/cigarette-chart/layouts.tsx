@@ -11,7 +11,6 @@ function Demo() {
       <Chart.Cigarette
         data={data}
         plotWidth={280}
-        plotHeight={28}
         header={(
           <Text size={500} bold mb={2}>
             Total value
@@ -25,7 +24,6 @@ function Demo() {
 
       <Chart.Cigarette
         data={data}
-        plotWidth={44}
         plotHeight={200}
         invertAxis={false}
         header={(

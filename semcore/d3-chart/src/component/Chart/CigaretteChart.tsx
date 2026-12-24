@@ -53,8 +53,8 @@ class CigaretteChartComponent extends AbstractChart<
       marginX: 0,
       marginY: 0,
       duration: 500,
-      plotWidth: !invertAxis && !props.plotWidth ? 44 : props.plotWidth,
-      plotHeight: invertAxis && !props.plotHeight ? 28 : props.plotHeight,
+      plotWidth: !invertAxis && !props.plotWidth ? 16 : props.plotWidth,
+      plotHeight: invertAxis && !props.plotHeight ? 16 : props.plotHeight,
       showPercentValueInTooltip: false,
       minimalBarWidth: DEFAULT_MINIMAL_BAR_WIDTH,
       direction: invertAxis ? 'column' : 'row',
@@ -337,6 +337,7 @@ class CigaretteChartComponent extends AbstractChart<
           y='0'
           width={invertAxis ? 0 : plotWidth}
           height={invertAxis ? plotHeight : 0}
+          attributeName={invertAxis ? 'width' : 'height'}
         />
       </>
     );
@@ -393,7 +394,7 @@ class CigaretteChartComponent extends AbstractChart<
 
                 <STooltipChildrenWrapper render={Box} columnsCount={showPercentColumn ? '3' : '2'} __excludeProps={['data']}>
                   {dataDefinitions.map((item) => {
-                    const style = { opacity: item.id === dataKey ? 1 : 0.3 };
+                    const style = { opacity: item.id === dataKey ? 1 : 0.5 };
                     return (
                       item.checked && (
                         <React.Fragment key={item.id}>
@@ -469,7 +470,7 @@ class CigaretteChartComponent extends AbstractChart<
 
     if (invertAxis) {
       return sstyled(styles)(
-        <SChart render={Flex} gap={6} direction={direction} __excludeProps={['onClick', 'data']} ref={this.chartRef}>
+        <SChart render={Flex} gap={5} direction={direction} __excludeProps={['onClick', 'data']} ref={this.chartRef}>
           <Flex direction='column'>
             {header}
             <Plot
@@ -495,7 +496,7 @@ class CigaretteChartComponent extends AbstractChart<
     }
 
     return sstyled(styles)(
-      <SChart render={Flex} gap={6} __excludeProps={['onClick', 'data']} ref={this.chartRef}>
+      <SChart render={Flex} gap={5} __excludeProps={['onClick', 'data']} ref={this.chartRef}>
         <Plot
           ref={this.plotRef}
           data={data}

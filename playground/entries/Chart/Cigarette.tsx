@@ -1,4 +1,3 @@
-import { Box } from '@semcore/ui/base-components';
 import type { CigaretteChartProps } from '@semcore/ui/d3-chart';
 import { Chart } from '@semcore/ui/d3-chart';
 import React from 'react';
@@ -34,8 +33,8 @@ function getJSX(props: CigaretteChartJSXProps) {
   return (
     <Chart.Cigarette
       data={data}
-      plotWidth={props.cigaretteProps.layout === 'horizontal' ? 300 : 44}
-      plotHeight={props.cigaretteProps.layout === 'horizontal' ? 28 : 200}
+      plotWidth={props.cigaretteProps.layout === 'horizontal' ? 300 : 16}
+      plotHeight={props.cigaretteProps.layout === 'horizontal' ? 16 : 200}
       aria-label='Cigarette chart'
       tooltipViewType={props.cigaretteProps.tooltipViewType}
       invertAxis={props.cigaretteProps.layout !== 'vertical'}

@@ -5,7 +5,11 @@ import CigaretteMockData from '../../../__mocks__/cigarette';
 
 function Demo() {
   return (
-    <Chart.Cigarette data={data} plotWidth={400} plotHeight={28} aria-label='Cigarette chart' />
+    <Chart.Cigarette
+      data={data}
+      plotWidth={400}
+      aria-label='Cigarette chart'
+    />
   );
 }
 

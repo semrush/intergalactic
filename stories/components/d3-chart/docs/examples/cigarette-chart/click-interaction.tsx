@@ -12,7 +12,6 @@ function Demo() {
     <Chart.Cigarette
       data={data}
       plotWidth={400}
-      plotHeight={28}
       onClick={handleClick}
       aria-label='Cigarette chart'
     />
