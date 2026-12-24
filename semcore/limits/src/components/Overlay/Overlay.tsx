@@ -76,7 +76,7 @@ class OverlayRoot extends Component<
               </SContentTitle>
               {React.isValidElement(description) ? description : Boolean(description) && <SContentDescription size={300}>{description}</SContentDescription>}
             </SContentHeader>
-            {features && (<Box wMax={620}><Card.List items={features} /></Box>)}
+            {features?.length > 0 && (<Box wMax={620}><Card.List items={features} /></Box>)}
             {cards && (<Cards cards={cards} headingLevel={cardHeadingLevel} />)}
             {!hasActionCards && (
               <>
