@@ -34,6 +34,8 @@ const ignoreComponents = [
   '@semcore/illustration', // separate to another pipeline
   '@semcore/flags', // separate to another pipeline
   '@semcore/theme', // separate to another pipeline
+  '@semcore/limits', // separate to another pipeline
+  '@semcore/limits-mf-provider', // separate to another pipeline
 ];
 
 export class Package {

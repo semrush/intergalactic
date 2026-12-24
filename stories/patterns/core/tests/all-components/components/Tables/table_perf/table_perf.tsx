@@ -44,7 +44,7 @@ const TABLE_LIMIT: NonNullable<React.ComponentProps<typeof DataTable>['limit']> 
       features={defaults.features.slice(0, 3)}
       usage={{ min: 0, max: 10, value: 10, feature: 'Requests today', state: 'warning' }}
       primaryCta={{ text: 'Upgrade to Guru', action: () => {} }}
-      secondaryCta={{ text: 'Maybe later', action: close }}
+      secondaryCta={{ text: 'Maybe later', action: () => {} }}
     />
   ),
 };
