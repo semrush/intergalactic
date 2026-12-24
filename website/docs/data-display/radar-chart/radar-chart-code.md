@@ -82,7 +82,7 @@ If you need a custom React component instead of a label, you can change the disp
 
 ## Tooltip
 
-You need to use the `<Radar.Tooltip />` component to add interactivity.
+Use the `showTooltip` property to enable the tooltip.
 
 ::: sandbox
 
@@ -113,18 +113,6 @@ To change the distance between the grid lines, you need to change the value of t
 
 <script lang="tsx">
   export Demo from 'stories/components/d3-chart/docs/examples/radar-chart/tick-size.tsx';
-</script>
-
-:::
-
-## Rotated
-
-To change base angle of the chart, set `angleOffset` (in radians) parameter.
-
-::: sandbox
-
-<script lang="tsx">
-  export Demo from 'stories/components/d3-chart/docs/examples/radar-chart/rotated.tsx';
 </script>
 
 :::

@@ -16,13 +16,13 @@ const Demo = () => {
     <Chart.Radar
       data={data}
       groupKey='categories'
-      plotWidth={500}
-      plotHeight={500}
+      plotWidth={360}
+      plotHeight={360}
       scale={scale}
       colorMap={colorMap}
       showDots
       showLegend={false}
-      showTooltip={false}
+      showTooltip
       aria-label='Radar chart'
     />
   );

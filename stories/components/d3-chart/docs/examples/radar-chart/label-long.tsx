@@ -13,8 +13,8 @@ const Demo = () => {
       <Chart.Radar
         data={data}
         groupKey='categories'
-        plotWidth={250}
-        plotHeight={250}
+        plotWidth={400}
+        plotHeight={400}
         scale={scale}
         showDots
         showTooltip={false}

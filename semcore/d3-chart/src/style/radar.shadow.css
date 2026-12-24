@@ -19,7 +19,7 @@ SAxisLine[active] {
 SAxisLabel {
   text-anchor: middle;
   dominant-baseline: central;
-  font-size: 12px;
+  font-size: var(--intergalactic-fs-100, 12px);
 }
 
 SAxisLabel[xDirection] {
@@ -46,9 +46,9 @@ SPolygon[pattern][color] {
 }
 
 SPolygonDot {
-  stroke-width: 2px;
+  stroke-width: 1px;
   stroke: var(--intergalactic-chart-grid-border, #ffffff);
-  r: 6px;
+  r: 4px;
   fill: var(--intergalactic-chart-palette-order-1, oklch(0.23 0.009 245));
 }
 

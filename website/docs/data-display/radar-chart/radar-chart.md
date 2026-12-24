@@ -63,18 +63,13 @@ Additionally, humans recognize and can discern data in shapes like squares, circ
 
 Variables usually start at 0 degrees and divide the grid into equal parts.
 
-Radar charts are most beneficial when there are a few items to compare. That's why we recommend showing 3-10 variables for your data sets.
+Radar charts are most beneficial when there are a few items to compare. That's why we recommend showing 3-5 variables for your data sets.
 
-#### Styles
+Table: Radar chart variables
 
-- Use the `--chart-grid-line` token for the color of the all axis and variables lines.
-- Use dashed lines for variables.
-
-Table: Radar chart styles
-
-| Minimum variables (3)                                                 | Maximum recommended variables (10)                                     |
+| Minimum variables (3)                                                 | Maximum recommended variables (5)                                     |
 | --------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| ![Radar chart with 3 minimum variables.](static/variables-minimum.png) | ![Radar chart with 10 maximum variables.](static/variables-maximum.png) |
+| ![Radar chart with 3 minimum variables.](static/variables-minimum.png) | ![Radar chart with 5 maximum variables.](static/variables-maximum.png) |
 
 You can turn off grid ticks and labels if needed. It can be helpful for small-sized charts like the following one:
 
@@ -90,13 +85,13 @@ To get smoothed lines, you need to transfer curve with the required rounding met
 You can find all available methods in the [d3 Curves documentation](https://github.com/d3/d3-shape#curves).
 :::
 
-![Radar chart with curved polygons as data sets.](static/curved-radar-1.png)
+![Radar chart with curved polygons as data sets.](static/curved-radar-1.png){width=300}
 
 ### Circular grid
 
-If there are three or four variables grid is displayed as a circle.
+If there are three or four variables display grid as a circle.
 
-![Radar chart with three variables and circular grid.](static/circle-type-1.png)
+![Radar chart with three variables and circular grid.](static/circle-type-1.png){width=300}
 
 But in case if you have more than four variables, you can also display the grid as a circle instead of a polygon. Use `type="circle"` in this case.
 
@@ -110,14 +105,14 @@ Table: Radar chart grid types
 
 You can display your data sets with filled areas or without filled areas. Radar chart with filled areas makes charts more attention-grabbing and helps to visually engage your audience.
 
-Areas use the same color as the line, but with 20% opacity. Areas are enabled by default. To disable the area, use the `fill="transparent"` property.
+Areas are enabled by default. To disable the area, use the `fill="transparent"` property.
 
-![Radar chart with data sets with filled areas on the grid.](static/area.png)
-![Radar chart with data sets without filled areas on the grid.](static/area-false.png)
+![Radar chart with data sets with filled areas on the grid.](static/area.png){width=300}
+![Radar chart with data sets without filled areas on the grid.](static/area-false.png){width=300}
 
 ### Size
 
-Size can be set through the `width` and `height` properties ([check API](/data-display/d3-chart/d3-chart-api#plot)). Chart components don't have maximum and minimum size.
+Size can be set through the `width` and `height` properties ([check API](/data-display/d3-chart/d3-chart-api#plot)).
 
 For a small radar chart, we recommend turning off scales, variables, labels, and data points to reduce visual noise. For example:
 
@@ -127,15 +122,15 @@ For a small radar chart, we recommend turning off scales, variables, labels, and
 
 For labels, use the `--chart-grid-text-label` color token.
 
-If a variable's label is too long, wrap it to the next line:
+If a variable's label is too long, it will be wrapped to the next line.
 
-![Radar chart with variables' labels containing long text that's wrapped to the next line.](static/long-named-variables.png)
+![Radar chart with variables' labels containing long text that's wrapped to the next line.](static/long-named-variables.png){width=300}
 
 ### Non-text labels
 
 Variables can be labeled with other components such as [Tag](/components/tag/tag), [Button](/components/button/button), or [Icon](/style/icon/icon):
 
-![Radar chart with Tag component as variables' labels instead of text labels.](static/non-text-variables.png)
+![Radar chart with Tag component as variables' labels instead of text labels.](static/non-text-variables.png){width=300}
 
 ### Scales
 
@@ -143,22 +138,11 @@ You can add as many scales as you need to the axes. To keep your chart readable,
 
 Use `dashed` lines for scales:
 
-![Radar chart with many scale lines on the polar grid.](static/scales-2.png)
-
-#### Variables with different scales
-
-Variables can have different scales. To reduce visual noise, we recommend that you don't show values on the axes. **The example below isn’t the recommendation, it's for illustration purpose only.**
-
-![Radar chart with variables that have different scales.](static/scales-3.png)
+![Radar chart with many scale lines on the polar grid.](static/scales-2.png){width=300}
 
 ## Data sets
 
 The radar chart is best suited for comparing several dimensions when there isn't much space in the interface. These charts are most beneficial when there are a few data sets to compare. We recommend you use it for no more than three data sets. Five data sets can make a mess out of your chart.
-
-**Data set styles:**
-
-- Line thickness for data sets is 3px.
-- Dot size is 8px with 2px outer border (use the `--chart-grid-border` color token).
 
 Table: Radar chart data set styles
 
@@ -170,10 +154,8 @@ Table: Radar chart data set styles
 
 To get smoothed lines, transfer `curve` with the required [rounding method](https://github.com/d3/d3-shape#curves) to the chart.
 
-Your charts could look like this:
-
-![Radar chart with curved data sets.](static/curved-radar-1.png)
-![Radar chart with curved data sets.](static/curved-radar-2.png)
+![Radar chart with curved data sets.](static/curved-radar-1.png){width=300}
+![Radar chart with curved data sets.](static/curved-radar-2.png){width=300}
 
 ## Legend
 
@@ -181,45 +163,22 @@ If there is more than one data set, your chart needs a legend. Place it above th
 
 Table: Radar chart legend
 
-| Legend placement | Appearance example                                                                          | Margins                                                                                                  |
-| ---------------- | ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Top              | ![Radar chart with the legend above the chart for two data sets.](static/area.png)           | ![Margin between the radar chart and legend above it is 20px.](static/legend-top-margins.png)             |
-| Right            | ![Radar chart with the legend right the chart for three data sets.](static/legend-right.png) | ![Margin between the radar chart and legend to the right to it is 20px.](static/legend-right-margins.png) |
+| Legend placement | Appearance example                                                                                       |
+| ---------------- | -------------------------------------------------------------------------------------------------------- |
+| Top              | ![Margin between the radar chart and legend above it is 20px.](static/legend-top-margins.png){width=300}             |
+| Right            | ![Margin between the radar chart and legend to the right to it is 20px.](static/legend-right-margins.png){width=300} |
 
 ### Legend hover
 
-To highlight one data set and dim the others on the chart, use the `transparent` property:
+To highlight one data set and dim the others on the chart, use the `transparent` property.
 
-![While hovering the legend checkbox for the specific data set, other data sets on the chart gets 30% opacity.](static/legend-hover.png)
+![While hovering the legend checkbox for the specific data set, other data sets on the chart gets 30% opacity.](static/legend-hover.png){width=300}
 
 ## Interaction
 
 On hover, the chart shows the values of the variable for all data sets.
 
-![](static/tooltip-example-1.png)
-![](static/tooltip-example-2.png)
-
-Highlight the area on the axes with the `--chart-grid-bar-hover` color token. The hover area for a variable includes the area of the variable itself and half the distance to the next variables.
-
-Highlight the variable line with the `--chart-grid-y-accent-hover-line` color token.
-
-Data points that lie on this variable are increased to 12px (plus 2px outer border).
-
-### Animation
-
-Data sets grow from the 0 point (from the center) using animation with these properties:
-
-```css
-animation-timing-function: cubic-bezier(0, 0.44, 0.42, 1);
-animation-delay: 400ms;
-animation-duration: 100ms;
-```
-
-## Tooltip
-
-Tooltips show a variable's data for all data sets:
-
-![](static/tooltip-example-2.png)
+![](static/tooltip-example-1.png){width=300}
 
 ## Edge cases
 
@@ -227,15 +186,15 @@ Tooltips show a variable's data for all data sets:
 
 If the values across all data sets are 0, then all points will be in the middle of the chart.
 
-![](static/null-data-1.png)
-![](static/null-data-2.png)
+![](static/null-data-1.png){width=300}
+![](static/null-data-2.png){width=300}
 
 ### Not available data
 
 If for some reason data isn't available, show `n/a` in the tooltip. Data point isn't showed for such a case.
 
-![](static/not-available-data-1.png)
-![](static/not-available-data-2.png)
+![](static/not-available-data-1.png){width=300}
+![](static/not-available-data-2.png){width=300}
 
 ## Initial data loading
 
@@ -243,7 +202,7 @@ Show [Skeleton](/components/skeleton/skeleton) during initial loading. If the ch
 
 Use the `--skeleton-bg` color token for the skeleton's background.
 
-![](static/radar-skeleton.png)
+![](static/radar-skeleton.png){width=200}
 
 Refer to [Error & n/a widget states](/components/widget-empty/widget-empty) for all other empty states.
 
