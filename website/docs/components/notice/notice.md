@@ -26,6 +26,10 @@ Table: Comparison table of criteria for Notice and NoticeBubble
 - contextual, appearing on product pages, widgets, and cards;
 - global, relating to the entire product.
 
+::: tip
+Avoid using an advertising notice for an "empty" state on a page or inside a component.
+:::
+
 ## Component composition
 
 ![](static/notice-composition.png){style="width: 65%; float: right"}
@@ -59,15 +63,6 @@ We recommend to set the maximum width of the notice message to 650-800px.
 
 ![](static/notice-text-yes-no.png)
 
-## Notice content examples
-
-Table: Notice content examples
-
-| Case                      | Appearance example             |
-| ------------------------- | ------------------------------ |
-| Minimum possible elements | ![](static/notice-minimal.png) |
-| Maximum possible elements | ![](static/notice-monster.png) |
-
 ## Placement
 
 ### On page
@@ -82,17 +77,13 @@ Avoid placing multiple notices on the page simultaneously.
 
 If the message pertains solely to the content of a specific tab within the product, position the notice beneath the [TabLine](/components/tab-line/tab-line).
 
-### Inside widget
+### Inside component
 
 If the notice is associated with a widget, position it inside the widget. The exact placement will depend on the context. Generally, in such cases, the notice should inherit the width of the content section of the widget.
 
 ![](static/notice-block-yes-no.png)
 
-### Inside component
-
 If the notice only relates to the component, position it at the top or bottom of the component and let it inherit the width of the component.
-
-![](static/notice-component-yes-no.png)
 
 ## Interaction
 
@@ -122,22 +113,6 @@ Custom notices have their own rules and distinct styles compared to the default 
 ### Feedback notice
 
 The feedback notice deviates from the regular notice as it's attached to the header and spans the entire width of the content section of the report. It has no margins at the top, right, or left. You can refer to the [FeedbackYesNo](/patterns/feedback-yes-no/feedback-yes-no) guide for an example.
-
-### Advertising
-
-The advertising notice is designed to capture the user's attention more effectively than a notice with default theme. It should be used when announcing features, updated versions, relocations, limited-time promotional actions, and similar purposes. If your product doesn't require such emphasis, use a notice with the `info` theme.
-
-The advertising notice differs from the default notice through the inclusion of advertising illustrations and the option to incorporate controls like input fields and select dropdowns to engage users quickly.
-
-![](static/notice-advertising-pic.png)
-
-![](static/notice-advertising-pic-button.png)
-
-::: tip
-Avoid using an advertising notice for an "empty" state on a page or inside a component.
-:::
-
-![](static/notice-no.png)
 
 ## Usage in UX/UI
 

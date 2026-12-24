@@ -33,13 +33,8 @@ Table: Dot sizes
 
 | Size                    | Margins                              | Usage                                                                    |
 | ----------------------- | ------------------------------------ | ------------------------------------------------------------------------ |
-| M                       | ![](static/dot-m.png)                | Use it to mark text items inside the list.                               |
-|                         | ![](static/s-margins.png)            |                                                                          |
-|                         | ![](static/mc-notifications-yes.png) | Use it to mark images/controls inside the list.                          |
-| L                       | ![](static/dot-l.png)                | Use it to mark controls from the outside.                                |
-|                         | ![](static/l-margins.png)            |                                                                          |
-| L with a counter inside | ![](static/dot-on.png)               | Use it to mark controls from the outside and show the number of updates. |
-|                         | ![](static/xl-margins.png)           |                                                                          |
+| M                       | ![](static/s-margins.png)                | Use it to mark text items inside the list.                               |
+| L                       | ![](static/counter-2.png)                | Use it to mark controls from the outside.                                |
 
 ## Placement
 
@@ -70,15 +65,13 @@ Table: Dot with and without a counter
 
 If there is one update, show a dot without a counter inside.
 
-![](static/icon.png)
-
 If there are more than nine updates, shorten the value displayed in the counter to 9+. When the counter with a large value is used inside the dot, it “grows” only inside the control.
+
+![](static/counter-2.png)
 
 ::: tip
 Note that this behavior isn’t implemented in the component.
 :::
-
-![](static/counter-2.png)
 
 ## Usage with different controls
 
@@ -86,11 +79,9 @@ The dot has a standard size, making it compatible with controls of various types
 
 ![](static/buttons.png)
 
-![](static/buttons-2.png)
-
 ![](static/select-2.png)
 
-![](static/pills.png)
+![](static/tab-line.png)
 
 ![](static/tabs.png)
 

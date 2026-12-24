@@ -33,7 +33,7 @@ TabLine has 2 sizes: M and L.
 
 Table: TabLine sizes and margins
 
-| Size (height in px) | Margins               |
+| Size (height in px) | Appearance example    |
 | ------------------- | --------------------- |
 | M (28px)            | ![](static/tab-m.png) |
 | L (40px)            | ![](static/tab-l.png) |

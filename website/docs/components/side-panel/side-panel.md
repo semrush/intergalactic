@@ -74,12 +74,9 @@ _It can be changed, for example, when using SidePanel on a small screen where yo
 General recommendations for `SidePanel` content styles:
 
 - Choose the text size for the panel to maintain a hierarchy of headers in the content within `SidePanel`. If necessary, you can experiment and use your text size hierarchy within our [typographic scale](/style/typography/typography).
-
-![](static/hierarchy.png)
-
 - Always pin the header and the footer when scrolling the content of the `SidePanel`.
 
-![](static/scroll.png)
+![](static/hierarchy.png)
 
 ### Footer styles
 

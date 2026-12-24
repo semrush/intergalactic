@@ -62,36 +62,6 @@ Table: DropdownMenu appearance
 | ----------------------------- | ---------------------------------------- |
 | ![](static/dropdown-menu.png) | ![](static/scroll.png)                   |
 
-## Interaction
-
-### Background color
-
-Table: Background color item states
-
-| Item type       | Normal                                           | Hover                                          | Active                                          |
-| --------------- | ------------------------------------------------ | ---------------------------------------------- | ----------------------------------------------- |
-| Predefined fill | ![](static/colorpicker-item-bg-default.png)      | ![](static/colorpicker-item-bg-hover.png)      | ![](static/colorpicker-item-bg-active.png)      |
-| Custom fill     | ![](static/colorpicker-item-custom-default.png)  | ![](static/colorpicker-item-custom-hover.png)  | ![](static/colorpicker-item-custom-active.png)  |
-| No fill         | ![](static/colorpicker-item-nocolor-default.png) | ![](static/colorpicker-item-nocolor-hover.png) | ![](static/colorpicker-item-nocolor-active.png) |
-
-### Text color
-
-Table: Text color item states
-
-| Item type        | Normal                                                | Hover                                               | Active                                               |
-| ---------------- | ----------------------------------------------------- | --------------------------------------------------- | ---------------------------------------------------- |
-| Predefined text color | ![](static/colorpicker-item-text-default.png)         | ![](static/colorpicker-item-text-hover.png)         | ![](static/colorpicker-item-text-active.png)         |
-| Custom text color     | ![](static/colorpicker-item-custom-text-default.png)  | ![](static/colorpicker-item-custom-text-hover.png)  | ![](static/colorpicker-item-custom-text-active.png)  |
-| No text color    | ![](static/colorpicker-item-text-nocolor-default.png) | ![](static/colorpicker-item-text-nocolor-hover.png) | ![](static/colorpicker-item-text-nocolor-active.png) |
-
-### Adding colors
-
-Table: States of item for adding colors
-
-| Item type            | Normal                          | Hover                         | Active                         |
-| -------------------- | ------------------------------- | ----------------------------- | ------------------------------ |
-| **Add color** button | ![](static/btn-add-default.png) | ![](static/btn-add-hover.png) | ![](static/btn-add-active.png) |
-
 ## Custom colors (optional)
 
 Users have the ability to add or remove custom colors, but they can't modify predefined colors.

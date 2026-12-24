@@ -89,10 +89,6 @@ While a calendar with two month blocks can be displayed, it's more commonly used
 
 ![](static/monthpicker-normal-2sizes.png)
 
-### Grid margins
-
-![](static/monthpicker-margins-row.png)
-
 ## DateRangePicker
 
 Date range picker typically displays two month blocks in the calendar by default. To update the value in the trigger, user must click the "Apply" button after selecting the desired date range.

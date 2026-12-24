@@ -29,7 +29,7 @@ Component consists of the following:
 
 Table: Pills sizes and margins
 
-| Size (height in px) | Margins                          |
+| Size (height in px) | Appearance example               |
 |---------------------|----------------------------------|
 | M (28px)            | ![](static/pills-paddings-M.png) |
 | L (40px)            | ![](static/pills-paddings-L.png) |
@@ -58,7 +58,7 @@ Table: Pills usage behavior
 
 The default appearance used in most cases across our design system.
 
-![](static/normal_active.png)
+![](static/static/pills-paddings-M.png)
 
 ### Adding new item
 
@@ -75,14 +75,7 @@ Table: States for adding new item case in Pills
 
 ### Pills as summary
 
-In some products, pills can act as a block with shared metrics. Their differences from the default pills are:
-
-- Increased height due to content.
-- Additional controls inside, usually for adding/moving data by clicking on a link.
-
-![](static/pills-summary.png)
-
-<!-- For a live example, refer to the [Custom pills](/components/pills/pills-code#custom-pills). -->
+Use [RadioCard component](/components/radio-cards/radio-cards) for showing summary data.
 
 ## Usage in UX/UI
 
