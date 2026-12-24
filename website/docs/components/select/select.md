@@ -33,16 +33,15 @@ Table: Trigger button types
 | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
 | [ButtonTrigger](/components/base-trigger/base-trigger#buttontrigger). Has two sizes: M and L.                                                        | ![](static/primary-default.png)           |
 | [LinkTrigger](/components/base-trigger/base-trigger#linktrigger) (looks like a link, but it's a button). Used in two sizes: 14px text and 16px text. | ![](static/inline-select-placeholder.png) |
-| LinkTrigger styled like a link with text color (looks like a link, but it's a button). It's used in two sizes: 14px and 16px.                        | ![](static/tertiary.png)                  |
 
 ### Trigger sizes
 
 Table: Trigger button sizes
 
-| Size | [ButtonTrigger](/components/base-trigger/base-trigger#buttontrigger) | [LinkTrigger](/components/base-trigger/base-trigger#linktrigger) | LinkTrigger with the color of text |
-| ---- | -------------------------------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------- |
-| M    | ![](static/primary-select-m.png)                                     | ![](static/inline-select-m.png)                                  | ![](static/tertiary-select-m.png)  |
-| L    | ![](static/primary-select-l.png)                                     | ![](static/inline-select-l.png)                                  | ![](static/tertiary-select-l.png)  |
+| Size | [ButtonTrigger](/components/base-trigger/base-trigger#buttontrigger) | [LinkTrigger](/components/base-trigger/base-trigger#linktrigger) |
+| ---- | -------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| M    | ![](static/primary-select-m.png)                                     | ![](static/inline-select-m.png)                                  |
+| L    | ![](static/primary-select-l.png)                                     | ![](static/inline-select-l.png)                                  |
 
 ### Maximum width
 
@@ -58,12 +57,12 @@ The select trigger can contain an icon, flag, or other addon before the text. Th
 
 Table: Content types trigger button can have
 
-| Element | [ButtonTrigger](/components/base-trigger/base-trigger#buttontrigger) | [LinkTrigger](/components/base-trigger/base-trigger#linktrigger) | LinkTrigger with the color of text |
-| ------- | -------------------------------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------- |
-| Flag    | ![](static/flag-primary.png)                                         | ![](static/inline-flag.png)                                      | ![](static/tertiary-flag.png)      |
-| Icon    | ![](static/icon-primary.png)                                         | ![](static/inline-icon.png)                                      | ![](static/tertiary-icon.png)      |
-| Avatar  | ![](static/pic-primary.png)                                          | ![](static/inline-pic.png)                                       | ![](static/tertiary-pic.png)       |
-| Badge   | ![](static/badge-primary.png)                                        | ![](static/inline-badge.png)                                     | ![](static/tertiary-badge.png)     |
+| Element | [ButtonTrigger](/components/base-trigger/base-trigger#buttontrigger) | [LinkTrigger](/components/base-trigger/base-trigger#linktrigger) |
+| ------- | -------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Flag    | ![](static/flag-primary.png)                                         | ![](static/inline-flag.png)                                      |
+| Icon    | ![](static/icon-primary.png)                                         | ![](static/inline-icon.png)                                      |
+| Avatar  | ![](static/pic-primary.png)                                          | ![](static/inline-pic.png)                                       |
+| Badge   | ![](static/badge-primary.png)                                        | ![](static/inline-badge.png)                                     |
 
 ## Menu
 
