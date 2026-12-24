@@ -69,7 +69,6 @@ Table: InputNumbers states
 | State         | L (40px)                      | M (28px)                      | Styles                                                             |
 | ------------- | ----------------------------- | ----------------------------- | ------------------------------------------------------------------ |
 | Default       | ![](static/l-placeholder.png) | ![](static/m-placeholder.png) |                                                                    |
-| Hover         | ![](static/l-hover.png)       | ![](static/m-hover.png)       |                                                                    |
 | Focus         | ![](static/l-focus.png)       | ![](static/m-focus.png)       | Icon use `--icon-secondary-neutral` token for color.               |
 | Stepper hover | ![](static/l-icon-hover.png)  | ![](static/m-icon-hover.png)  | Icon changes its color to the darker one. |
 

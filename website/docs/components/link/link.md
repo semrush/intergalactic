@@ -18,10 +18,10 @@ Table: Link themes
 
 | Theme   | Appearance example            | Usage                                                                                                                                                                                                                         |
 | ------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Default | ![](static/default-theme.png) | Default link style for most cases.                                                                                                                                                                                            |
-| Light   | ![](static/light-theme.png)   | Secondary style for links that have less priority within the content block or page.                                                                                                                                           |
-| Accent  | ![](static/accent-theme.png)  | Links that help the user accomplish important tasks. Use sparingly, make sure there's no more than one or two accent links within the same content block. Avoid using this theme for repeating links, for example, in tables. |
-| Invert  | ![](static/invert-theme.png)  | Use on dark or colored backgrounds.                                                                                                                                                                                           |
+| Default | ![](static/default-theme.png){width=140} | Default link style for most cases.                                                                                                                                                                                            |
+| Light   | ![](static/light-theme.png){width=140}   | Secondary style for links that have less priority within the content block or page.                                                                                                                                           |
+| Accent  | ![](static/accent-theme.png){width=140}  | Links that help the user accomplish important tasks. Use sparingly, make sure there's no more than one or two accent links within the same content block. Avoid using this theme for repeating links, for example, in tables. |
+| Invert  | ![](static/invert-theme.png){width=300}  | Use on dark or colored backgrounds.                                                                                                                                                                                           |
 
 ### Addons
 

@@ -81,7 +81,7 @@ The dot has a standard size, making it compatible with controls of various types
 
 ![](static/select-2.png)
 
-![](static/pills.png)
+![](static/tab-line.png)
 
 ![](static/tabs.png)
 
