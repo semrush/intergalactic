@@ -8,8 +8,8 @@ const Demo = () => {
     <Chart.Radar
       data={data}
       groupKey='categories'
-      plotWidth={400}
-      plotHeight={400}
+      plotWidth={360}
+      plotHeight={360}
       aria-label='Radar chart'
     />
   );

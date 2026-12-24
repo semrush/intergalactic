@@ -7,7 +7,6 @@ import ColorExample from './examples/radar-chart/color';
 import LabelCustomExample from './examples/radar-chart/label-custom';
 import LabelLongExample from './examples/radar-chart/label-long';
 import LegendAndPatternFillExample from './examples/radar-chart/legend-and-pattern-fill';
-import RotatedExample from './examples/radar-chart/rotated';
 import ScaleExample from './examples/radar-chart/scale';
 import TickSizeExample from './examples/radar-chart/tick-size';
 import TooltipExample from './examples/radar-chart/tooltip';
@@ -44,10 +43,6 @@ export const LabelLong: StoryObj = {
 
 export const LegendAndPatternFill: StoryObj = {
   render: LegendAndPatternFillExample,
-};
-
-export const Rotated: StoryObj = {
-  render: RotatedExample,
 };
 
 export const Scale: StoryObj = {

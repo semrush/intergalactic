@@ -9,7 +9,14 @@ export default {
     data_1: [10, 2, 10, 2, 10, 2],
   },
   LongLabel: {
-    categories: ['Cat 1', 'Cat tender\nDog sweet', 'Cat 3', 'Cat 4', 'Cat 5', 'Cat 6'],
+    categories: [
+      'Traffic',
+      'Organic keywords\nin top 10 positions',
+      'Backlinks',
+      'Authority Score',
+      'Average time\nspent on page',
+      'Bounce rate',
+    ],
     data_1: [10, 2, 10, 2, 10, 2],
   },
 };

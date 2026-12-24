@@ -7,8 +7,8 @@ import React from 'react';
 import RadarMockData from '../../../__mocks__/radar';
 
 const Demo = () => {
-  const width = 250;
-  const height = 250;
+  const width = 300;
+  const height = 300;
 
   const scale = scaleLinear().domain([0, 10]);
   const maxLabelWidth = 50;

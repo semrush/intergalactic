@@ -11,10 +11,11 @@ const Demo = () => {
     <Chart.Radar
       data={data}
       groupKey='categories'
-      plotWidth={500}
-      plotHeight={500}
+      plotWidth={360}
+      plotHeight={360}
       scale={scale}
       showDots
+      showTooltip
       showLegend={false}
       aria-label='Radar chart'
     />
