@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
+import { LimitsProviderDecorator } from '../limitsProviderDecorator';
 import SeamlessPurchaseNoticeExample, { defaultProps as defaultSeamlessPurchaseNoticeExampleProps } from './examples/seamless-purchase-notice/seamless-purchase-notice';
 import SeamlessPurchaseResultModalExample, { defaultProps as defaultSeamlessPurchaseResultModalExampleProps } from './examples/seamless-purchase-notice/seamless-purchase-result-modal';
-import { LimitsProviderDecorator } from './limitsProviderDecorator';
 
 const meta: Meta = {
   title: 'Components/Limits/Tests/Seamless Purchase Notice',

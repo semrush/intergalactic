@@ -1,5 +1,6 @@
 import { Flex } from '@semcore/base-components';
 import { Component, createComponent, Root, sstyled, type Intergalactic } from '@semcore/core';
+import uniqueIDEnhancement from '@semcore/core/lib/utils/uniqueID';
 import Divider from '@semcore/divider';
 import { Text } from '@semcore/typography';
 import React from 'react';
@@ -11,10 +12,12 @@ import TrustLine from '../../../inner-components/TrustLine/TrustLine';
 import SeamlessPurchaseNotice from '../../SeamlessPurchaseNotice/SeamlessPurchaseNotice';
 
 class DropdownNoticeRoot extends Component<
-  Intergalactic.InternalTypings.InferComponentProps<NSLimitsDropdownNotice.Component>
+  Intergalactic.InternalTypings.InferComponentProps<NSLimitsDropdownNotice.Component>,
+  typeof DropdownNoticeRoot.enhance
 > {
   static style = style;
   static displayName = 'Limits.DropdownNotice';
+  static enhance = [uniqueIDEnhancement()] as const;
 
   render() {
     const SDropdownNotice = Root;
@@ -23,7 +26,8 @@ class DropdownNoticeRoot extends Component<
     const SDropdownNoticeText = Text;
     const SDropdownNoticeFooter = Flex;
 
-    const { title, description, primaryCta, secondaryCta, trustLine, styles, seamlessPurchase } = this.asProps;
+    const { title, description, primaryCta, secondaryCta, trustLine, styles, seamlessPurchase, uid } = this.asProps;
+    const trustLineId = `${uid}-trustline`;
 
     return sstyled(styles)(
       <SDropdownNotice render={Flex} __excludeProps={['title']}>
@@ -38,14 +42,14 @@ class DropdownNoticeRoot extends Component<
           </SDropdownNoticeText>
         </SDropdownNoticeBody>
         <SDropdownNoticeFooter>
-          <Actions gap={2} primaryCta={primaryCta} secondaryCta={secondaryCta} size='m' withSeamlessPurchase={Boolean(seamlessPurchase)} />
+          <Actions gap={2} primaryCta={primaryCta} secondaryCta={secondaryCta} size='m' withSeamlessPurchase={Boolean(seamlessPurchase)} trustLineId={trustLineId} />
 
-          {trustLine && <TrustLine {...(typeof trustLine === 'object' ? trustLine : {})} />}
+          {trustLine && <TrustLine id={trustLineId} {...(typeof trustLine === 'object' ? trustLine : {})} />}
 
           {seamlessPurchase && (
             <>
               <Divider orientation='horizontal' />
-              <SeamlessPurchaseNotice {...seamlessPurchase} />
+              <SeamlessPurchaseNotice {...seamlessPurchase} theme='mint' />
             </>
           )}
         </SDropdownNoticeFooter>

@@ -1,10 +1,7 @@
 {
   "name": "@semcore/limits",
   "description": "Semrush Limits components",
-  "version": "18.1.0",
-  "main": "lib/cjs/index.js",
-  "module": "lib/es6/index.js",
-  "typings": "lib/types/index.d.ts",
+  "version": "18.0.0",
   "sideEffects": false,
   "author": "UI-kit team <ui-kit-team@semrush.com>",
   "license": "MIT",
@@ -12,9 +9,11 @@
     "build": "pnpm semcore-builder --typesOnly && pnpm vite build"
   },
   "exports": {
-    "types": "./lib/types/index.d.ts",
-    "import": "./lib/esm/index.mjs",
-    "require": "./lib/cjs/index.js"
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "import": "./lib/esm/index.mjs",
+      "require": "./lib/cjs/index.js"
+    }
   },
   "repository": {
     "type": "git",
@@ -44,6 +43,6 @@
   },
   "peerDependencies": {
     "@semcore/base-components": "^18.0.0",
-    "@semcore/limits-mf-provider": "^18.0.0"
+    "@semcore/limits-mf-provider": "^1.0.0"
   }
 }

@@ -1,12 +1,11 @@
-import { Flex } from '@semcore/ui/base-components';
-import Button from '@semcore/ui/button';
+import { LimitsOverlay } from '@semcore/limits';
 import type { CellRenderProps, DataTableSort, SelectableRows } from '@semcore/ui/data-table';
 import { DataTable } from '@semcore/ui/data-table';
-import { Text } from '@semcore/ui/typography';
 import { NoData } from '@semcore/ui/widget-empty';
 import React from 'react';
 
 import { data } from './data';
+import { defaults } from '../../../../../../../components/limits/__mocks__/features';
 
 function rowMatchesNameQuery(row: Record<string, unknown>, query: string): boolean {
   const q = query.trim().toLowerCase();
@@ -38,25 +37,16 @@ const BIG_TABLE_ROW_THEMES: Array<'success' | 'warning' | 'danger' | 'info' | 'm
 const TABLE_LIMIT: NonNullable<React.ComponentProps<typeof DataTable>['limit']> = {
   fromRow: 5,
   fromColumn: 3,
-  renderOverlay() {
-    return (
-      <Flex alignItems='center' direction='column' gap={3} py={6} wMax={320} style={{ textWrap: 'balance' }}>
-        <Text size={300} fontWeight='bold' textAlign='center' id='limited_rows_title'>
-          You've reached your report limit for today
-        </Text>
-        <Text size={200} textAlign='center' id='limited_rows_description'>
-          To increase your daily report limit, upgrade to a Guru plan.
-        </Text>
-        <Button
-          theme='success'
-          use='primary'
-          aria-describedby='limited_rows_title limited_rows_description'
-        >
-          Upgrade to Guru
-        </Button>
-      </Flex>
-    );
-  },
+  renderOverlay: (
+    <LimitsOverlay
+      title='Report row limit'
+      description='Upgrade to Guru to get higher limits.'
+      features={defaults.features.slice(0, 3)}
+      usage={{ min: 0, max: 10, value: 10, feature: 'Requests today', state: 'warning' }}
+      primaryCta={{ text: 'Upgrade to Guru', action: () => {} }}
+      secondaryCta={{ text: 'Maybe later', action: () => {} }}
+    />
+  ),
 };
 
 export type TableDemoState = 'default' | 'limited';

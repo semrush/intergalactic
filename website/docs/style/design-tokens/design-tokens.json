@@ -2234,6 +2234,14 @@
     ]
   },
   {
+    "name": "--intergalactic-limits-skeleton-accent",
+    "value": "oklch(0.82 0.029 187.5)",
+    "description": "Color of skeleton on accent places.",
+    "components": [
+      "limits"
+    ]
+  },
+  {
     "name": "--intergalactic-neighbor-location-invert",
     "value": "oklch(0 0 0 / 0.5)",
     "description": "Inverted border of the components that are combined with neighbor-location property.",

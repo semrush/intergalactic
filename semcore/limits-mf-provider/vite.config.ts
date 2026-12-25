@@ -49,7 +49,7 @@ export default defineConfig({
     compileTranslations(),
     federation({
       name: 'intergalactic_limits_smoke',
-      filename: 'index.js',
+      filename: 'remoteEntry.js',
       manifest: true,
       dts: true,
       exposes: {

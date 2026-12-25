@@ -17,13 +17,13 @@ function TrustLine(
   props: Intergalactic.InternalTypings.InferComponentProps<NSLimitsTrustLine.Component>,
   ref: React.Ref<HTMLDivElement>,
 ) {
-  const { description } = props;
+  const { description, id } = props;
   const limitsProvider = useContext(Context);
 
   if (!limitsProvider) {
     return (
       <Flex ref={ref} gap={1} data-ui-name={displayName}>
-        <Skeleton h={20}>
+        <Skeleton h={20} width='45%'>
           <Skeleton.Text y={6} />
         </Skeleton>
       </Flex>
@@ -32,7 +32,7 @@ function TrustLine(
 
   return (
     <Flex ref={ref} gap={1} data-ui-name={displayName}>
-      <Text use='secondary' size={200}>{limitsProvider.trustLine.cancelAnytime()}</Text>
+      <Text use='secondary' size={200} id={id}>{limitsProvider.trustLine.cancelAnytime()}</Text>
       {Boolean(description) && (
         <DescriptionTooltip placement='right'>
           <DescriptionTooltip.Trigger

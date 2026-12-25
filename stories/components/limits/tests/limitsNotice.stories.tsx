@@ -6,9 +6,9 @@ import { defaults } from '../__mocks__/defaults';
 import { seamlessPurchase } from '../__mocks__/seamlessPurchase';
 import { trustLine } from '../__mocks__/trustLine';
 import { usage } from '../__mocks__/usage';
+import { LimitsProviderDecorator } from '../limitsProviderDecorator';
 import LimitsDemoReportNoticeExample, { defaultProps as defaultLimitsDemoReportNoticeExampleProps } from './examples/notice/demo-report-notice';
 import LimitsNoticeExample, { defaultProps as defaultLimitsNoticeExampleProps } from './examples/notice/notice';
-import { LimitsProviderDecorator } from './limitsProviderDecorator';
 
 // Notices have no `headingLevel`: the `defaults` group's control would do nothing.
 const noHeadingLevel = { _headingLevel: { table: { disable: true } } };

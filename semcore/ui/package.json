@@ -318,6 +318,11 @@
       "import": "./core/lib/utils/isRetina.mjs",
       "require": "./core/lib/utils/isRetina.cjs"
     },
+    "./core/lib/utils/layoutScheduler": {
+      "types": "./core/lib/utils/layoutScheduler.d.ts",
+      "import": "./core/lib/utils/layoutScheduler.mjs",
+      "require": "./core/lib/utils/layoutScheduler.cjs"
+    },
     "./core/lib/utils/logger": {
       "types": "./core/lib/utils/logger.d.ts",
       "import": "./core/lib/utils/logger.mjs",
