@@ -146,7 +146,6 @@ const redirects = {
   "/intergalactic/patterns/feedback-yes-no": "/intergalactic/patterns/feedback-yes-no/feedback-yes-no",
   "/intergalactic/patterns/form": "/intergalactic/patterns/form/form",
   "/intergalactic/patterns/informer": "/intergalactic/patterns/informer/informer",
-  "/intergalactic/patterns/links-order": "/intergalactic/patterns/links-order/links-order",
   "/intergalactic/patterns/loading-states": "/intergalactic/patterns/loading-states/loading-states",
   "/intergalactic/patterns/project-create": "/intergalactic/patterns/project-create/project-create",
   "/intergalactic/patterns/project-select": "/intergalactic/patterns/project-select/project-select",
@@ -163,6 +162,10 @@ const redirects = {
 };
 
 const renamed = {
+  // Dec 2026: removed "Links order in ProductHead", the rule is now in the ProductHead guide
+  "/intergalactic/patterns/links-order": "/intergalactic/components/product-head/product-head",
+  "/intergalactic/patterns/links-order/links-order": "/intergalactic/components/product-head/product-head",
+
   // Jan 2026: merged "CP, CD, CPC" & "KD, Positions, Volume" into "Custom range"
   "/intergalactic/filter-group/filter-cp-cd-cpc": "/intergalactic/filter-group/filter-custom-range/filter-custom-range",
   "/intergalactic/filter-group/filter-cp-cd-cpc/filter-cp-cd-cpc": "/intergalactic/filter-group/filter-custom-range/filter-custom-range",

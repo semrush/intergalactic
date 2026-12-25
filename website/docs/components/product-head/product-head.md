@@ -6,73 +6,125 @@ tabs: Design('product-head'), A11y('product-head-a11y'), API('product-head-api')
 
 ## Description
 
-**ProductHead** is a comprehensive composed component that contains all common controls, CTAs, and filters for data filtering in the product's reports.
+**ProductHead** is a composed component placed at the top of a product or report. It shows where the user is and which entity they work with, and contains the main actions and global filters.
 
 It's always positioned below the main Semrush header and searchbar.
 
 ## Component composition
 
-![](static/product-head-composition.png)
+![ProductHead parts with numbered legend](static/product-head-composition.png)
 
-**The report header includes the following:**
+Table: ProductHead parts
 
-1. `ProductHead.Row`: The header is divided into rows with components, and they're separated from each other by equal margins.
-2. `ProductHead.Links`: They're usually placed at the top right of the header, refer to [Additional links pattern](/patterns/links-order/links-order).
-3. `ProductHead.Buttons`.
-4. `Title`: It's a name of the product and the project. Can have additional controls for customizing the product or performing additional actions.
-5. `Info`: It's a row with global filters and/or additional information.
-6. `Info.Item`: An item with the information on the project or global filter.
+| Part                  | Description                                                                                                  |
+| --------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `ProductHead.Row`     | Row of the header. The header has up to three rows: product name, title with buttons, and filters.           |
+| Product name          | Name of the product, for example, "Domain Overview". It has its own line above the title.                    |
+| `Title`/Entity        | Entity the user works with: a domain, project, or keyword. If there's no entity, use the name of the page.   |
+| `ProductHead.Links`   | Place for the **Send feedback** button.                                                                      |
+| Back button           | (Optional) Returns the user to the previous level of the product.                                            |
+| `ProductHead.Buttons` | (Optional) Main actions of the product or report.                                                            |
+| `Info`                | (Optional) Row with global filters and additional information.                                               |
+| `Info.Item`           | (Optional) One filter or one piece of information.                                                           |
 
 ## Appearance
 
-### Marings and paddings
+### Margins and paddings
 
-Set left and right paddings to `--spacing-8x`.
+Set left and right paddings to `--spacing-8x`. The top margin is `--spacing-4x`, and the bottom margin is `--spacing-6x`.
 
-![product-head paddings](static/padding-left-right.png)
+![ProductHead outer margins and paddings](static/padding-left-right.png)
 
 ### Margins between elements
 
-![product-head element sizes](static/elements-margins.png)
+- Use `--spacing-2x` between rows and between buttons.
+- Use `--spacing-6x` between items in the filter row.
 
-### Styles
+![Margins between ProductHead elements](static/elements-margins.png)
 
-#### Breadcrumbs and additional links
+## Product name and title
+
+Place the product name and the entity on separate lines. Don't combine them in one line, as in "Domain Overview: website.com".
+
+Don't use [Breadcrumbs](/components/breadcrumbs/breadcrumbs) in ProductHead. If users need to return to the previous level, add the back button.
+
+### Back button
+
+The back button is optional: each product team decides whether their product needs it. Place it to the left of the product name.
+
+![ProductHead with back button](static/product-head-back-button.png)
+
+### Long title
+
+When the title doesn't fit in one line, clip it with an ellipsis. Keep a margin of `--spacing-6x` between the title and the buttons.
+
+![Long title clipped with ellipsis](static/ellipsis-and-margin.png)
+
+## Actions
+
+### Send feedback
+
+**Send feedback** is the only control in the top right corner of ProductHead. Don't place other links there, such as links to the user manual, news, or a product tour. We recommend moving them to another place, for example, to the menu of the **Settings** button below **Send feedback**.
 
 ::: tip
-Use the [ButtonLink](../../components/button/button#button-with-link-styles) component if the element acts as a button: that is, opens a dialog or changes something on the page.
+Use the [ButtonLink](/components/button/button#button-with-link-styles) component for **Send feedback**.
 :::
 
-- [Breadcrumbs](/components/breadcrumbs/breadcrumbs) and [additional links](/patterns/links-order/links-order) are center-aligned.
-- [Links](/components/link/link) have a size of 14px.
+### Buttons
 
-#### Heading and main controls
+Place the main actions to the right of the title. Use up to five buttons, including icon-only ones. If there are more, group the secondary actions in a [DropdownMenu](/components/dropdown-menu/dropdown-menu).
 
-- The heading, buttons, and labels are center-aligned with respect to each other.
-- For the title, use text with a size of 20px (use `--fs-400`, `--lh-400` tokens).
-- Use `--text-primary` token for the text color, and for the project's name, use `--text-secondary` token.
-- The size of nearby icons should be M. For icon color, use the `--icon-secondary-neutral` token.
-- The icons are aligned with the title's baseline.
-- [Button](/components/button/button) has a size of M.
+## Filters
 
-#### Filters and/or additional information
+### Number of filters
 
-- All elements are center-aligned.
-- For text, use a size of 14px (use `--fs-200`, `--lh-200` tokens) and `--text-primary` token for the color.
-- Icons have a size of M.
+The recommended number of items in the filter row is three. Collapse the others under the **{n} more filters** button. Keep the filters that users change most often visible.
+
+![Three filters and more filters button](static/product-head-filters.png)
+
+The following elements each count as one item:
+
+- a select or another filter control
+- a group of [Pills](/components/pills/pills)
+- a text label, clickable or not, for example, "Last update: 3 hours ago"
+
+![Too many filters versus three filters](static/product-head-filters-yes-no.png)
+
+The only exception is exactly four items: show all of them, because a button that hides a single filter doesn't save space.
+
+![Four filters without more button](static/product-head-filters-four.png)
+
+<!--
+### Hidden filters
+
+When a filter under the **{n} more filters** button is applied, make this visible without opening the list. For example, show the number of applied filters next to the button.
+-->
+
+### Pills or select
+
+Use a select by default, because it takes up less space. Use [Pills](/components/pills/pills) only when users need all options at hand, for example, to switch between databases often.
+
+### Text labels
+
+Keep text labels in the filter row to a minimum:
+
+- Move information about how the report is collected under the **Settings** button.
+- Place other details on the page, next to the data they describe.
+
+If the product needs many filters or labels, place them in a separate bar below ProductHead. This bar isn't part of the component.
+
+## Notice placement
+
+Place a [Notice](/components/notice/notice) that applies to the entire product at the top of ProductHead, before the product name.
+
+![Notice above the product name](static/product-head-notice.png)
 
 ## Component variants
 
-### Maximum set of elements inside
+### No global filters, additional information, or tabs
 
-When the domain and/or project names are too long and don't fit in the intended place, clip them with an `ellipsis`. If you have controls on the right, add a margin of `--spacing-6x`.
+If ProductHead doesn't have a filter row, keep the bottom margin of `--spacing-6x`.
 
-![title in ellipsis and controls margin](static/ellipsis-and-margin.png)
+![ProductHead with tabs, without filters](static/without-filters.png)
 
-### No global filters, additional information or tabs
-
-Even if your `ProductHead` doesn't have the row with filters and data, it should still have a bottom margin of `--spacing-6x`.
-
-![product-head without filters](static/without-filters.png)
-
-![product-head without filters and tabs](static/min-info.png)
+![ProductHead without filters and tabs](static/min-info.png)

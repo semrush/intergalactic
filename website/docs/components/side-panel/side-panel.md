@@ -41,7 +41,7 @@ Component consists of the following:
 The trigger for opening the SidePanel can be the following:
 
 - A **News** icon in the main header of the website.
-- Additional links in [ProductHead](/components/product-head/product-head).
+- Controls in [ProductHead](/components/product-head/product-head), for example, items in the **Settings** menu.
 - Controls that hide additional information.
 - Charts that can be clicked to show additional information.
 - On small screens, other controls can serve as triggers to open SidePanel.

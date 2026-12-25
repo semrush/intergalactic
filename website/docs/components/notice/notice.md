@@ -72,13 +72,13 @@ Table: Notice content examples
 
 ### On page
 
-If the notice is applicable to the entire product, position it in the product header (below the breadcrumbs) and let it inherit the width of the content section. For more information about paddings and margins, refer to the [ProductHead](/components/product-head/product-head).
+If the notice is applicable to the entire product, position it at the top of [ProductHead](/components/product-head/product-head#notice-placement), before the product name, and let it inherit the width of the content section. For more information about paddings and margins, refer to [ProductHead](/components/product-head/product-head#margins-and-paddings).
 
 ::: tip
 Avoid placing multiple notices on the page simultaneously.
 :::
 
-![](static/notice-placement-yes-no.png)
+![Two notices versus one notice](static/notice-placement-yes-no.png)
 
 If the message pertains solely to the content of a specific tab within the product, position the notice beneath the [TabLine](/components/tab-line/tab-line).
 

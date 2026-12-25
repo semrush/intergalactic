@@ -807,10 +807,6 @@ export const sideBarConfig: SidebarConfig = [
             text: 'Informer',
           },
           {
-            link: '/patterns/links-order/links-order',
-            text: 'Links order in ProductHead',
-          },
-          {
             link: '/patterns/loading-states/loading-states',
             text: 'Loading states',
           },
