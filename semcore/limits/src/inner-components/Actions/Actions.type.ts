@@ -40,6 +40,10 @@ declare namespace NSLimitsActions {
      * Flag for disable primary CTA if there is no LimitsMFProvider in context.
      */
     withSeamlessPurchase: boolean;
+    /**
+     * html-id of the TrustLine to announce it as aria-describedby.
+     */
+    trustLineId: string;
   };
 
   type Component = Intergalactic.Component<'div', Props & NSFlex.Props>;

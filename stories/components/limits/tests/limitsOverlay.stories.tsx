@@ -13,11 +13,11 @@ import { features } from '../__mocks__/features';
 import { seamlessPurchase } from '../__mocks__/seamlessPurchase';
 import { trustLine } from '../__mocks__/trustLine';
 import { usage } from '../__mocks__/usage';
+import { LimitsProviderDecorator } from '../limitsProviderDecorator';
 import ActionCardsExample, { defaultActionCardsProps } from './examples/overlay/ActionCards';
 import InfoCardsExample, { defaultInfoCardsProps } from './examples/overlay/InfoCards';
 import LimitedTableExample, { limitedModeDefaultProps } from './examples/overlay/LimitedTable';
 import ListExample, { defaultListProps } from './examples/overlay/List';
-import { LimitsProviderDecorator } from './limitsProviderDecorator';
 
 const dataArea = AreaMockData.Default;
 const dataLine = LineMockData.Default;

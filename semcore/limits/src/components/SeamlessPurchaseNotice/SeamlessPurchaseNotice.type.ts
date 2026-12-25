@@ -30,6 +30,11 @@ declare namespace NSSeamlessPurchaseNotice {
      * @default undefined
      */
     hideDescriptionTooltip?: true;
+    /**
+     * Theme for the skeleton. Use `mint` on the modal / notice / dropdown footer.
+     * @default default
+     */
+    theme?: 'default' | 'mint';
   };
 
   type DefaultProps = {

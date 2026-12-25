@@ -86,7 +86,7 @@ export class Changelog {
     let traversingComponent: string | null = null;
     let traversingBaseComponent: string | null = null;
     let traversingType: ChangelogChangeLabel | null = null;
-    let incrementType: IncrementType = 'patch';
+    let incrementType: IncrementType | null = null;
 
     logs.all.forEach((log) => {
       if (!log.body) return;
@@ -127,6 +127,9 @@ export class Changelog {
           } else if (token.raw === 'BREAK') {
             incrementType = 'major';
             this.changelogs.components[traversingComponent].incrementType = incrementType;
+          } else {
+            incrementType = 'patch';
+            this.changelogs.components[traversingComponent].incrementType = incrementType;
           }
         }
         if (token.type === 'list' && traversingComponent !== null && traversingType !== null) {
@@ -155,8 +158,10 @@ export class Changelog {
         }
       });
 
-      const newVersion = semver.inc(this.releaseTag, incrementType)!;
-      this.changelogs.version = `${this.prefix}${newVersion}`;
+      if (incrementType !== null) {
+        const newVersion = semver.inc(this.releaseTag, incrementType)!;
+        this.changelogs.version = `${this.prefix}${newVersion}`;
+      }
     });
   }
 
