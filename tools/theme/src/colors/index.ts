@@ -198,7 +198,7 @@ export const L_BG_LIGHT = 0.96;
 export const L_BG_MEDIUM = 0.92;
 export const L_BG_STRONG = 0.64;
 
-export const L_BG_SKELETON = 0.94;
+export const L_BG_SKELETON = 0.9;
 
 /** Button bg         | ⚠️ APCA 60+ under white */
 export const L_BG_BUTTON = 0.64;

@@ -2,11 +2,11 @@ SChartSkeleton {
   height: 200px;
   width: 100%;
   mask-image: var(--bgPattern);
-  background-color: var(--intergalactic-skeleton-bg, oklch(0.94 0.006 233));
+  background-color: var(--intergalactic-skeleton-bg, oklch(0.279 0.066 241.9 / 0.151));
 }
 
 SChartSkeleton[theme='invert'] {
-  background-color: var(--intergalactic-skeleton-bg-invert, oklch(0.5 0.019 245));
+  background-color: var(--intergalactic-skeleton-bg-invert, oklch(0.926 0.038 245 / 0.43));
 }
 
 SChartSkeleton[bgPosition] {
