@@ -687,6 +687,10 @@ export const theme: Theme = {
         value: colors.orange['200'].value,
         description: 'Warning data color for charts.',
       },
+      chart_data_normal: {
+        value: colors.blue['400'].value,
+        description: 'Normal data color for charts.',
+      },
       chart_data_new: {
         value: colors.green['200'].value,
         description: 'Color for the "New" data on the chart.',
@@ -730,6 +734,22 @@ export const theme: Theme = {
       chart_transparent_opacity: {
         value: '0.3',
         description: 'Opacity for inactive parts of charts.',
+      },
+      chart_data_gradient_radial_success: {
+        value: `radial-gradient(50% 50% at 50% 50%, rgba(0, 204, 154, 0.00) 0%, {semanticTokens.colors.chart.data.success} 100%)`,
+        description: 'Success radial gradient for Gauge chart.',
+      },
+      chart_data_gradient_radial_normal: {
+        value: `radial-gradient(50% 50% at 50% 50%, rgba(0, 204, 154, 0.00) 0%, {semanticTokens.colors.chart.data.normal} 100%)`,
+        description: 'Normal radial gradient for Gauge chart.',
+      },
+      chart_data_gradient_radial_warning: {
+        value: `radial-gradient(50% 50% at 50% 50%, rgba(0, 204, 154, 0.00) 0%, {semanticTokens.colors.chart.data.warning} 100%)`,
+        description: 'Warning radial gradient for Gauge chart.',
+      },
+      chart_data_gradient_radial_critical: {
+        value: `radial-gradient(50% 50% at 50% 50%, rgba(0, 204, 154, 0.00) 0%, {semanticTokens.colors.chart.data.critical} 100%)`,
+        description: 'Critical radial gradient for Gauge chart.',
       },
       chart_grid_bar_base_bg: {
         value: neutral.at(L_BG_MEDIUM),
@@ -3480,6 +3500,7 @@ type SemanticColors = {
       success: Value;
       warning: Value;
       critical: Value;
+      normal: Value;
       lost: Value;
       new: Value;
       total: {
@@ -3495,6 +3516,14 @@ type SemanticColors = {
         commercial: Value;
         transactional: Value;
         task: Value;
+      };
+      gradient: {
+        radial: {
+          success: Value;
+          warning: Value;
+          critical: Value;
+          normal: Value;
+        };
       };
     };
     palette: {

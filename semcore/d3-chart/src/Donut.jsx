@@ -8,6 +8,7 @@ import { arc, pie } from 'd3-shape';
 import { transition } from 'd3-transition';
 import React from 'react';
 
+import { SvgElement } from './component/SvgElement';
 import createElement from './createElement';
 import { PatternFill } from './Pattern';
 import style from './style/donut.shadow.css';
@@ -77,6 +78,7 @@ class DonutRoot extends Component {
     const padAngle = paddingAngle ?? 2 / radius;
 
     const d3Arc = arc().outerRadius(radius).innerRadius(innerRadius).padAngle(padAngle).cornerRadius(2);
+    const d3ArcGradient = arc().outerRadius(innerRadius).innerRadius(0).padAngle(padAngle).cornerRadius(2);
 
     let d3Pie = pie()
       .sort(null)
@@ -89,6 +91,7 @@ class DonutRoot extends Component {
     return {
       d3Pie,
       d3Arc,
+      d3ArcGradient,
       duration: TRANSITION_RADIUS_DURATION,
       paddingAngle,
       innerRadius,
@@ -176,7 +179,7 @@ class DonutRoot extends Component {
   }
 
   getPieProps(props, index) {
-    const { d3Arc, innerRadius, outerRadius, halfsize, resolveColor, patterns } =
+    const { d3Arc, d3ArcGradient, innerRadius, outerRadius, halfsize, resolveColor, patterns } =
       this.asProps;
     const { transparent } = props;
     const data = this.arcs.find((arc) => arc.data[0] === props.dataKey);
@@ -195,6 +198,7 @@ class DonutRoot extends Component {
     return {
       data,
       d3Arc,
+      d3ArcGradient,
       innerRadius,
       outerRadius,
       uid: pieId,
@@ -266,6 +270,7 @@ function Pie({
   Element: SPie,
   styles,
   d3Arc,
+  d3ArcGradient,
   data,
   color,
   name,
@@ -277,7 +282,11 @@ function Pie({
   patterns,
   onClick,
   onClickPieRoot,
+  gauge,
 }) {
+  const SPieGradient = SvgElement;
+  const SGradient = SvgElement;
+
   const pieRef = React.useRef(null);
 
   if (!data) return null;
@@ -285,18 +294,37 @@ function Pie({
   dataHintsHandler.establishDataType('values-set');
   dataHintsHandler.describeValueEntity(dataKey, name);
 
+  const radialGradientId = `${uid}_radial-gradient`;
+
   return (
     <React.Fragment>
       {sstyled(styles)(
-        <SPie
-          render='path'
-          ref={pieRef}
-          color={resolveColor(color)}
-          pattern={patterns ? `url(#${uid}-pattern)` : undefined}
-          d={d3Arc(data)}
-          transparent={transparent}
-          use:onClick={callAllEventHandlers(onClickPieRoot, onClick)}
-        />,
+        <>
+          <SPie
+            render='path'
+            ref={pieRef}
+            color={resolveColor(color)}
+            pattern={patterns ? `url(#${uid}-pattern)` : undefined}
+            d={d3Arc(data)}
+            transparent={transparent}
+            use:onClick={callAllEventHandlers(onClickPieRoot, onClick)}
+          />
+          {gauge && (
+            <>
+              <defs>
+                <SGradient tag='radialGradient' gradientUnits='userSpaceOnUse' id={radialGradientId} cx='0' cy='0' r='50%'>
+                  <stop offset='0%' stopColor='#fff' />
+                  <stop offset='100%' stopColor={resolveColor(gauge)} />
+                </SGradient>
+              </defs>
+              <SPieGradient
+                tag='path'
+                pattern={`url(#${radialGradientId})`}
+                d={d3ArcGradient(data)}
+              />
+            </>
+          )}
+        </>,
       )}
       {patterns && (
         <PatternFill

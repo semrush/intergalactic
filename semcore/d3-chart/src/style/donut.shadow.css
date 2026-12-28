@@ -21,6 +21,7 @@ SPie[transparent] {
 SLabel {
   overflow-wrap: anywhere;
   pointer-events: none;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 SEmptyData {
@@ -29,4 +30,10 @@ SEmptyData {
 
 SEmptyData[color] {
   fill: var(--color);
+}
+
+SPieGradient[pattern] {
+  fill: var(--pattern);
+  stroke: #fff;
+  stroke-width: 2.5px;
 }

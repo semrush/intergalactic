@@ -104,8 +104,70 @@ class ScoreDonutChartComponent extends AbstractChart<
     };
   }
 
+  getGaugeFill() {
+    const { gaugeState } = this.asProps;
+
+    if (!gaugeState) {
+      return '';
+    }
+
+    switch (gaugeState) {
+      case 'success':
+        return '--intergalactic-chart-data-success';
+      case 'normal':
+        return '--intergalactic-chart-data-normal';
+      case 'warning':
+        return '--intergalactic-chart-data-warning';
+      case 'critical':
+        return '--intergalactic-chart-data-critical';
+      default: {
+        const gs: never = gaugeState;
+
+        throw new Error(`Unsupported [${gs}] gauge state.`);
+      }
+    }
+  }
+
+  getGaugeText(gaugeState: Exclude<typeof this.asProps['gaugeState'], undefined>) {
+    const { getI18nText } = this.asProps;
+
+    switch (gaugeState) {
+      case 'success':
+        return getI18nText('d3Chart.ScoreDonut.Gauge.success');
+      case 'normal':
+        return getI18nText('d3Chart.ScoreDonut.Gauge.normal');
+      case 'warning':
+        return getI18nText('d3Chart.ScoreDonut.Gauge.warning');
+      case 'critical':
+        return getI18nText('d3Chart.ScoreDonut.Gauge.critical');
+      default: {
+        const gs: never = gaugeState;
+
+        throw new Error(`Unsupported [${gs}] gauge state.`);
+      }
+    }
+  }
+
+  renderGaugeText() {
+    const { gaugeText, gaugeState } = this.asProps;
+
+    if (!gaugeState) return null;
+
+    const text = gaugeText ?? this.getGaugeText(gaugeState);
+
+    return (
+      <Donut.Label innerFlexHeight={this.plotHeight}>
+        <div>
+          <Text size={200} medium={true}>{this.data.value}</Text>
+          <Text size={200} use='secondary'>&nbsp;/ 100</Text>
+        </div>
+        <Text size={500} semibold={true} use='primary'>{text}</Text>
+      </Donut.Label>
+    );
+  }
+
   renderChart() {
-    const { innerRadius, halfsize, innerLabel, onClickPie, uid } = this.asProps;
+    const { innerRadius, halfsize, innerLabel, onClickPie, uid, gaugeState } = this.asProps;
     const { dataDefinitions } = this.state;
 
     const checkedLegendItems = dataDefinitions.filter((item) => item.checked);
@@ -129,6 +191,7 @@ class ScoreDonutChartComponent extends AbstractChart<
                 describeValueEntity: () => {
                 },
               }}
+              gauge={this.getGaugeFill()}
             />
           );
         })}
@@ -149,10 +212,11 @@ class ScoreDonutChartComponent extends AbstractChart<
         />
         {innerLabel && (
           <Donut.Label innerFlexHeight={this.plotHeight}>
-            <Text size={500} semibold={true} style={{ fontVariantNumeric: 'lining-nums tabular-nums' }}>{innerLabel[0]}</Text>
+            <Text size={500} semibold={true}>{innerLabel[0]}</Text>
             <Text size={200} use='secondary'>{innerLabel[1]}</Text>
           </Donut.Label>
         )}
+        {gaugeState && this.renderGaugeText()}
       </Donut>
     );
   }

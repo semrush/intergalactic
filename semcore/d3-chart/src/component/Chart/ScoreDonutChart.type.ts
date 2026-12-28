@@ -14,6 +14,8 @@ export type ScoreDonutChartData = {
   value: number;
 };
 
+type GaugeState = 'success' | 'normal' | 'warning' | 'critical';
+
 export type ScoreDonutChartProps = Intergalactic.InternalTypings.EfficientOmit<
   BaseChartProps<ScoreDonutChartData>,
   'showTotalInTooltip' | 'showDeltaPercentInTooltip' | 'getPercentDelta' | 'deltaPercentGrowthColor'
@@ -28,14 +30,27 @@ export type ScoreDonutChartProps = Intergalactic.InternalTypings.EfficientOmit<
   innerRadius?: number;
   /** Creates a semi-donut chart when enabled */
   halfsize?: boolean;
+  /** Callback triggered when a user clicks on a pie */
+  onClickPie?: (key: DataKey, e: React.SyntheticEvent) => void;
+} & ({
   /**
    * Content displayed in the center of the donut
    * ["Label (usually total number)", "Description (some text)"]
    */
   innerLabel?: [string, string];
-  /** Callback triggered when a user clicks on a pie */
-  onClickPie?: (key: DataKey, e: React.SyntheticEvent) => void;
-};
+  gaugeState?: never;
+  gaugeText?: never;
+} | {
+  innerLabel?: never;
+  /**
+   * Donut's radial gradient.
+   */
+  gaugeState?: GaugeState;
+  /**
+   * Text Content displayed in the center of the donut.
+   */
+  gaugeText?: string;
+});
 
 export type ScoreDonutChartDefaultProps = {
   direction: 'row-reverse';
