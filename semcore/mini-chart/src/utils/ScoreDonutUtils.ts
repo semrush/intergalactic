@@ -52,6 +52,15 @@ export class ScoreDonutUtils {
       .cornerRadius(CORNER_RADIUS)() ?? '';
   }
 
+  public get gaugePath() {
+    return arc<void>()
+      .innerRadius(0)
+      .outerRadius(INNER_RADIUS - 0.5)
+      .startAngle(0)
+      .endAngle(this.valueAngle)
+      .cornerRadius(CORNER_RADIUS)() ?? '';
+  }
+
   public get basePath() {
     return arc<void>()
       .innerRadius(INNER_RADIUS)
@@ -70,6 +79,15 @@ export class ScoreDonutUtils {
       .cornerRadius(CORNER_RADIUS)();
   }
 
+  private gaugePathByAngle(angle: number) {
+    return arc<void>()
+      .innerRadius(0)
+      .outerRadius(INNER_RADIUS - 0.5)
+      .startAngle(0)
+      .endAngle(angle)
+      .cornerRadius(CORNER_RADIUS)();
+  }
+
   private get animationAngles() {
     const from = 0;
     const to = this.valueAngle;
@@ -82,5 +100,9 @@ export class ScoreDonutUtils {
 
   public get valueAnimationFrames() {
     return this.animationAngles.map((angle) => this.pathByAngle(angle)).join(';');
+  }
+
+  public get gaugeAnimationFrames() {
+    return this.animationAngles.map((angle) => this.gaugePathByAngle(angle)).join(';');
   }
 }

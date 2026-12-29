@@ -42,6 +42,24 @@ class DonutRoot extends Component<
     animate: true,
   } as const;
 
+  private getGaugeToken(gauge: NSMiniChart.Score.Donut.GaugeState) {
+    switch (gauge) {
+      case 'success':
+        return '--intergalactic-chart-data-success';
+      case 'normal':
+        return '--intergalactic-chart-data-normal';
+      case 'warning':
+        return '--intergalactic-chart-data-warning';
+      case 'critical':
+        return '--intergalactic-chart-data-critical';
+      default: {
+        const gs: never = gauge;
+
+        throw new Error(`Unsupported [${gs}] gauge state.`);
+      }
+    }
+  }
+
   render() {
     const SDonutContainer = Root;
     const defaultValueColor = 'chart-palette-order-1';
@@ -57,6 +75,7 @@ class DonutRoot extends Component<
       animate,
       duration,
       uid,
+      gauge,
     } = this.asProps;
 
     const scoreDonut = new ScoreDonutUtils(value, isSemiDonut);
@@ -66,6 +85,7 @@ class DonutRoot extends Component<
     const { __excludeProps, extractedAriaProps } = extractAriaProps(this.asProps);
 
     const shouldRenderPattern = baseBgColor === defaultBaseColor;
+    const radialGradientId = `${uid}_radial-gradient`;
 
     if (loading) {
       return sstyled(styles)(
@@ -109,6 +129,12 @@ class DonutRoot extends Component<
                 <rect width={STRIPE_WIDTH} height={STRIPE_PERIOD} fill={resolveColor('bg-primary-neutral')} fillOpacity={0.4} />
               </pattern>
             )}
+            {gauge && (
+              <radialGradient gradientUnits='userSpaceOnUse' id={radialGradientId} cx='0' cy='0' r='50%'>
+                <stop offset='0%' stopColor='#fff' />
+                <stop offset='100%' stopColor={resolveColor(this.getGaugeToken(gauge))} />
+              </radialGradient>
+            )}
           </defs>
           <path d={scoreDonut.valuePath} fill={resolveColor(color)}>
             {animate && <animate attributeName='d' values={scoreDonut.valueAnimationFrames} dur={duration + 'ms'} />}
@@ -120,6 +146,12 @@ class DonutRoot extends Component<
                 fill={shouldRenderPattern ? `url(#${basePatternId})` : resolveColor(baseBgColor)}
               />
             </g>
+          )}
+
+          {gauge && (
+            <path d={scoreDonut.gaugePath} fill={`url(#${radialGradientId})`}>
+              {animate && <animate attributeName='d' values={scoreDonut.gaugeAnimationFrames} dur={duration + 'ms'} />}
+            </path>
           )}
         </svg>
       </SDonutContainer>,

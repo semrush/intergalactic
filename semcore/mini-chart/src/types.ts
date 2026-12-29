@@ -38,7 +38,14 @@ declare namespace NSMiniChart {
     };
 
     namespace Donut {
-      type Props = NSBox.Props & NSMiniChart.Score.CommonProps;
+      type GaugeState = 'success' | 'normal' | 'warning' | 'critical';
+
+      type Props = NSBox.Props & NSMiniChart.Score.CommonProps & {
+        /**
+         * Gauge type
+         */
+        gauge?: GaugeState;
+      };
       type DefaultProps = {
         animate: true;
       };
