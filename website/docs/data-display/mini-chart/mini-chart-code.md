@@ -22,3 +22,13 @@ tabs: Design('mini-chart'), A11y('mini-chart-a11y'), API('mini-chart-api'), Exam
 </script>
 
 :::
+
+## Gauge
+
+::: sandbox
+
+<script lang="tsx">
+  export Demo from 'stories/components/mini-chart/docs/examples/gauge.tsx';
+</script>
+
+:::
