@@ -46,7 +46,7 @@ function Demo(props: ListArgs) {
         usage={usageProps}
         seamlessPurchase={seamlessPurchaseProps}
         advancedImage={(
-          <Flex w='360px' h='260px' alignItems='center' justifyContent='center'>
+          <Flex w='320px' h='240px' alignItems='center' justifyContent='center'>
             Place for your custom image or message
           </Flex>
         )}
