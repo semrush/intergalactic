@@ -6,14 +6,15 @@ import { Text } from '@semcore/typography';
 import { scaleLinear } from 'd3-scale';
 import React from 'react';
 
-// @ts-ignore
-import { Donut } from '../..';
-import type { ChartState } from './AbstractChart/AbstractChart';
-import { AbstractChart } from './AbstractChart/AbstractChart';
+import { Benchmark } from './Benchmark';
 import type { ScoreDonutChartData, ScoreDonutChartDefaultProps, ScoreDonutChartProps, ScoreDonutChartType } from './ScoreDonutChart.type';
-import { DefaultStrokePattern } from '../../Pattern';
-import { localizedMessages } from '../../translations/__intergalactic-dynamic-locales';
-import type { LegendItem } from '../ChartLegend/LegendItem/LegendItem.type';
+// @ts-ignore
+import { Donut } from '../../..';
+import { DefaultStrokePattern } from '../../../Pattern';
+import { localizedMessages } from '../../../translations/__intergalactic-dynamic-locales';
+import type { LegendItem } from '../../ChartLegend/LegendItem/LegendItem.type';
+import { AbstractChart } from '../AbstractChart/AbstractChart';
+import type { ChartState } from '../AbstractChart/AbstractChart';
 
 class ScoreDonutChartComponent extends AbstractChart<
   ScoreDonutChartData,
@@ -166,8 +167,21 @@ class ScoreDonutChartComponent extends AbstractChart<
     );
   }
 
+  renderBenchmark(value: number) {
+    const { benchmarkTheme, innerRadius, halfsize } = this.asProps;
+    return (
+      <Benchmark
+        value={value}
+        theme={benchmarkTheme ?? 'default'}
+        innerRadius={innerRadius}
+        halfSize={Boolean(halfsize)}
+        size={[this.plotWidth, this.plotHeight]}
+      />
+    );
+  }
+
   renderChart() {
-    const { innerRadius, halfsize, innerLabel, onClickPie, uid, gaugeState } = this.asProps;
+    const { innerRadius, halfsize, innerLabel, onClickPie, uid, gaugeState, benchmark } = this.asProps;
     const { dataDefinitions } = this.state;
 
     const checkedLegendItems = dataDefinitions.filter((item) => item.checked);
@@ -217,6 +231,7 @@ class ScoreDonutChartComponent extends AbstractChart<
           </Donut.Label>
         )}
         {gaugeState && this.renderGaugeText()}
+        {benchmark !== undefined && this.renderBenchmark(benchmark)}
       </Donut>
     );
   }

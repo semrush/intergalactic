@@ -3,7 +3,7 @@ import type { Intergalactic } from '@semcore/core';
 import type { ScaleLinear } from 'd3-scale';
 import type React from 'react';
 
-import type { BaseChartProps } from './AbstractChart/AbstractChart.type';
+import type { BaseChartProps } from '../AbstractChart/AbstractChart.type';
 
 export type DataKey = string;
 
@@ -32,6 +32,15 @@ export type ScoreDonutChartProps = Intergalactic.InternalTypings.EfficientOmit<
   halfsize?: boolean;
   /** Callback triggered when a user clicks on a pie */
   onClickPie?: (key: DataKey, e: React.SyntheticEvent) => void;
+  /**
+   * A percent value from 0 to 100.
+   */
+  benchmark?: number;
+  /**
+   * Benchmark theme
+   * @default default
+   */
+  benchmarkTheme?: 'default' | 'accent';
 } & ({
   /**
    * Content displayed in the center of the donut

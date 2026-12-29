@@ -1,20 +1,43 @@
+import { Flex } from '@semcore/ui/base-components';
 import { Chart } from '@semcore/ui/d3-chart';
 import React from 'react';
 
 const Demo = () => {
   return (
-    <div style={{ width: '360px' }}>
+    <Flex gap={16}>
       <Chart.ScoreDonut
-        plotWidth={180}
-        plotHeight={180}
-        data={{ value: 36 }}
+        w={180}
+        h={180}
+        data={{ value: 76 }}
+        aria-label='Success Score donut chart'
+        gaugeState='success'
+      />
+      <Chart.ScoreDonut
+        w={180}
+        h={180}
+        data={{ value: 26 }}
         aria-label='Score donut chart'
-        showTooltip={true}
-        showLegend={true}
         gaugeState='critical'
         gaugeText='Problems'
       />
-    </div>
+      <Chart.ScoreDonut
+        w={180}
+        h={180}
+        data={{ value: 52 }}
+        aria-label='Score donut chart with benchmark'
+        gaugeState='normal'
+        benchmark={68}
+      />
+      <Chart.ScoreDonut
+        w={180}
+        h={180}
+        data={{ value: 38 }}
+        aria-label='Score donut chart with accent benchmark'
+        gaugeState='warning'
+        benchmark={80}
+        benchmarkTheme='accent'
+      />
+    </Flex>
   );
 };
 
