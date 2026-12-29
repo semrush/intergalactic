@@ -119,9 +119,3 @@ If there is no data or the filter is applied, pagination shouldn't be displayed.
 ### Page loading
 
 Avoid displaying pagination while loading the table or other related data.
-
-### Impossible to calculate exact number of pages
-
-In this case, add the `tilde (≈)` to the number of pages and change the link displaying the number of all pages to plain text.
-
-![](static/undefined-number.png)

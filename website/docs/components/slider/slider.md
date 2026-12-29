@@ -50,18 +50,7 @@ For mobile devices, display values or tooltips with values above the input.
 On touch devices, the values should appear above the finger while manipulating the slider knob.
 :::
 
-## Interaction
-
-### States
-
-Table: Slider states
-
-| State        | Appearance example                              |
-| ------------ | ----------------------------------------------- |
-| Default      | ![](static/default.png)                         |
-| Hover/Active | ![](static/bar-hover.png) ![](static/hover.png) |
-
-### Linked input
+## Linked input
 
 The easiest way to avoid invalid values is to provide an input alongside the slider,
 letting users enter the exact value.

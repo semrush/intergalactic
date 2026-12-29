@@ -43,10 +43,10 @@ Table: Input text label sizes
 
 Table: Input addon indents and sizes
 
-| Input size | Icon size   | Addon's indents      | Addon's minimum width       |
-| ---------- | ----------- | -------------------- | --------------------------- |
-| M    | M size ![](static/addon-m-icon.png) | ![](static/addon-m-padding.png) | ![](static/addon-m-width.png) |
-| L    | M size ![](static/addon-l-icon.png) | ![](static/addon-l-padding.png) | ![](static/addon-l-width.png) |
+| Input size | Icon size   | Addon's indents      |
+| ---------- | ----------- | -------------------- |
+| M    | M size| ![](static/addon-m-padding.png) |
+| L    | M size| ![](static/addon-l-padding.png) |
 
 ::: tip
 When two addons are stacked together, their indents will be divided in half. This ensures that there is a sufficient clickable zone (touch target) around each addon.

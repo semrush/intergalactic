@@ -14,7 +14,7 @@ The radio button indicates the user's selection status and is primarily used for
 
 ## Component composition
 
-![](static/progressbar-composition.png)
+![](static/radio-composition.png)
 
 Component consists of the following:
 
@@ -35,17 +35,6 @@ Table: Radio button sizes
 | --------------- | ---------------------- |
 | M (16px x 16px) | ![](static/size-m.png) |
 | L (20px x 20px) | ![](static/size-l.png) |
-
-### Margins
-
-The spacing between options may differ based on the context in which they're used. To maintain consistency, it's recommended to use margins that are multiples of 4. The default margins are displayed below.
-
-Table: Radio button margins
-
-| Size (px)       | Margins                                          |
-| --------------- | ------------------------------------------------ |
-| M (16px x 16px) | ![](static/vert-m.png) ![](static/margins-m.png) |
-| L (20px x 20px) | ![](static/vert-l.png) ![](static/margins-l.png) |
 
 ## Radio button with paragraph
 

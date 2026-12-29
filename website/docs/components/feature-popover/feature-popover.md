@@ -46,8 +46,6 @@ Table: FeaturePopover themes
 
 The animated spot is always located in the corner of the element you want to draw attention to.
 
-![](static/spotlight-dot.png)
-
 Try to avoid situations where the control has both [Dot](/components/dot/dot) and FeaturePopover.Spot.
 
 ![](static/spot-yes-no.png)

@@ -105,15 +105,6 @@ Each header is replaced by a "bone" with a height equal to the header's line-hei
 - The header is always replaced by a single line of the skeleton "bone," even if it spans two lines.
 - The width of the "bones" is set to 150px, and it can be increased in rare cases if necessary.
 
-Table: Skeleton appearance for all heading levels
-
-| Heading level   | Appearance example    |
-| --------------- | --------------------- |
-| h1              | ![](static/h1.png)    |
-| h2-h3           | ![](static/h2-h3.png) |
-| h4              | ![](static/h4.png)    |
-| h5-h6           | ![](static/h5-h6.png) |
-
 ## Image skeleton
 
 ### Illustrations
@@ -212,14 +203,14 @@ For more information about page loading, refer to [Web-performance](/patterns/we
 
 ![skeleton-pills](static/pills.png)
 
-**Big pills**
+**Radio cards**
 
-Skeletonize big pills similarly to the Summary.
+Skeletonize radio cards similarly to the Summary.
 
 - Avoid showing trends, additional information, and links during initial loading.
 - Replace the values with skeleton "bones" matching the size of the value's line-height.
 
-![skeleton-big-pills](static/big-pills.png)
+![skeleton-big-pills](static/radio-cards.png)
 
 ## Usage in UX/UI
 
