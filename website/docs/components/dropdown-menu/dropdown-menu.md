@@ -124,9 +124,9 @@ The reset item appears only if any item from the list is selected. After user cl
 
 ### Divider
 
-Menu items can be visually separated by inserting a [Divider](/components/divider/divider) between them. `Divider` must have the following margins depending on the size of the menu.
+Menu items can be visually separated by inserting a [Divider](/components/divider/divider) between them.
 
-Table: Divider margins
+Table: Divider in menu appearance
 
 | Menu size | Appearance example        |
 |-----------|---------------------------|
