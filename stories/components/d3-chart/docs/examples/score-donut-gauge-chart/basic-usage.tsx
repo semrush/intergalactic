@@ -4,7 +4,7 @@ import React from 'react';
 
 const Demo = () => {
   return (
-    <Flex gap={16}>
+    <Flex gap={16} flexWrap={true}>
       <Chart.ScoreDonut
         w={180}
         h={180}
@@ -19,21 +19,6 @@ const Demo = () => {
         aria-label='Score donut chart'
         gaugeState='critical'
         gaugeText='Problems'
-      />
-      <Chart.ScoreDonut
-        w={180}
-        h={180}
-        data={{ value: 52 }}
-        aria-label='Score donut chart with benchmark'
-        gaugeState='normal'
-        benchmark={68}
-      />
-      <Chart.ScoreDonut
-        w={180}
-        h={180}
-        data={{ value: 38 }}
-        aria-label='Score donut chart with accent benchmark'
-        gaugeState='warning'
         benchmark={80}
         benchmarkTheme='accent'
       />
