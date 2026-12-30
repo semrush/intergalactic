@@ -18,7 +18,7 @@ const Demo = () => {
         data={{ value: 26 }}
         aria-label='Score donut chart'
         gaugeState='critical'
-        gaugeText='Problems'
+        gaugeText='Custom'
         benchmark={80}
         benchmarkTheme='accent'
       />
