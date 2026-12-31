@@ -78,7 +78,7 @@ class DonutRoot extends Component<
       gauge,
     } = this.asProps;
 
-    const scoreDonut = new ScoreDonutUtils(value, isSemiDonut);
+    const scoreDonut = new ScoreDonutUtils(value, isSemiDonut, gauge);
     const basePatternId = `${uid}-base-pattern`;
     const baseMaskId = `${uid}-base-mask`;
     const stripeAngle = isSemiDonut ? STRIPE_ANGLE - SEMI_DONUT_ROTATION : STRIPE_ANGLE;
@@ -131,7 +131,7 @@ class DonutRoot extends Component<
             )}
             {gauge && (
               <radialGradient gradientUnits='userSpaceOnUse' id={radialGradientId} cx='0' cy='0' r='50%'>
-                <stop offset='0%' stopColor='#fff' />
+                <stop offset='0%' stopColor='#fff' stopOpacity={0} />
                 <stop offset='100%' stopColor={resolveColor(this.getGaugeToken(gauge))} />
               </radialGradient>
             )}

@@ -778,30 +778,6 @@
     ]
   },
   {
-    "name": "--intergalactic-chart-data-gradient-radial-success",
-    "value": "radial-gradient(50% 50% at 50% 50%, rgba(0, 204, 154, 0.00) 0%, oklch(0.74 0.17 170) 100%)",
-    "description": "Success radial gradient for Gauge chart.",
-    "components": []
-  },
-  {
-    "name": "--intergalactic-chart-data-gradient-radial-normal",
-    "value": "radial-gradient(50% 50% at 50% 50%, rgba(0, 204, 154, 0.00) 0%, oklch(0.58 0.168 278.2) 100%)",
-    "description": "Normal radial gradient for Gauge chart.",
-    "components": []
-  },
-  {
-    "name": "--intergalactic-chart-data-gradient-radial-warning",
-    "value": "radial-gradient(50% 50% at 50% 50%, rgba(0, 204, 154, 0.00) 0%, oklch(0.82 0.156 61.6) 100%)",
-    "description": "Warning radial gradient for Gauge chart.",
-    "components": []
-  },
-  {
-    "name": "--intergalactic-chart-data-gradient-radial-critical",
-    "value": "radial-gradient(50% 50% at 50% 50%, rgba(0, 204, 154, 0.00) 0%, oklch(0.74 0.19 22) 100%)",
-    "description": "Critical radial gradient for Gauge chart.",
-    "components": []
-  },
-  {
     "name": "--intergalactic-chart-grid-bar-base-bg",
     "value": "oklch(0.92 0.008 233.5)",
     "description": "Default background color of a bar in the BarChart.",

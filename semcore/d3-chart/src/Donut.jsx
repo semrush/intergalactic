@@ -313,8 +313,8 @@ function Pie({
             <>
               <defs>
                 <SGradient tag='radialGradient' gradientUnits='userSpaceOnUse' id={radialGradientId} cx='0' cy='0' r='50%'>
-                  <stop offset='0%' stopColor='#fff' />
-                  <stop offset='100%' stopColor={resolveColor(gauge)} />
+                  <stop offset='0%' stopColor='#fff' stopOpacity={0} />
+                  <stop offset='100%' stopColor={resolveColor(gauge)} stopOpacity={0.4} />
                 </SGradient>
               </defs>
               <SPieGradient

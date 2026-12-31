@@ -735,22 +735,6 @@ export const theme: Theme = {
         value: '0.3',
         description: 'Opacity for inactive parts of charts.',
       },
-      chart_data_gradient_radial_success: {
-        value: `radial-gradient(50% 50% at 50% 50%, rgba(0, 204, 154, 0.00) 0%, {semanticTokens.colors.chart.data.success} 100%)`,
-        description: 'Success radial gradient for Gauge chart.',
-      },
-      chart_data_gradient_radial_normal: {
-        value: `radial-gradient(50% 50% at 50% 50%, rgba(0, 204, 154, 0.00) 0%, {semanticTokens.colors.chart.data.normal} 100%)`,
-        description: 'Normal radial gradient for Gauge chart.',
-      },
-      chart_data_gradient_radial_warning: {
-        value: `radial-gradient(50% 50% at 50% 50%, rgba(0, 204, 154, 0.00) 0%, {semanticTokens.colors.chart.data.warning} 100%)`,
-        description: 'Warning radial gradient for Gauge chart.',
-      },
-      chart_data_gradient_radial_critical: {
-        value: `radial-gradient(50% 50% at 50% 50%, rgba(0, 204, 154, 0.00) 0%, {semanticTokens.colors.chart.data.critical} 100%)`,
-        description: 'Critical radial gradient for Gauge chart.',
-      },
       chart_grid_bar_base_bg: {
         value: neutral.at(L_BG_MEDIUM),
         description: 'Default background color of a bar in the BarChart.',
@@ -3516,14 +3500,6 @@ type SemanticColors = {
         commercial: Value;
         transactional: Value;
         task: Value;
-      };
-      gradient: {
-        radial: {
-          success: Value;
-          warning: Value;
-          critical: Value;
-          normal: Value;
-        };
       };
     };
     palette: {
