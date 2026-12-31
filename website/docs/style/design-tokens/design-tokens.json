@@ -178,7 +178,8 @@
     "value": "oklch(0.64 0.226 24.5)",
     "description": "Accent background of a message or a banner with a critical information.",
     "components": [
-      "counter"
+      "counter",
+      "d3-chart"
     ]
   },
   {
@@ -199,7 +200,9 @@
     "name": "--intergalactic-bg-primary-invert",
     "value": "oklch(0.23 0.009 245)",
     "description": "Inverted version of the primary background of the interface that contains the main data and information.",
-    "components": []
+    "components": [
+      "d3-chart"
+    ]
   },
   {
     "name": "--intergalactic-bg-primary-invert-active",
@@ -696,6 +699,12 @@
     "name": "--intergalactic-chart-data-warning",
     "value": "oklch(0.82 0.156 61.6)",
     "description": "Warning data color for charts.",
+    "components": []
+  },
+  {
+    "name": "--intergalactic-chart-data-normal",
+    "value": "oklch(0.58 0.168 278.2)",
+    "description": "Normal data color for charts.",
     "components": []
   },
   {

@@ -6,14 +6,15 @@ import { Text } from '@semcore/typography';
 import { scaleLinear } from 'd3-scale';
 import React from 'react';
 
-// @ts-ignore
-import { Donut } from '../..';
-import type { ChartState } from './AbstractChart/AbstractChart';
-import { AbstractChart } from './AbstractChart/AbstractChart';
+import { Benchmark } from './Benchmark';
 import type { ScoreDonutChartData, ScoreDonutChartDefaultProps, ScoreDonutChartProps, ScoreDonutChartType } from './ScoreDonutChart.type';
-import { DefaultStrokePattern } from '../../Pattern';
-import { localizedMessages } from '../../translations/__intergalactic-dynamic-locales';
-import type { LegendItem } from '../ChartLegend/LegendItem/LegendItem.type';
+// @ts-ignore
+import { Donut } from '../../..';
+import { DefaultStrokePattern } from '../../../Pattern';
+import { localizedMessages } from '../../../translations/__intergalactic-dynamic-locales';
+import type { LegendItem } from '../../ChartLegend/LegendItem/LegendItem.type';
+import { AbstractChart } from '../AbstractChart/AbstractChart';
+import type { ChartState } from '../AbstractChart/AbstractChart';
 
 class ScoreDonutChartComponent extends AbstractChart<
   ScoreDonutChartData,
@@ -104,8 +105,83 @@ class ScoreDonutChartComponent extends AbstractChart<
     };
   }
 
+  getGaugeFill() {
+    const { gaugeState } = this.asProps;
+
+    if (!gaugeState) {
+      return '';
+    }
+
+    switch (gaugeState) {
+      case 'success':
+        return '--intergalactic-chart-data-success';
+      case 'normal':
+        return '--intergalactic-chart-data-normal';
+      case 'warning':
+        return '--intergalactic-chart-data-warning';
+      case 'critical':
+        return '--intergalactic-chart-data-critical';
+      default: {
+        const gs: never = gaugeState;
+
+        throw new Error(`Unsupported [${gs}] gauge state.`);
+      }
+    }
+  }
+
+  getGaugeText(gaugeState: Exclude<typeof this.asProps['gaugeState'], undefined>) {
+    const { getI18nText } = this.asProps;
+
+    switch (gaugeState) {
+      case 'success':
+        return getI18nText('d3Chart.ScoreDonut.Gauge.success');
+      case 'normal':
+        return getI18nText('d3Chart.ScoreDonut.Gauge.normal');
+      case 'warning':
+        return getI18nText('d3Chart.ScoreDonut.Gauge.warning');
+      case 'critical':
+        return getI18nText('d3Chart.ScoreDonut.Gauge.critical');
+      default: {
+        const gs: never = gaugeState;
+
+        throw new Error(`Unsupported [${gs}] gauge state.`);
+      }
+    }
+  }
+
+  renderGaugeText() {
+    const { gaugeText, gaugeState } = this.asProps;
+
+    if (!gaugeState) return null;
+
+    const text = gaugeText ?? this.getGaugeText(gaugeState);
+
+    return (
+      <Donut.Label innerFlexHeight={this.plotHeight}>
+        <div>
+          <Text size={200} medium={true}>{this.data.value}</Text>
+          <Text size={200} use='secondary'>&nbsp;/ 100</Text>
+        </div>
+        <Text size={500} semibold={true} use='primary'>{text}</Text>
+      </Donut.Label>
+    );
+  }
+
+  renderBenchmark(value: number) {
+    const { benchmarkTheme, innerRadius, halfsize } = this.asProps;
+    return (
+      <Benchmark
+        value={value}
+        theme={benchmarkTheme ?? 'default'}
+        innerRadius={innerRadius}
+        halfSize={Boolean(halfsize)}
+        size={[this.plotWidth, this.plotHeight]}
+      />
+    );
+  }
+
   renderChart() {
-    const { innerRadius, halfsize, innerLabel, onClickPie, uid } = this.asProps;
+    const { innerRadius, halfsize, innerLabel, onClickPie, uid, gaugeState, benchmark } = this.asProps;
     const { dataDefinitions } = this.state;
 
     const checkedLegendItems = dataDefinitions.filter((item) => item.checked);
@@ -129,6 +205,7 @@ class ScoreDonutChartComponent extends AbstractChart<
                 describeValueEntity: () => {
                 },
               }}
+              gauge={this.getGaugeFill()}
             />
           );
         })}
@@ -149,10 +226,12 @@ class ScoreDonutChartComponent extends AbstractChart<
         />
         {innerLabel && (
           <Donut.Label innerFlexHeight={this.plotHeight}>
-            <Text size={500} semibold={true} style={{ fontVariantNumeric: 'lining-nums tabular-nums' }}>{innerLabel[0]}</Text>
+            <Text size={500} semibold={true}>{innerLabel[0]}</Text>
             <Text size={200} use='secondary'>{innerLabel[1]}</Text>
           </Donut.Label>
         )}
+        {gaugeState && this.renderGaugeText()}
+        {benchmark !== undefined && this.renderBenchmark(benchmark)}
       </Donut>
     );
   }

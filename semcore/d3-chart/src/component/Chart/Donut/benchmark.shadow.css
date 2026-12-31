@@ -1,0 +1,24 @@
+SBenchmark {
+  fill: var(--intergalactic-bg-primary-invert, oklch(0.23 0.009 245));
+  stroke: var(--intergalactic-bg-primary-invert, oklch(0.23 0.009 245));
+
+  &[theme='accent'] {
+    fill: var(--intergalactic-bg-primary-critical, oklch(0.64 0.226 24.5));
+    stroke: var(--intergalactic-bg-primary-critical, oklch(0.64 0.226 24.5));
+  }
+
+  > line:first-of-type {
+    stroke: var(--intergalactic-chart-grid-border, #ffffff);
+  }
+
+  > path {
+    transform: translateX(14px);
+  }
+}
+
+SBenchmark[innerRadius][value][halfSize='false'] {
+  transform: rotate(calc(var(--value) * 1turn / 100 - 0.25turn)) translateX(calc(1px * var(--innerRadius) - 2px));
+}
+SBenchmark[innerRadius][value][halfSize='true'] {
+  transform: rotate(calc(var(--value) * 0.5turn / 100 - 0.5turn)) translateX(calc(1px * var(--innerRadius) - 2px));
+}

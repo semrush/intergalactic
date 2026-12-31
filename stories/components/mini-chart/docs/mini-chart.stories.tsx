@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import BaseColorExample from './examples/base_color';
 import BasicUsageExample from './examples/basic_usage';
+import GaugeExample from './examples/gauge';
 
 const meta: Meta = {
   title: 'Components/MiniChart/Documentation',
@@ -15,4 +16,8 @@ export const BasicUsage: StoryObj = {
 
 export const BaseColor: StoryObj = {
   render: BaseColorExample,
+};
+
+export const Gauge: StoryObj = {
+  render: GaugeExample,
 };

@@ -1,5 +1,9 @@
 {
   "d3Chart.Plot:aria-label": "Chart",
   "trend": "Trend",
-  "legendForChart": "Chart legend"
+  "legendForChart": "Chart legend",
+  "d3Chart.ScoreDonut.Gauge.success": "Great",
+  "d3Chart.ScoreDonut.Gauge.normal": "Good",
+  "d3Chart.ScoreDonut.Gauge.warning": "Low",
+  "d3Chart.ScoreDonut.Gauge.critical": "Weak"
 }

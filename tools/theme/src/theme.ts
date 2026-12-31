@@ -687,6 +687,10 @@ export const theme: Theme = {
         value: colors.orange['200'].value,
         description: 'Warning data color for charts.',
       },
+      chart_data_normal: {
+        value: colors.blue['400'].value,
+        description: 'Normal data color for charts.',
+      },
       chart_data_new: {
         value: colors.green['200'].value,
         description: 'Color for the "New" data on the chart.',
@@ -3480,6 +3484,7 @@ type SemanticColors = {
       success: Value;
       warning: Value;
       critical: Value;
+      normal: Value;
       lost: Value;
       new: Value;
       total: {

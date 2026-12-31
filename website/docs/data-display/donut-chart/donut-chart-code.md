@@ -92,3 +92,21 @@ Set `halfsize` and use half the plot height when the chart should read as a gaug
 </script>
 
 :::
+
+## Score donuts with gauge* props
+
+::: sandbox
+
+<script lang="tsx">
+  export Demo from 'stories/components/d3-chart/docs/examples/score-donut-gauge-chart/basic-usage.tsx';
+</script>
+
+:::
+
+::: sandbox
+
+<script lang="tsx">
+  export Demo from 'stories/components/d3-chart/docs/examples/score-donut-gauge-chart/semi-donut.tsx';
+</script>
+
+:::

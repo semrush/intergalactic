@@ -9,8 +9,10 @@ const MIN_ANGLE = 0.25; // rad ~14deg
 export class ScoreDonutUtils {
   private readonly isSemiDonut: boolean;
   private readonly value: number;
+  private readonly isGauge: boolean;
 
-  constructor(value: number, isSemiDonut: boolean) {
+  constructor(value: number, isSemiDonut: boolean, gauge?: boolean) {
+    this.isGauge = Boolean(gauge);
     this.isSemiDonut = isSemiDonut;
     this.value = Math.max(Math.min(value, 100), 0);
   }
@@ -45,16 +47,24 @@ export class ScoreDonutUtils {
 
   public get valuePath() {
     return arc<void>()
-      .innerRadius(INNER_RADIUS)
+      .innerRadius(this.isGauge ? INNER_RADIUS + 1 : INNER_RADIUS)
       .outerRadius(OUTER_RADIUS)
       .startAngle(0)
       .endAngle(this.valueAngle)
       .cornerRadius(CORNER_RADIUS)() ?? '';
   }
 
+  public get gaugePath() {
+    return arc<void>()
+      .innerRadius(0)
+      .outerRadius(INNER_RADIUS)
+      .startAngle(0)
+      .endAngle(this.valueAngle)() ?? '';
+  }
+
   public get basePath() {
     return arc<void>()
-      .innerRadius(INNER_RADIUS)
+      .innerRadius(this.isGauge ? INNER_RADIUS + 1 : INNER_RADIUS)
       .outerRadius(OUTER_RADIUS)
       .startAngle(0)
       .endAngle(this.totalAngle)
@@ -63,11 +73,19 @@ export class ScoreDonutUtils {
 
   private pathByAngle(angle: number) {
     return arc<void>()
-      .innerRadius(INNER_RADIUS)
+      .innerRadius(this.isGauge ? INNER_RADIUS + 1 : INNER_RADIUS)
       .outerRadius(OUTER_RADIUS)
       .startAngle(0)
       .endAngle(angle)
       .cornerRadius(CORNER_RADIUS)();
+  }
+
+  private gaugePathByAngle(angle: number) {
+    return arc<void>()
+      .innerRadius(0)
+      .outerRadius(INNER_RADIUS)
+      .startAngle(0)
+      .endAngle(angle)();
   }
 
   private get animationAngles() {
@@ -82,5 +100,9 @@ export class ScoreDonutUtils {
 
   public get valueAnimationFrames() {
     return this.animationAngles.map((angle) => this.pathByAngle(angle)).join(';');
+  }
+
+  public get gaugeAnimationFrames() {
+    return this.animationAngles.map((angle) => this.gaugePathByAngle(angle)).join(';');
   }
 }

@@ -4,13 +4,13 @@ import { BarChart } from './BarChart';
 import { BubbleChart } from './BubbleChart';
 import { CigaretteChart } from './CigaretteChart';
 import { CompactHorizontalBarChart } from './CompactHorizontalBarChart';
-import { DonutChart } from './DonutChart';
+import { DonutChart } from './Donut/DonutChart';
+import { ScoreDonutChart } from './Donut/ScoreDonutChart';
 import { HistogramChart } from './HistogramChart';
 import { LineChart } from './LineChart';
 import { RadarChart } from './RadarChart';
 import { ScatterPlotChart } from './ScatterPlotChart';
 import { ScoreBarChart } from './ScoreBar/ScoreBarChart';
-import { ScoreDonutChart } from './ScoreDonutChart';
 import { VennChart } from './VennChart';
 
 export default {
